@@ -885,40 +885,753 @@ html[data-theme="dark"] .duo-brand-title strong { color: var(--green); }
 .tok-num { color: #FFB74D; }
 .tok-cmt { color: #7E9AA8; font-style: italic; }
 
-/* ---------------- Duolingo Chunky Tables ---------------- */
+/* ---------------- Refined Duolingo Editorial Tables ---------------- */
 .duo-table-wrap {
-  margin: 18px 0;
+  margin: 20px 0;
   border-radius: var(--radius-md);
   border: 2px solid var(--border);
-  border-bottom-width: 4px;
+  border-top: 4px solid var(--part-main);
+  border-bottom-width: 5px;
   overflow-x: auto;
   background: var(--surface);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
 }
 .duo-table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 14.5px;
-  line-height: 1.55;
-  min-width: 560px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 1.62;
+  min-width: 640px;
 }
 .duo-table thead th {
   background: var(--surface-soft);
   color: var(--ink-strong);
+  font-size: 13px;
   font-weight: 900;
+  letter-spacing: 0.015em;
   text-align: left;
-  padding: 12px 14px;
+  padding: 13px 16px;
   border-bottom: 2px solid var(--border);
+  border-right: 1px solid var(--border);
   white-space: nowrap;
 }
+.duo-table thead th:last-child { border-right: none; }
 .duo-table tbody td {
-  padding: 11px 14px;
+  padding: 13px 16px;
   border-bottom: 1.5px solid var(--border);
+  border-right: 1px solid rgba(0, 0, 0, 0.045);
   vertical-align: top;
+  color: var(--ink);
 }
+html[data-theme="dark"] .duo-table tbody td {
+  border-right-color: rgba(255, 255, 255, 0.06);
+}
+.duo-table tbody td:last-child { border-right: none; }
 .duo-table tbody tr:last-child td { border-bottom: none; }
-.duo-table tbody tr:nth-child(even) { background: rgba(0, 0, 0, 0.018); }
-html[data-theme="dark"] .duo-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.025); }
-.duo-table tbody tr:hover { background: var(--part-soft); }
+
+/* First Column: Smart width, no awkward mid-phrase wrapping, crisp anchor contrast */
+.duo-table thead th:first-child,
+.duo-table tbody td:first-child {
+  min-width: 196px;
+  max-width: 260px;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.duo-table tbody td:first-child {
+  font-weight: 800;
+  color: var(--ink-strong);
+  background: rgba(0, 0, 0, 0.016);
+  border-right: 1.5px solid var(--border);
+}
+html[data-theme="dark"] .duo-table tbody td:first-child {
+  background: rgba(255, 255, 255, 0.025);
+}
+.duo-table tbody td:first-child strong {
+  color: var(--part-ink);
+  font-weight: 900;
+}
+/* Compact centered metric/boolean columns */
+.duo-table th[style*="text-align:center"],
+.duo-table td[style*="text-align:center"] {
+  text-align: center;
+  white-space: nowrap;
+  min-width: 82px;
+}
+.duo-table tbody tr:nth-child(even) td:not(:first-child) {
+  background: rgba(0, 0, 0, 0.012);
+}
+html[data-theme="dark"] .duo-table tbody tr:nth-child(even) td:not(:first-child) {
+  background: rgba(255, 255, 255, 0.018);
+}
+.duo-table tbody tr:hover td {
+  background: var(--part-soft) !important;
+  transition: background 0.12s ease;
+}
+.duo-table tbody tr:hover td:first-child {
+  box-shadow: inset 4px 0 0 var(--part-main);
+}
+
+/* ---------------- Bespoke Duolingo Vector & Visual Diagram System (.dv-*) ---------------- */
+.dv-card {
+  margin: 22px 0;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--border);
+  border-bottom-width: 5px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.035);
+}
+.dv-card.dv-green  { --dv-c: var(--green);  --dv-lip: var(--green-lip);  --dv-soft: var(--green-soft);  --dv-ink: var(--green-ink); }
+.dv-card.dv-blue   { --dv-c: var(--blue);   --dv-lip: var(--blue-lip);   --dv-soft: var(--blue-soft);   --dv-ink: var(--blue-ink); }
+.dv-card.dv-purple { --dv-c: var(--purple); --dv-lip: var(--purple-lip); --dv-soft: var(--purple-soft); --dv-ink: var(--purple-ink); }
+.dv-card.dv-orange { --dv-c: var(--orange); --dv-lip: var(--orange-lip); --dv-soft: var(--orange-soft); --dv-ink: var(--orange-ink); }
+.dv-card { border-color: var(--dv-c); }
+
+.dv-head {
+  padding: 11px 18px;
+  background: var(--dv-soft);
+  border-bottom: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dv-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  color: var(--ink-strong);
+}
+.dv-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--dv-c);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+.dv-body {
+  padding: 20px;
+  background: var(--surface-diagram);
+}
+.dv-subcap {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  margin-bottom: 10px;
+}
+.dv-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  font-family: var(--font-sans);
+}
+.dv-svg-wide { max-width: 660px; }
+
+/* [01] Knowledge Map 2x2 Grid */
+.dv-map-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.dv-map-unit {
+  display: block;
+  text-decoration: none !important;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-top: 4px solid var(--part-main);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  padding: 14px 16px;
+  transition: transform 0.12s, border-color 0.15s;
+}
+.dv-map-unit:hover { transform: translateY(-2px); border-color: var(--part-main); }
+.dv-map-uhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--ink-strong);
+  font-size: 14.5px;
+}
+.dv-u-tag {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--part-main);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.dv-map-list {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dv-map-list li {
+  margin: 0 !important;
+  font-size: 13px;
+  color: var(--ink);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 1.45;
+}
+.dv-map-list li span {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--part-soft);
+  color: var(--part-ink);
+  font-size: 11.5px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+/* [02] Dual Offline + Online Architecture Pipelines */
+.dv-pipe-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.dv-pipe-zone {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+}
+.dv-zone-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  border-radius: 12px;
+  color: #fff;
+  margin-bottom: 14px;
+}
+.dv-zone-banner.green { background: var(--green); border-bottom: 3px solid var(--green-lip); }
+.dv-zone-banner.blue  { background: var(--blue);  border-bottom: 3px solid var(--blue-lip); }
+.dv-zone-banner span { font-size: 10.5px; font-weight: 900; letter-spacing: 0.06em; opacity: 0.92; }
+.dv-zone-banner strong { font-size: 14px; font-weight: 900; color: #fff; }
+.dv-vflow { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.dv-arrow-down {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--muted);
+  line-height: 1.1;
+}
+.dv-node {
+  background: var(--surface-soft);
+  border: 2px solid var(--border);
+  border-left-width: 5px;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.dv-node.accent-green  { border-left-color: var(--green); }
+.dv-node.accent-blue   { border-left-color: var(--blue); }
+.dv-node.accent-purple { border-left-color: var(--purple); }
+.dv-node.accent-orange { border-left-color: var(--orange); }
+.dv-node.final-node {
+  background: var(--green-soft);
+  border-color: var(--green);
+  border-left-width: 5px;
+}
+.dv-node strong { display: block; font-size: 13.5px; color: var(--ink-strong); }
+.dv-node small { display: block; font-size: 12px; color: var(--muted); line-height: 1.48; margin-top: 3px; }
+.dv-node-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.dv-node-top strong { display: inline; }
+.dv-ch-tag {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+.dv-fanout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 9px;
+}
+.dv-chip {
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-left-width: 4px;
+}
+.dv-chip.blue   { border-left-color: var(--blue); }
+.dv-chip.green  { border-left-color: var(--green); }
+.dv-chip.purple { border-left-color: var(--purple); }
+.dv-chip.orange { border-left-color: var(--orange); }
+.dv-chip b { display: block; font-size: 12px; color: var(--ink-strong); }
+.dv-chip span { display: block; font-size: 11px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+.dv-eval-badge {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--gold-soft);
+  border: 1.5px solid var(--gold);
+  color: var(--gold-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+/* [03] Small-to-Big Parent-Child Diagram */
+.dv-s2b { display: flex; flex-direction: column; gap: 14px; }
+.dv-stage-label {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+.dv-stage-label.green { background: var(--green-soft); color: var(--green-ink); }
+.dv-parent-box {
+  background: var(--surface);
+  border: 2px solid var(--blue);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+.dv-parent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.dv-parent-head strong { color: var(--blue-ink); font-size: 14.5px; }
+.dv-parent-head span { color: var(--muted); font-weight: 700; font-size: 12.5px; }
+.dv-child-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.dv-child {
+  text-align: center;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 2px solid var(--border);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-strong);
+}
+.dv-child small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+.dv-child.is-hit {
+  background: var(--green-soft);
+  border-color: var(--green);
+  border-bottom-width: 4px;
+  color: var(--green-ink);
+}
+.dv-child.is-hit small { color: var(--green-ink); }
+.dv-parent-foot { margin-top: 10px; font-size: 12.5px; color: var(--muted); text-align: center; font-weight: 700; }
+.dv-s2b-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 2px dashed var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+.dv-big-arrow { color: var(--green); font-weight: 900; }
+.dv-end-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 900;
+  font-size: 12.5px;
+}
+
+/* [04] Contextual Diff Example */
+.dv-diff-stack { display: flex; flex-direction: column; gap: 10px; }
+.dv-diff-box {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+}
+.dv-diff-box.is-before { border-left: 5px solid var(--red); }
+.dv-diff-box.is-after  { border-left: 5px solid var(--green); border-color: var(--green); }
+.dv-diff-tag {
+  font-size: 11.5px;
+  font-weight: 900;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.is-before .dv-diff-tag { color: var(--red-ink); }
+.is-after  .dv-diff-tag { color: var(--green-ink); }
+.dv-quote {
+  margin: 0 0 6px !important;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-strong);
+}
+.dv-ctx-hl {
+  background: var(--green-soft);
+  color: var(--green-ink);
+  padding: 2px 5px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.dv-diff-box small { color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.dv-diff-arrow { text-align: center; font-size: 12.5px; font-weight: 900; color: var(--green-ink); }
+
+/* [05] Prompt Template Card */
+.dv-prompt-pre {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--surface-code);
+  color: #EBF4F8;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+.pt-tag { color: #57C9FF; font-weight: 800; }
+.pt-var { color: #FFD84D; font-weight: 800; }
+
+/* [06 / 10 / 13] Horizontal Multi-Track Comparison */
+.dv-tracks { display: flex; flex-direction: column; gap: 12px; }
+.dv-track {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-left-width: 6px;
+  border-radius: 14px;
+  padding: 13px 15px;
+}
+.dv-track.track-red    { border-left-color: var(--red); }
+.dv-track.track-orange { border-left-color: var(--orange); }
+.dv-track.track-green  { border-left-color: var(--green); border-color: var(--green); }
+.dv-track.track-blue   { border-left-color: var(--blue); }
+.dv-track-badge { font-size: 13px; font-weight: 900; color: var(--ink-strong); margin-bottom: 8px; }
+.dv-track-flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.dv-step {
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-strong);
+}
+.dv-step.hl-green  { background: var(--green-soft);  border-color: var(--green);  color: var(--green-ink); }
+.dv-step.hl-orange { background: var(--orange-soft); border-color: var(--orange); color: var(--orange-ink); }
+.dv-step.hl-blue   { background: var(--blue-soft);   border-color: var(--blue);   color: var(--blue-ink); }
+.dv-step.hl-purple { background: var(--purple-soft); border-color: var(--purple); color: var(--purple-ink); }
+.dv-arr { color: var(--muted); font-weight: 900; }
+.dv-track-note { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+
+/* [07] RAPTOR Grid */
+.dv-raptor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px;
+  align-items: center;
+}
+.dv-raptor-right { display: flex; flex-direction: column; gap: 10px; }
+.dv-strat-box {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.dv-strat-box.is-best {
+  border-color: var(--green);
+  border-bottom-width: 4px;
+  background: var(--green-soft);
+}
+.dv-strat-box p { margin: 6px 0 0 !important; font-size: 13px; line-height: 1.55; }
+.dv-strat-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 8px;
+}
+.dv-strat-tag.muted { background: var(--surface-soft); color: var(--muted); }
+.dv-strat-tag.green { background: var(--green); color: #fff; }
+
+/* [08 / 16 / 19 / 20] Horizontal Steps & 3-Column Mode Cards */
+.dv-hflow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dv-hstep {
+  flex: 1;
+  min-width: 140px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.dv-hstep.hl-blue  { border-color: var(--blue);  background: var(--blue-soft); }
+.dv-hstep.hl-green { border-color: var(--green); background: var(--green-soft); }
+.dv-hstep b { display: block; font-size: 13px; color: var(--ink-strong); }
+.dv-hstep small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+
+.dv-3col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.dv-mode-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-top-width: 4px;
+  border-bottom-width: 4px;
+  border-radius: 14px;
+  padding: 13px 14px;
+}
+.dv-mode-card.blue   { border-top-color: var(--blue); }
+.dv-mode-card.green  { border-top-color: var(--green); }
+.dv-mode-card.purple { border-top-color: var(--purple); }
+.dv-mode-card.orange { border-top-color: var(--orange); }
+.dv-mode-card.red    { border-top-color: var(--red); }
+.dv-mode-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+}
+.dv-mode-card.blue   .dv-mode-pill { background: var(--blue-soft);   color: var(--blue-ink); }
+.dv-mode-card.green  .dv-mode-pill { background: var(--green-soft);  color: var(--green-ink); }
+.dv-mode-card.purple .dv-mode-pill { background: var(--purple-soft); color: var(--purple-ink); }
+.dv-mode-card.orange .dv-mode-pill { background: var(--orange-soft); color: var(--orange-ink); }
+.dv-mode-card.red    .dv-mode-pill { background: var(--red-soft);    color: var(--red-ink); }
+.dv-mode-card strong { display: block; font-size: 14px; color: var(--ink-strong); margin-bottom: 4px; }
+.dv-mode-card p { margin: 0 !important; font-size: 12.5px; line-height: 1.55; color: var(--ink); }
+
+/* [11] PQ Compression Diagram */
+.dv-pq { display: flex; flex-direction: column; gap: 14px; }
+.dv-pq-block {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.dv-pq-block.is-adc { border-color: var(--green); }
+.dv-pq-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dv-pq-seg {
+  flex: 1;
+  min-width: 118px;
+  text-align: center;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+}
+.dv-pq-seg span { display: block; font-size: 12px; font-weight: 800; color: var(--ink-strong); }
+.dv-pq-seg b { display: block; font-size: 11px; color: var(--blue-ink); margin: 4px 0; }
+.dv-pq-seg code { display: inline-block; background: var(--green-soft) !important; border-color: var(--green) !important; color: var(--green-ink) !important; font-size: 12px !important; }
+.dv-pq-dots { font-weight: 900; color: var(--muted); font-size: 13px; }
+.dv-adc-eq { font-size: 13px; color: var(--ink); display: flex; flex-direction: column; gap: 8px; }
+.dv-adc-formula {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--green-soft);
+  color: var(--green-ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow-x: auto;
+}
+
+/* [14] LongContextReorder Strip */
+.dv-reorder-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dv-reorder-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.dv-rlab {
+  min-width: 72px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--muted);
+}
+.dv-rlab.best { color: var(--green-ink); }
+.dv-slots { display: flex; flex-wrap: wrap; gap: 6px; }
+.sl {
+  padding: 5px 11px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 900;
+  border: 2px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+.sl.s1 { background: var(--green); border-color: var(--green-lip); color: #fff; }
+.sl.s2 { background: var(--blue);  border-color: var(--blue-lip);  color: #fff; }
+.sl.s3, .sl.s4 { background: var(--purple-soft); border-color: var(--purple); color: var(--purple-ink); }
+.dv-reorder-hint { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+
+/* [15 / 18] Tapered Visual Funnel */
+.dv-funnel { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.dv-fstep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  border-left-width: 6px;
+  border-bottom-width: 4px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.dv-fstep b { color: var(--ink-strong); font-weight: 900; }
+.dv-fstep span { color: var(--ink); flex: 1; min-width: 180px; }
+.dv-fstep .dv-lat {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink-strong);
+}
+.dv-fstep.w100 { width: 100%; }
+.dv-fstep.w90  { width: 93%; }
+.dv-fstep.w78  { width: 86%; }
+.dv-fstep.w66  { width: 79%; }
+.dv-fstep.w56  { width: 72%; }
+.dv-fstep.gray   { border-left-color: var(--muted); }
+.dv-fstep.blue   { border-left-color: var(--blue); }
+.dv-fstep.purple { border-left-color: var(--purple); }
+.dv-fstep.orange { border-left-color: var(--orange); }
+.dv-fstep.green  { border-left-color: var(--green); border-color: var(--green); background: var(--green-soft); }
+
+/* [16] 3-Column Arch Cards */
+.dv-arch-col {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dv-arch-col.is-featured { border-color: var(--purple); background: var(--purple-soft); }
+.dv-arch-title {
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ink-strong);
+}
+.dv-arch-title span { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.dv-arch-note { margin: 0 !important; text-align: center; font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.45; }
+
+/* [17] ColBERT MaxSim Heatmap Table */
+.dv-hm-wrap { overflow-x: auto; }
+.dv-hm {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: 13px;
+  text-align: center;
+}
+.dv-hm th {
+  padding: 8px 6px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-strong);
+  font-weight: 800;
+  font-size: 12px;
+}
+.dv-hm th.hm-res-col { background: var(--purple-soft); color: var(--purple-ink); }
+.dv-hm td {
+  padding: 8px 6px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+.dv-hm td.hm-q { text-align: left; padding-left: 10px; color: var(--ink-strong); font-weight: 800; background: var(--blue-soft); }
+.dv-hm td.hm-max { background: var(--green); color: #fff; font-weight: 900; box-shadow: inset 0 -2px 0 var(--green-lip); }
+.dv-hm td.hm-mid { background: var(--green-soft); color: var(--green-ink); }
+.dv-hm td.hm-res { background: var(--purple-soft); color: var(--purple-ink); font-weight: 900; }
+.dv-hm-sum {
+  margin-top: 10px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 2px solid var(--purple);
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink-strong);
+}
+.dv-hm-sum b { color: var(--purple-ink); }
+
+/* [19] CRAG Top Row */
+.dv-crag-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 820px) {
+  .dv-pipe-split, .dv-map-grid, .dv-raptor-grid, .dv-3col { grid-template-columns: 1fr; }
+  .dv-child-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dv-fstep.w100, .dv-fstep.w90, .dv-fstep.w78, .dv-fstep.w66, .dv-fstep.w56 { width: 100%; }
+  .dv-body { padding: 14px; }
+}
 
 /* ---------------- Chapter Completion Footer & Tactile 3D Button ---------------- */
 .duo-chapter-footer {
@@ -1299,7 +2012,7 @@ html[data-theme="dark"] .duo-table tbody tr:nth-child(even) { background: rgba(2
 </div>
           <div class="duo-hero-stats">
             <span class="duo-stat-chip">📚 四篇十章 · 63 节</span>
-            <span class="duo-stat-chip">📐 14 幅架构与原理图</span>
+            <span class="duo-stat-chip">📐 21 幅矢量图解与示例</span>
             <span class="duo-stat-chip">🧮 完整公式与手算例题</span>
             <span class="duo-stat-chip">📄 30 篇核验权威文献</span>
           </div>
@@ -1332,25 +2045,44 @@ html[data-theme="dark"] .duo-table tbody tr:nth-child(even) { background: rgba(2
       <section class="duo-overview-card duo-prose">
         <h2 id="全书知识地图与阅读路线">全书知识地图与阅读路线</h2>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
-  </div>
-  <pre class="duo-diagram-pre"><code>┌──────────────────────────────────────────────────────────────────────────────┐
-│                       RAG 技术全景四篇十章知识地图                              │
-├──────────────────────────────────────┬───────────────────────────────────────┤
-│ 【第一篇 · 基础架构与文档分块】         │ 【第二篇 · 索引架构与底层检索算法】      │
-│  第 1 章  架构演进与边界权衡           │  第 3 章  混合/树状/RAPTOR/GraphRAG   │
-│  第 2 章  分块全谱系（含 Contextual    │  第 4 章  稀疏检索：TF-IDF/BM25/SPLADE │
-│           与 Late Chunking 深度对比）  │  第 5 章  稠密向量检索：ANN 与量化压缩 │
-├──────────────────────────────────────┼───────────────────────────────────────┤
-│ 【第三篇 · 融合精排与智能体协同】       │ 【第四篇 · 评估体系与工程落地】         │
-│  第 6 章  多路融合、重排序与位置编排   │  第 9 章  检索与端到端指标体系全解     │
-│  第 7 章  延迟交互：ColBERT/PLAID     │  第 10 章 场景选型、排障手册与文献清单  │
-│  第 8 章  查询优化、纠错与 Agentic RAG │                                       │
-└──────────────────────────────────────┴───────────────────────────────────────┘</code></pre>
-</div><ul>
+<figure class="dv-card dv-green">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">知识地图</span><strong>RAG 技术全景四篇十章知识地图</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-map-grid">
+  <a class="dv-map-unit theme-green" href="#第一篇基础架构与文档分块">
+    <div class="dv-map-uhead"><span class="dv-u-tag">第一篇</span><strong>基础架构与文档分块</strong></div>
+    <ul class="dv-map-list">
+      <li><span>第 1 章</span>架构演进与边界权衡</li>
+      <li><span>第 2 章</span>分块全谱系（含 Contextual 与 Late Chunking 深度对比）</li>
+    </ul>
+  </a>
+  <a class="dv-map-unit theme-blue" href="#第二篇索引架构与底层检索算法">
+    <div class="dv-map-uhead"><span class="dv-u-tag">第二篇</span><strong>索引架构与底层检索算法</strong></div>
+    <ul class="dv-map-list">
+      <li><span>第 3 章</span>混合 / 树状 / RAPTOR / GraphRAG</li>
+      <li><span>第 4 章</span>稀疏检索：TF-IDF / BM25 / SPLADE</li>
+      <li><span>第 5 章</span>稠密向量检索：ANN 与量化压缩</li>
+    </ul>
+  </a>
+  <a class="dv-map-unit theme-purple" href="#第三篇融合精排与智能体协同">
+    <div class="dv-map-uhead"><span class="dv-u-tag">第三篇</span><strong>融合精排与智能体协同</strong></div>
+    <ul class="dv-map-list">
+      <li><span>第 6 章</span>多路融合、重排序与位置编排</li>
+      <li><span>第 7 章</span>延迟交互：ColBERT / PLAID</li>
+      <li><span>第 8 章</span>查询优化、纠错与 Agentic RAG</li>
+    </ul>
+  </a>
+  <a class="dv-map-unit theme-orange" href="#第四篇评估体系与工程落地">
+    <div class="dv-map-uhead"><span class="dv-u-tag">第四篇</span><strong>评估体系与工程落地</strong></div>
+    <ul class="dv-map-list">
+      <li><span>第 9 章</span>检索与端到端指标体系全解</li>
+      <li><span>第 10 章</span>场景选型、排障手册与文献清单</li>
+    </ul>
+  </a>
+</div></div>
+</figure><ul>
 <li><strong>入门与系统建立</strong>：按顺序通读 <strong>第 1 → 2 → 4 → 5 → 6 → 9 章</strong>，掌握生产级混合 RAG 的核心主干；</li>
 <li><strong>进阶检索与算法深潜</strong>：重点精读 <strong>第 2.6–2.8 节、第 3 章、第 4.5 节、第 5.4–5.7 节、第 7 章</strong>；</li>
 <li><strong>线上调优与架构排障</strong>：直接查阅 <strong>第 9 章（评测闭环）</strong> 与 <strong>第 10 章（选型矩阵 + 故障定位表）</strong>。</li>
@@ -1505,7 +2237,7 @@ html[data-theme="dark"] .duo-table tbody tr:nth-child(even) { background: rgba(2
 <p><strong>本章导读</strong>：明确 RAG 要解决的根本问题、工业界四代架构的演进脉络，以及在长上下文与模型微调并存的时代，究竟何时该用 RAG、何时不该用 RAG。</p>
 </blockquote>
 <h3 id="11-什么是-rag动机与核心价值">1.1 什么是 RAG：动机与核心价值</h3>
-<p><strong>RAG（Retrieval-Augmented Generation，检索增强生成）</strong> 最早由 Patrick Lewis 等人在 NeurIPS 2020 论文 <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</em>（<a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener noreferrer">arXiv:2005.11401</a>）中系统提出。其本质是将大语言模型（LLM）的**参数化记忆（Parametric Memory，权重中隐式编码的知识）<strong>与外部</strong>非参数化记忆（Non-Parametric Memory，可实时增删改查的外部知识库）**耦合：在生成回答之前，先从外部知识库检索相关证据，再将其注入上下文，引导模型基于可验证的事实作答。</p>
+<p><strong>RAG（Retrieval-Augmented Generation，检索增强生成）</strong> 最早由 Patrick Lewis 等人在 NeurIPS 2020 论文 <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</em>（<a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener noreferrer">arXiv:2005.11401</a>）中系统提出。其本质是将大语言模型（LLM）的<strong>参数化记忆（Parametric Memory，权重中隐式编码的知识）<strong>与外部</strong>非参数化记忆（Non-Parametric Memory，可实时增删改查的外部知识库）</strong>耦合：在生成回答之前，先从外部知识库检索相关证据，再将其注入上下文，引导模型基于可验证的事实作答。</p>
 <p>RAG 直击纯参数化 LLM 的四大结构性短板：</p>
 <ol>
 <li><strong>知识时效性</strong>：预训练受限于知识截止日期（Knowledge Cutoff），而业务规范、法规、价格与实时事件持续更新；</li>
@@ -1517,45 +2249,72 @@ html[data-theme="dark"] .duo-table tbody tr:nth-child(even) { background: rgba(2
 <h3 id="12-四代架构演进naive--advanced--modular--agentic">1.2 四代架构演进：Naive → Advanced → Modular → Agentic</h3>
 <p>结合 Gao 等人的综述 <em>Retrieval-Augmented Generation for Large Language Models: A Survey</em>（<a href="https://arxiv.org/abs/2312.10997" target="_blank" rel="noopener noreferrer">arXiv:2312.10997</a>）与近年工业落地实践，现代 RAG 的完整数据流与对应章节如下：</p>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+<figure class="dv-card dv-blue">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">全链路架构</span><strong>现代 RAG 离线构建与在线查询全链路架构</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-pipe-split">
+  <div class="dv-pipe-zone zone-offline">
+    <div class="dv-zone-banner green"><span>OFFLINE INDEXING</span><strong>离线构建流水线</strong></div>
+    <div class="dv-vflow">
+      <div class="dv-node"><strong>原始文档</strong><small>PDF / HTML / Markdown / Code / DB</small></div>
+      <div class="dv-arrow-down">↓</div>
+      <div class="dv-node accent-green">
+        <div class="dv-node-top"><span class="dv-ch-tag">第 2.1 节</span><strong>文档解析</strong></div>
+        <small>OCR / 版面分析 / 表格重建 / 视觉页面渲染 (ColPali)</small>
+      </div>
+      <div class="dv-arrow-down">↓</div>
+      <div class="dv-node accent-green">
+        <div class="dv-node-top"><span class="dv-ch-tag">第 2.2–2.8 节</span><strong>分块与上下文增强</strong></div>
+        <small>递归 / AST / 父子块 / Contextual / Late Chunking ──► 高质量 Chunk 集合</small>
+      </div>
+      <div class="dv-arrow-down">↓</div>
+      <div class="dv-node accent-blue">
+        <div class="dv-node-top"><span class="dv-ch-tag">第 3–5、7 章</span><strong>多路索引入库</strong></div>
+        <div class="dv-fanout">
+          <div class="dv-chip blue"><b>稠密向量索引</b><span>HNSW / IVF / PQ / DiskANN</span></div>
+          <div class="dv-chip green"><b>稀疏倒排索引</b><span>BM25 / SPLADE / BGE-M3 Lexical</span></div>
+          <div class="dv-chip purple"><b>多向量索引</b><span>ColBERT / ColPali</span></div>
+          <div class="dv-chip orange"><b>结构化索引</b><span>RAPTOR 摘要树 / GraphRAG / Metadata</span></div>
+        </div>
+      </div>
+    </div>
   </div>
-  <pre class="duo-diagram-pre"><code>╔══════════════════════════════════════════════════════════════════════════════╗
-║                       离线构建流水线（Offline Indexing）                       ║
-╚══════════════════════════════════════════════════════════════════════════════╝
-  原始文档 (PDF / HTML / Markdown / Code / DB)
-      │
-      ▼  [第 2.1 节] 文档解析：OCR / 版面分析 / 表格重建 / 视觉页面渲染 (ColPali)
-  结构化文本 / 页面流
-      │
-      ▼  [第 2.2–2.8 节] 分块与上下文增强：递归 / AST / 父子块 / Contextual / Late Chunking
-  高质量 Chunk 集合
-      │
-      ▼  [第 3–5、7 章] 多路索引入库：
-      ├──► 稠密向量索引 (HNSW / IVF / PQ / DiskANN)
-      ├──► 稀疏倒排索引 (BM25 / SPLADE / BGE-M3 Lexical)
-      ├──► 多向量索引   (ColBERT / ColPali)
-      └──► 结构化索引   (RAPTOR 摘要树 / GraphRAG 知识图谱 / Metadata)
 
-╔══════════════════════════════════════════════════════════════════════════════╗
-║                       在线查询流水线（Online Serving）                         ║
-╚══════════════════════════════════════════════════════════════════════════════╝
-  用户 Query
-      │
-      ▼  [第 8.1–8.2 节] Pre-Retrieval：路由 / 多轮改写 / Multi-Query / HyDE / Self-Query
-      │
-      ▼  [第 3–5、7 章]  Retrieval：Dense + Sparse + (Tree / Graph / Multi-Vector) 并发粗召回
-      │
-      ▼  [第 6–7 章]     Post-Retrieval：RRF/DBSF 融合 ──► Cross-Encoder/MaxSim 精排
-      │                                  ──► 父块还原 + LongContextReorder + 压缩
-      │
-      ▼  [第 8.3–8.4 节] Generation &amp; Feedback：Prompt 注入 + 引用溯源 + CRAG/Self-RAG 纠错回路
-      │
-      ▼
-  最终回答 + 可验证引用来源     ◀════ [第 9 章] 离线/在线评估闭环 (Recall/Failed/nDCG/RAGAS)</code></pre>
-</div><div class="duo-table-wrap"><table class="duo-table"><thead>
+  <div class="dv-pipe-zone zone-online">
+    <div class="dv-zone-banner blue"><span>ONLINE SERVING</span><strong>在线查询流水线</strong></div>
+    <div class="dv-vflow">
+      <div class="dv-node"><strong>用户 Query</strong><small>自然语言问题 / 多轮对话请求</small></div>
+      <div class="dv-arrow-down">↓</div>
+      <div class="dv-node accent-purple">
+        <div class="dv-node-top"><span class="dv-ch-tag">第 8.1–8.2 节</span><strong>Pre-Retrieval 检索前优化</strong></div>
+        <small>路由 / 多轮改写 / Multi-Query / HyDE / Self-Query</small>
+      </div>
+      <div class="dv-arrow-down">↓</div>
+      <div class="dv-node accent-blue">
+        <div class="dv-node-top"><span class="dv-ch-tag">第 3–5、7 章</span><strong>Retrieval 并发粗召回</strong></div>
+        <small>Dense + Sparse + (Tree / Graph / Multi-Vector)</small>
+      </div>
+      <div class="dv-arrow-down">↓</div>
+      <div class="dv-node accent-purple">
+        <div class="dv-node-top"><span class="dv-ch-tag">第 6–7 章</span><strong>Post-Retrieval 融合精排</strong></div>
+        <small>RRF/DBSF 融合 → Cross-Encoder / MaxSim 精排 → 父块还原 + LongContextReorder + 压缩</small>
+      </div>
+      <div class="dv-arrow-down">↓</div>
+      <div class="dv-node accent-orange">
+        <div class="dv-node-top"><span class="dv-ch-tag">第 8.3–8.4 节</span><strong>Generation &amp; Feedback</strong></div>
+        <small>Prompt 注入 + 引用溯源 + CRAG / Self-RAG 纠错回路</small>
+      </div>
+      <div class="dv-arrow-down">↓</div>
+      <div class="dv-node final-node">
+        <strong>最终回答 + 可验证引用来源</strong>
+        <span class="dv-eval-badge">⟲ [第 9 章] 离线/在线评估闭环 (Recall / Failed / nDCG / RAGAS)</span>
+      </div>
+    </div>
+  </div>
+</div></div>
+</figure><div class="duo-table-wrap"><table class="duo-table"><thead>
 <tr>
 <th>演进阶段</th>
 <th>核心特征</th>
@@ -1626,9 +2385,7 @@ html[data-theme="dark"] .duo-table tbody tr:nth-child(even) { background: rgba(2
 </tr>
 <tr>
 <td><strong>生产最佳组合</strong></td>
-<td><strong>RAG 粗召回更大粒度的上下文（如 15～20 个高质量块或完整小节） + 长上下文模型推理 + Prompt Caching</strong>；微调则用于打磨检索器、重排器与生成器的领域适配能力。</td>
-<td></td>
-<td></td>
+<td colspan="3"><strong>RAG 粗召回更大粒度的上下文（如 15～20 个高质量块或完整小节） + 长上下文模型推理 + Prompt Caching</strong>；微调则用于打磨检索器、重排器与生成器的领域适配能力。</td>
 </tr>
 </tbody>
 </table></div>
@@ -1717,7 +2474,7 @@ html[data-theme="dark"] .duo-table tbody tr:nth-child(even) { background: rgba(2
 <li>将文档切分为句子序列 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>s</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>s</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">s_1, s_2, \dots, s_n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>（可选采用滑窗组合 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><msub><mi>s</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[s_{i-1}, s_i, s_{i+1}]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mclose">]</span></span></span></span> 平滑单句噪声）；</li>
 <li>用 Embedding 模型逐句编码得到向量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">e</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{e}_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5944em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>；</li>
 <li>计算相邻句子的余弦距离 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi mathvariant="bold">e</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi mathvariant="bold">e</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">d_i = 1 - \cos(\mathbf{e}_i, \mathbf{e}_{i+1})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">cos</span><span class="mopen">(</span><span class="mord"><span class="mord mathbf">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathbf">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>；</li>
-<li>将距离超过阈值（如全篇第 95 百分位数或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>+</mo><mi>k</mi><mi>σ</mi></mrow><annotation encoding="application/x-tex">\mu + k\sigma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span></span></span></span>）的位置判为**语义突变点（Breakpoint）**并切分。</li>
+<li>将距离超过阈值（如全篇第 95 百分位数或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>+</mo><mi>k</mi><mi>σ</mi></mrow><annotation encoding="application/x-tex">\mu + k\sigma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span></span></span></span>）的位置判为<strong>语义突变点（Breakpoint）</strong>并切分。</li>
 </ol>
 <ul>
 <li><strong>工程评价</strong>：适合缺乏排版结构的会议逐字稿、访谈记录；但离线构建需全句编码、阈值敏感、且容易切出极短或极长的失衡块（必须配置 <code>min_tokens</code> / <code>max_tokens</code> 护栏）。在标题结构清晰的文档上，其效果并不必然优于“结构分块 + 重叠”。</li>
@@ -1744,28 +2501,41 @@ html[data-theme="dark"] .duo-table tbody tr:nth-child(even) { background: rgba(2
 <h3 id="25-解耦检索与生成粒度small-to-big父子块--句子窗口">2.5 解耦检索与生成粒度：Small-to-Big（父子块 / 句子窗口）</h3>
 <p><strong>Small-to-Big</strong> 是工业界性价比极高的经典模式，其核心原则是<strong>解耦“索引检索粒度”与“LLM 生成上下文粒度”</strong>：用语义纯净的小块做精准匹配，命中后自动回溯完整的大块供 LLM 推理。</p>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+<figure class="dv-card dv-green">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">分块原理</span><strong>Small-to-Big：父子块（Parent-Child）检索与生成解耦机制</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-s2b">
+  <div class="dv-s2b-stage">
+    <span class="dv-stage-label green">离线建库</span>
+    <div class="dv-parent-box">
+      <div class="dv-parent-head"><strong>Parent Chunk</strong><span>1000 ~ 2000 tokens · 存入 DocStore（保留完整上下文）</span></div>
+      <div class="dv-child-row">
+        <div class="dv-child">Child 1<small>200 tok</small></div>
+        <div class="dv-child is-hit">Child 2 ★<small>200 tok · 命中!</small></div>
+        <div class="dv-child">Child 3<small>200 tok</small></div>
+        <div class="dv-child">Child 4<small>200 tok</small></div>
+      </div>
+      <div class="dv-parent-foot">子块编码入向量库，并记录外键 <code>parent_id</code> 指向所属 Parent Chunk</div>
+    </div>
   </div>
-  <pre class="duo-diagram-pre"><code>[离线建库]
-  ┌───────────────────────── Parent Chunk (1000~2000 tokens, 存 DocStore) ─────────────────────────┐
-  │ ┌──────────────┐   ┌──────────────────┐   ┌──────────────┐   ┌──────────────┐                  │
-  │ │ Child 1 (200)│   │ Child 2 (200) ★  │   │ Child 3 (200)│   │ Child 4 (200)│  ──► 编码入向量库 │
-  │ └──────────────┘   └──────────────────┘   └──────────────┘   └──────────────┘                  │
-  └───────────────────────────────▲────────────────────────────────────────────────────────────────┘
-                                  │  记录外键 parent_id
-[在线查询]                        │
-  Query ──► 精准命中 Child 2 ★ ───┴──► 按 parent_id 取出完整 Parent Chunk（去重）──► 注入 LLM Prompt</code></pre>
-</div><p>常见两种形态：</p>
+  <div class="dv-s2b-arrow">
+    <span>Query 精准匹配 <b>Child 2 ★</b></span>
+    <span class="dv-big-arrow">━━►</span>
+    <span>按 <code>parent_id</code> 回溯取出完整 <b>Parent Chunk</b>（去重）</span>
+    <span class="dv-big-arrow">━━►</span>
+    <span class="dv-end-pill">注入 LLM Prompt 生成答案</span>
+  </div>
+</div></div>
+</figure><p>常见两种形态：</p>
 <ol>
 <li><strong>Parent-Child（父子文档检索）</strong>：如上图所示，小块（150～300 tokens）建向量索引，父块（1000～2000 tokens 或整节）存键值库；</li>
 <li><strong>Sentence-Window Retrieval（句子窗口检索）</strong>：以单句或 2～3 句建索引，命中句子 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">s_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 后自动向前后各扩展 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> 句，返回 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>−</mo><mi>w</mi></mrow></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>s</mi><mi>i</mi></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>+</mo><mi>w</mi></mrow></msub><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[s_{i-w}, \dots, s_i, \dots, s_{i+w}]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mbin mtight">+</span><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mclose">]</span></span></span></span>。</li>
 </ol>
 <hr>
 <h3 id="26-上下文增强分块contextual-chunkinganthropic-contextual-retrieval">2.6 上下文增强分块：Contextual Chunking（Anthropic Contextual Retrieval）</h3>
-<p>传统切块最突出的顽疾是**“断章取义与指代失忆”**。Anthropic 在 2024 年 9 月提出的 <a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener noreferrer">Contextual Retrieval</a> 给出了一个简洁而极具威力的解法。</p>
+<p>传统切块最突出的顽疾是<strong>“断章取义与指代失忆”</strong>。Anthropic 在 2024 年 9 月提出的 <a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener noreferrer">Contextual Retrieval</a> 给出了一个简洁而极具威力的解法。</p>
 <h4 id="1-核心原理">1. 核心原理</h4>
 <p>在将每个 Chunk 向量化与写入 BM25 索引<strong>之前</strong>，先让 LLM 阅读<strong>整篇文档 + 当前 Chunk</strong>，生成一段 <strong>50～100 Tokens 的定制上下文说明</strong>，拼接到该 Chunk 头部，再用增强后的文本同步构建：</p>
 <ul>
@@ -1774,36 +2544,41 @@ html[data-theme="dark"] .duo-table tbody tr:nth-child(even) { background: rgba(2
 </ul>
 <h4 id="2-原文示例与-prompt-模板">2. 原文示例与 Prompt 模板</h4>
 
-<div class="duo-diagram-card is-template">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📝 示例 / 模板</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+<figure class="dv-card dv-green">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">对比示例</span><strong>Contextual Retrieval 示例：原始 Chunk vs 上下文增强 Chunk</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-diff-stack">
+  <div class="dv-diff-box is-before">
+    <div class="dv-diff-tag">原始 Chunk（脱离上下文失忆）</div>
+    <p class="dv-quote">“The company's revenue grew by 3% over the previous quarter.”</p>
+    <small>孤立看：既无法确认公司主体，也无法确认季度与营收基数。</small>
   </div>
-  <pre class="duo-diagram-pre"><code>[原始 Chunk]
-"The company's revenue grew by 3% over the previous quarter."
-（脱离上下文后，既无法确认公司主体，也无法确认季度与营收基数）
-
-[上下文增强后 Contextualized Chunk]
-"This chunk is from an SEC filing on ACME corp's performance in Q2 2023;
- the previous quarter's revenue was $314 million.
- The company's revenue grew by 3% over the previous quarter."</code></pre>
-</div>
-<div class="duo-diagram-card is-template">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📝 示例 / 模板</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+  <div class="dv-diff-arrow">↓ 离线调用 LLM 注入定制背景前缀（50~100 Tokens）</div>
+  <div class="dv-diff-box is-after">
+    <div class="dv-diff-tag">上下文增强后 Contextualized Chunk</div>
+    <p class="dv-quote"><mark class="dv-ctx-hl">This chunk is from an SEC filing on ACME corp's performance in Q2 2023; the previous quarter's revenue was $314 million.</mark> The company's revenue grew by 3% over the previous quarter.</p>
+    <small>显式补全实体（ACME corp）、时间（Q2 2023）与基数（$314M），同时增强 Dense Embedding 与 BM25！</small>
   </div>
-  <pre class="duo-diagram-pre"><code>&lt;document&gt;
-{{WHOLE_DOCUMENT}}
-&lt;/document&gt;
+</div></div>
+</figure>
+<figure class="dv-card dv-purple">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">Prompt 模板</span><strong>Anthropic Contextual Retrieval 官方 Prompt 模板</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<pre class="dv-prompt-pre"><span class="pt-tag">&lt;document&gt;</span>
+<span class="pt-var">{{WHOLE_DOCUMENT}}</span>
+<span class="pt-tag">&lt;/document&gt;</span>
 Here is the chunk we want to situate within the whole document
-&lt;chunk&gt;
-{{CHUNK_CONTENT}}
-&lt;/chunk&gt;
+<span class="pt-tag">&lt;chunk&gt;</span>
+<span class="pt-var">{{CHUNK_CONTENT}}</span>
+<span class="pt-tag">&lt;/chunk&gt;</span>
 Please give a short succinct context to situate this chunk within the overall document
 for the purposes of improving search retrieval of the chunk.
-Answer only with the succinct context and nothing else.</code></pre>
-</div><h4 id="3-成本控制与实测收益">3. 成本控制与实测收益</h4>
+Answer only with the succinct context and nothing else.</pre></div>
+</figure><h4 id="3-成本控制与实测收益">3. 成本控制与实测收益</h4>
 <ul>
 <li><strong>Prompt Caching 降本关键</strong>：同一篇文档的所有 Chunk 共享完全相同的 <code>&lt;document&gt;</code> 前缀，开启 Prompt Caching 后整篇文档仅写入缓存一次。Anthropic 按 8K 文档 / 800-token 块 / 100-token 上下文测算（Claude 3 Haiku），<strong>一次性离线构建成本仅约 $1.02 / 百万文档 Tokens</strong>。</li>
 <li><strong>跨领域实测数据（代码库、小说、ArXiv、科学论文，指标为 Top-20 失败率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mtext>Recall@20</mtext></mrow><annotation encoding="application/x-tex">1 - \text{Recall@20}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord">Recall@20</span></span></span></span></span>）</strong>：</li>
@@ -1845,26 +2620,44 @@ Answer only with the succinct context and nothing else.</code></pre>
 <p>Contextual Chunking 效果出色，但离线构建依赖 LLM 生成文本前缀。Jina AI 在论文 <em>Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models</em>（<a href="https://arxiv.org/abs/2409.04701" target="_blank" rel="noopener noreferrer">arXiv:2409.04701</a>）中提出了一种<strong>零 LLM 调用、纯 Embedding 架构级</strong>的上下文保持方案——<strong>Late Chunking（延迟分块）</strong>。</p>
 <h4 id="1-核心机制把切块推迟到-transformer-编码之后mean-pooling-之前">1. 核心机制：把“切块”推迟到 Transformer 编码之后、Mean Pooling 之前</h4>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+<figure class="dv-card dv-green">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">三轨对比</span><strong>三种分块编码范式对比：Naive vs Contextual vs Late Chunking</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-tracks">
+  <div class="dv-track track-red">
+    <div class="dv-track-badge">方案 A · 传统 Naive Chunking</div>
+    <div class="dv-track-flow">
+      <span class="dv-step">整篇文档</span><span class="dv-arr">→</span>
+      <span class="dv-step">先切块 [C1][C2][C3]</span><span class="dv-arr">→</span>
+      <span class="dv-step">各自独立过 Transformer</span><span class="dv-arr">→</span>
+      <span class="dv-step">各自池化</span>
+    </div>
+    <div class="dv-track-note">❌ 上下文断裂：Chunk 2 的 "Its / the city" 看不到 Chunk 1 的主语 "Berlin"</div>
   </div>
-  <pre class="duo-diagram-pre"><code>┌─────────────────────────────────────────────────────────────────────────────┐
-│ 方案 A：传统 Naive Chunking（先切块，后分别编码 —— 上下文断裂）                 │
-│   整篇文档 ──► [Chunk 1] [Chunk 2] [Chunk 3] ──► 各自过 Transformer ──► 池化 │
-│                     （Chunk 2 的 "Its / the city" 看不到 Chunk 1 的 "Berlin"）│
-├─────────────────────────────────────────────────────────────────────────────┤
-│ 方案 B：Contextual Chunking（先调 LLM 显式补全文本前缀，再编码与建 BM25）       │
-│   整篇文档 + Chunk_i ──► LLM 生成背景前缀 ──► [Prefix + Chunk_i] ──► Dense+BM25│
-├─────────────────────────────────────────────────────────────────────────────┤
-│ 方案 C：Late Chunking（先整篇过长上下文双向 Transformer，再按 Span 切分池化）    │
-│   整篇文档 (≤ 8192 tokens) ──► 一次性输入双向长上下文 Transformer             │
-│   ──► 全文档 Token 隐状态: [h_1...h_k | h_{k+1}...h_m | h_{m+1}...h_N]       │
-│        (全文档 Self-Attention 已把全局实体语义注入每个 token 隐状态 h_i！)     │
-│   ──► 按预设边界 Span 分别做 Mean Pooling ──► 输出上下文感知向量 [v_1, v_2, v_3]│
-└─────────────────────────────────────────────────────────────────────────────┘</code></pre>
-</div><h4 id="2-原论文经典实证table-1查询-berlin模型-jina-embeddings-v2-small">2. 原论文经典实证（Table 1：查询 <code>&quot;Berlin&quot;</code>，模型 <code>jina-embeddings-v2-small</code>）</h4>
+  <div class="dv-track track-orange">
+    <div class="dv-track-badge">方案 B · Contextual Chunking</div>
+    <div class="dv-track-flow">
+      <span class="dv-step">整篇文档 + Chunkᵢ</span><span class="dv-arr">→</span>
+      <span class="dv-step hl-orange">LLM 生成定制背景前缀</span><span class="dv-arr">→</span>
+      <span class="dv-step">[Prefix + Chunkᵢ]</span><span class="dv-arr">→</span>
+      <span class="dv-step">Dense + BM25 同步增强</span>
+    </div>
+    <div class="dv-track-note">✅ 检索与生成双赢，BM25 同步受益（需一次性离线 LLM 成本，Prompt Caching 可大幅降本）</div>
+  </div>
+  <div class="dv-track track-green">
+    <div class="dv-track-badge">方案 C · Late Chunking ★</div>
+    <div class="dv-track-flow">
+      <span class="dv-step">整篇文档 (≤8192 tok)</span><span class="dv-arr">→</span>
+      <span class="dv-step hl-green">一次性过双向长上下文 Transformer</span><span class="dv-arr">→</span>
+      <span class="dv-step">[h₁…hₖ | hₖ₊₁…hₘ | hₘ₊₁…hₙ]</span><span class="dv-arr">→</span>
+      <span class="dv-step">按 Span 分别 Mean Pooling → [v₁, v₂, v₃]</span>
+    </div>
+    <div class="dv-track-note">✅ 零 LLM 调用成本！全文档 Self-Attention 已将全局实体语义注入每个 token 隐状态 hᵢ</div>
+  </div>
+</div></div>
+</figure><h4 id="2-原论文经典实证table-1查询-berlin模型-jina-embeddings-v2-small">2. 原论文经典实证（Table 1：查询 <code>&quot;Berlin&quot;</code>，模型 <code>jina-embeddings-v2-small</code>）</h4>
 <div class="duo-table-wrap"><table class="duo-table"><thead>
 <tr>
 <th>维基百科句子（Chunk）</th>
@@ -2142,7 +2935,7 @@ Answer only with the succinct context and nothing else.</code></pre>
 </ul>
 <hr>
 <h3 id="32-层次化与树状索引hierarchical--tree-structured-indexing">3.2 层次化与树状索引（Hierarchical / Tree-Structured Indexing）</h3>
-<p>扁平索引丢弃了文档天然的**“全书 → 章节 → 小节 → 段落”**层级。层次化索引通过多层抽象实现“先定范围、再查细节”：</p>
+<p>扁平索引丢弃了文档天然的<strong>“全书 → 章节 → 小节 → 段落”</strong>层级。层次化索引通过多层抽象实现“先定范围、再查细节”：</p>
 <ol>
 <li><strong>两层/多层文档摘要路由索引（Summary-to-Chunk）</strong>：
 <ul>
@@ -2162,26 +2955,63 @@ Answer only with the succinct context and nothing else.</code></pre>
 <p>当回答一个问题需要综合分散在不同章节的线索（例如“概括全书主角性格转变的几个阶段”）时，常规目录树和扁平检索都会失效——因为相关证据并未集中在同一物理段落中。</p>
 <p>Stanford 团队（Parth Sarthi, Christopher Manning 等）提出的 <strong>RAPTOR</strong>（<em>Recursive Abstractive Processing for Tree-Organized Retrieval</em>, ICLR 2024, <a href="https://arxiv.org/abs/2401.18059" target="_blank" rel="noopener noreferrer">arXiv:2401.18059</a>），通过在<strong>语义空间自底向上递归聚类与摘要</strong>构建抽象树：</p>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+<figure class="dv-card dv-blue">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">树状索引</span><strong>RAPTOR：自底向上递归软聚类摘要树与两种检索策略对比</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-raptor-grid">
+  <div class="dv-raptor-left">
+    <div class="dv-subcap">建树过程：自底向上递归（UMAP + GMM 软聚类 + LLM 摘要）</div>
+    <svg viewBox="0 0 420 220" class="dv-svg" role="img" aria-label="RAPTOR 递归摘要树结构图">
+      <!-- Edges -->
+      <line x1="210" y1="42" x2="115" y2="98" stroke="var(--blue)" stroke-width="2.5"/>
+      <line x1="210" y1="42" x2="305" y2="98" stroke="var(--blue)" stroke-width="2.5"/>
+      <line x1="115" y1="126" x2="45" y2="174" stroke="var(--green)" stroke-width="2"/>
+      <line x1="115" y1="126" x2="115" y2="174" stroke="var(--green)" stroke-width="2"/>
+      <line x1="115" y1="126" x2="210" y2="174" stroke="var(--orange)" stroke-width="2.2" stroke-dasharray="5,3"/>
+      <line x1="305" y1="126" x2="210" y2="174" stroke="var(--orange)" stroke-width="2.2" stroke-dasharray="5,3"/>
+      <line x1="305" y1="126" x2="300" y2="174" stroke="var(--green)" stroke-width="2"/>
+      <line x1="305" y1="126" x2="375" y2="174" stroke="var(--green)" stroke-width="2"/>
+      <!-- L2 Root -->
+      <rect x="132" y="14" width="156" height="32" rx="10" fill="var(--purple)" stroke="var(--purple-lip)" stroke-width="2.5"/>
+      <text x="210" y="34" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">L2 · 全局抽象摘要节点</text>
+      <!-- L1 Clusters -->
+      <rect x="48" y="96" width="134" height="32" rx="10" fill="var(--blue)" stroke="var(--blue-lip)" stroke-width="2.5"/>
+      <text x="115" y="116" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">L1 · 主题簇摘要 A</text>
+      <rect x="238" y="96" width="134" height="32" rx="10" fill="var(--blue)" stroke="var(--blue-lip)" stroke-width="2.5"/>
+      <text x="305" y="116" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">L1 · 主题簇摘要 B</text>
+      <!-- L0 Leaves -->
+      <rect x="20" y="172" width="50" height="28" rx="8" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2"/>
+      <text x="45" y="190" text-anchor="middle" fill="var(--green-ink)" font-size="11.5" font-weight="800">C1</text>
+      <rect x="90" y="172" width="50" height="28" rx="8" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2"/>
+      <text x="115" y="190" text-anchor="middle" fill="var(--green-ink)" font-size="11.5" font-weight="800">C4</text>
+      <rect x="176" y="170" width="68" height="32" rx="8" fill="var(--orange-soft)" stroke="var(--orange)" stroke-width="2.5"/>
+      <text x="210" y="190" text-anchor="middle" fill="var(--orange-ink)" font-size="11.5" font-weight="900">C7 (双簇)</text>
+      <rect x="275" y="172" width="50" height="28" rx="8" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2"/>
+      <text x="300" y="190" text-anchor="middle" fill="var(--green-ink)" font-size="11.5" font-weight="800">C2</text>
+      <rect x="350" y="172" width="50" height="28" rx="8" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2"/>
+      <text x="375" y="190" text-anchor="middle" fill="var(--green-ink)" font-size="11.5" font-weight="800">C5</text>
+      <text x="210" y="216" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700">L0 原始叶子 (~100 tokens) · GMM 软聚类允许 C7 同时归属簇 A 与簇 B</text>
+    </svg>
   </div>
-  <pre class="duo-diagram-pre"><code>【建树过程：自底向上递归】                     【两种检索策略对比】
-
-         [L2: 全局抽象摘要]                   ① Tree Traversal（逐层遍历，易漏细节）
-            /          \                         L2 选 Top-k ──► 仅展开其子节点 L1 ──► L0
-    [L1: 簇摘要 A]   [L1: 簇摘要 B]
-      /   |   \        /       \             ② Collapsed Tree（拍平折叠树 ★ 论文实测最优!）
-   [C1] [C4] [C7]    [C2] [C5] [C7]              把 L0 + L1 + L2 所有节点放入同一向量池！
-                                                 细节题自动命中 L0，中观题命中 L1，宏观题命中 L2
-  ▲ L0 叶子节点 (~100 tokens)                     按相似度从高到低取节点直到填满 Token 预算
-  ▲ GMM 软聚类允许 C7 同时归属簇 A 与簇 B！</code></pre>
-</div><h4 id="建树四步核心流程">建树四步核心流程</h4>
+  <div class="dv-raptor-right">
+    <div class="dv-subcap">两种检索策略对比</div>
+    <div class="dv-strat-box">
+      <div class="dv-strat-tag muted">① Tree Traversal（逐层遍历）</div>
+      <p>从 L2 选 Top-k → 仅展开其子节点 L1 → 再到 L0。需预设每层 k 值，若高层摘要遗漏细节，底层将永远不可达。</p>
+    </div>
+    <div class="dv-strat-box is-best">
+      <div class="dv-strat-tag green">② Collapsed Tree（折叠树 ★ 论文实测最优）</div>
+      <p>将 <b>L0 + L1 + L2 所有层级节点拍平放入同一向量池</b>统一检索，按相似度降序取节点直至填满 Token 预算——细节题自动命中 L0，中观题命中 L1，宏观题命中 L2！</p>
+    </div>
+  </div>
+</div></div>
+</figure><h4 id="建树四步核心流程">建树四步核心流程</h4>
 <ol>
 <li><strong>叶子切分与编码</strong>：将原文切成约 100 Tokens 的短叶子节点（L0）并编码为向量；</li>
 <li><strong>双尺度降维（UMAP）</strong>：为避免高维向量聚类陷入维度灾难，先用 UMAP 降维——RAPTOR 采用<strong>全局 + 局部双尺度 UMAP 聚类</strong>（大邻域参数捕捉全局主题簇，小邻域参数在簇内细分局部簇）；</li>
-<li><strong>软聚类（GMM + BIC）</strong>：使用**高斯混合模型（GMM）**而非硬聚类 K-Means——因为同一段文字常同时涉及多个主题（如“预算”与“人力”），GMM 允许一个节点按概率阈值同时归属多个簇；同时用 <strong>BIC（贝叶斯信息准则）</strong> 自动选择最优簇数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span>；</li>
+<li><strong>软聚类（GMM + BIC）</strong>：使用<strong>高斯混合模型（GMM）</strong>而非硬聚类 K-Means——因为同一段文字常同时涉及多个主题（如“预算”与“人力”），GMM 允许一个节点按概率阈值同时归属多个簇；同时用 <strong>BIC（贝叶斯信息准则）</strong> 自动选择最优簇数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span>；</li>
 <li><strong>递归摘要</strong>：用 LLM 将每个簇总结为更高层级的抽象节点并向量化，重复步骤 2～4 至收敛。</li>
 </ol>
 <h4 id="效果与工程代价">效果与工程代价</h4>
@@ -2198,28 +3028,42 @@ Answer only with the succinct context and nothing else.</code></pre>
 </ul>
 <p>此类问题本质上属于 <strong>QFS（Query-Focused Summarization，面向查询的全局摘要）</strong>，答案分布在整个语料库的结构关联中，不可能藏在任意 Top-10 Chunk 里。微软研究院提出的 <strong>GraphRAG</strong>（Darren Edge et al., <a href="https://arxiv.org/abs/2404.16130" target="_blank" rel="noopener noreferrer">arXiv:2404.16130</a>）通过<strong>实体知识图谱 + 层次化社区摘要</strong>攻克了这一难题：</p>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+<figure class="dv-card dv-blue">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">图谱索引</span><strong>微软 GraphRAG：离线建图社区摘要与在线三模式查询全景</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-graph-wrap">
+  <div class="dv-subcap">离线构建：实体图谱 + Leiden 层次化社区摘要</div>
+  <div class="dv-hflow">
+    <div class="dv-hstep"><b>① 实体关系抽取</b><small>LLM 抽 Entities / Relationships / Claims</small></div>
+    <span class="dv-arr">→</span>
+    <div class="dv-hstep"><b>② 实体知识图谱</b><small>同名实体合并与描述归纳汇总</small></div>
+    <span class="dv-arr">→</span>
+    <div class="dv-hstep hl-blue"><b>③ Leiden 层次社区</b><small>C0 宏观 → C1 中层 → C2 细粒度</small></div>
+    <span class="dv-arr">→</span>
+    <div class="dv-hstep hl-green"><b>④ 预生成社区报告</b><small>自底向上 LLM 摘要 + 向量索引</small></div>
   </div>
-  <pre class="duo-diagram-pre"><code>╔══════════════════════════════════════════════════════════════════════════════╗
-║                    微软 GraphRAG 离线构建与在线查询全景图                      ║
-╚══════════════════════════════════════════════════════════════════════════════╝
-[离线建图与社区摘要]
-  文档 Chunks ──► ① LLM 抽取实体 (Entities)、关系 (Relationships) 与声明 (Claims)
-              ──► ② 构建实体知识图谱（同名实体合并与描述汇总）
-              ──► ③ Leiden 层次化社区发现 ──► C0 (宏观) / C1 (中层) / C2 (细粒度)
-              ──► ④ LLM 自底向上为每个社区预生成“社区摘要报告 (Community Summary)”
-
-[在线查询三模式]
-  ┌─► Global Search (全局 Map-Reduce)：
-  │     遍历某层全部社区报告 ─► Map: 分批生成局部要点+评分 ─► Reduce: 过滤排序汇总终答
-  ├─► Local Search (局部实体子图)：
-  │     Query 向量命中入口实体 ─► 扩展 1~2 跳邻居 + 关联关系 + 社区报告 + 原文 Chunks ─► 生成
-  └─► DRIFT Search (全局引导 + 局部深挖)：
-        先用社区报告生成宏观初答与追问子问题 ─► 并发执行 Local Search 补充细节 ─► 综合终答</code></pre>
-</div><ul>
+  <div class="dv-subcap" style="margin-top:16px;">在线查询三模式</div>
+  <div class="dv-3col">
+    <div class="dv-mode-card blue">
+      <span class="dv-mode-pill">Global Search</span>
+      <strong>全局 Map-Reduce</strong>
+      <p>遍历某层全部社区报告 → <b>Map</b> 分批生成局部要点与 0–100 相关性分 → <b>Reduce</b> 过滤降序汇总终答。</p>
+    </div>
+    <div class="dv-mode-card green">
+      <span class="dv-mode-pill">Local Search</span>
+      <strong>局部实体子图扩展</strong>
+      <p>Query 向量锁定入口实体 → 扩展 <b>1~2 跳邻居</b> + 关联关系 + 所属社区报告 + 原始 Text Units 生成。</p>
+    </div>
+    <div class="dv-mode-card purple">
+      <span class="dv-mode-pill">DRIFT Search</span>
+      <strong>全局引导 + 局部深挖</strong>
+      <p>先用社区报告生成宏观初答与追问子问题 → 并发执行 Local Search 补充细节 → 综合终答。</p>
+    </div>
+  </div>
+</div></div>
+</figure><ul>
 <li><strong>为何选用 Leiden 算法？</strong> 相比经典 Louvain 算法，Leiden 能严格保证每个社区内部<strong>良连通（Well-connected）</strong>，不会产生孤立碎片社区，且天然输出多层分辨率的层次化社区结构。</li>
 <li><strong>代价与适用边界</strong>：
 <ol>
@@ -2315,25 +3159,47 @@ Answer only with the succinct context and nothing else.</code></pre>
 <li><strong>文档长度归一化粗糙</strong>：单纯除以总词数会过度惩罚内容全面丰富的长文档，而不做归一化又会过度偏向长文档。</li>
 </ol>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
-  </div>
-  <pre class="duo-diagram-pre"><code>词频贡献得分 g(f)
-  ▲
-  │                                       ╱ TF-IDF 线性增长（无上限，易被堆砌刷分）
-4 ┼                                   ╱
-  │                               ╱
-3 ┼                           ╱
-  │                       ╱
-2 ┼─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ╱ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─  BM25 渐近上界 k1 + 1 = 2.2
-  │                 ╱          ╭────────────────────────── BM25 (k1=1.2, |D|=avgdl)
-1 ┼           ╭───╯──────────╯
-  │        ╱╯
-0 └───────┴─────────┴─────────┴─────────┴─────────┴──► 原始词频 f(q, D)
-          1         3         5        10        20</code></pre>
-</div><p><strong>Okapi BM25（Best Matching 25）</strong> 源于概率信息检索框架（Robertson &amp; Zaragoza, <em>The Probabilistic Relevance Framework: BM25 and Beyond</em>, FnTIR 2009），通过<strong>非线性词频饱和函数</strong>与<strong>可调文档长度归一化</strong>彻底解决了上述痛点，成为 Elasticsearch / OpenSearch / Lucene 的默认全文排序算法。</p>
+<figure class="dv-card dv-blue">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">数学曲线</span><strong>BM25 词频饱和曲线 vs TF-IDF 线性增长（k₁ = 1.2, |D| = avgdl）</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<svg viewBox="0 0 600 250" class="dv-svg dv-svg-wide" role="img" aria-label="BM25 词频饱和曲线与 TF-IDF 线性增长对比图">
+  <!-- Gridlines -->
+  <line x1="56" y1="168.1" x2="536" y2="168.1" stroke="var(--border)" stroke-width="1"/>
+  <text x="46" y="172.1" text-anchor="end" fill="var(--muted)" font-size="11" font-weight="700">1</text><line x1="56" y1="126.2" x2="536" y2="126.2" stroke="var(--border)" stroke-width="1"/>
+  <text x="46" y="130.2" text-anchor="end" fill="var(--muted)" font-size="11" font-weight="700">2</text><line x1="56" y1="84.3" x2="536" y2="84.3" stroke="var(--border)" stroke-width="1"/>
+  <text x="46" y="88.3" text-anchor="end" fill="var(--muted)" font-size="11" font-weight="700">3</text><line x1="56" y1="42.4" x2="536" y2="42.4" stroke="var(--border)" stroke-width="1"/>
+  <text x="46" y="46.4" text-anchor="end" fill="var(--muted)" font-size="11" font-weight="700">4</text>
+  <line x1="80.0" y1="210" x2="80.0" y2="215" stroke="var(--muted)" stroke-width="1.5"/>
+  <text x="80.0" y="229" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="700">1</text><line x1="128.0" y1="210" x2="128.0" y2="215" stroke="var(--muted)" stroke-width="1.5"/>
+  <text x="128.0" y="229" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="700">3</text><line x1="176.0" y1="210" x2="176.0" y2="215" stroke="var(--muted)" stroke-width="1.5"/>
+  <text x="176.0" y="229" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="700">5</text><line x1="296.0" y1="210" x2="296.0" y2="215" stroke="var(--muted)" stroke-width="1.5"/>
+  <text x="296.0" y="229" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="700">10</text><line x1="416.0" y1="210" x2="416.0" y2="215" stroke="var(--muted)" stroke-width="1.5"/>
+  <text x="416.0" y="229" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="700">15</text><line x1="536.0" y1="210" x2="536.0" y2="215" stroke="var(--muted)" stroke-width="1.5"/>
+  <text x="536.0" y="229" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="700">20</text>
+  <!-- Axes -->
+  <line x1="56" y1="24" x2="56" y2="210" stroke="var(--ink)" stroke-width="2"/>
+  <line x1="56" y1="210" x2="548" y2="210" stroke="var(--ink)" stroke-width="2"/>
+  <text x="50" y="16" fill="var(--ink-strong)" font-size="11.5" font-weight="800">词频贡献 g(f)</text>
+  <text x="546" y="244" text-anchor="end" fill="var(--ink-strong)" font-size="11.5" font-weight="800">原始词频 f(q, D)</text>
+  <!-- TF-IDF linear line (clipped at y=4.2 around f=4.2) -->
+  <line x1="56.0" y1="210.0" x2="156.8" y2="34.0" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="6,4"/>
+  <text x="161.6" y="40" fill="var(--red-ink)" font-size="11.5" font-weight="800">TF-IDF 线性失控（无上限，易被堆砌刷分）</text>
+  <!-- BM25 asymptote k1+1 = 2.2 -->
+  <line x1="56" y1="117.8" x2="536" y2="117.8" stroke="var(--orange)" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="536" y="111.8" text-anchor="end" fill="var(--orange-ink)" font-size="11.5" font-weight="800">BM25 渐近上界 k₁ + 1 = 2.2</text>
+  <!-- BM25 curve -->
+  <polyline fill="none" stroke="var(--green)" stroke-width="3.5" stroke-linecap="round" points="56.0,210.0 68.0,182.9 80.0,168.1 92.0,158.8 104.0,152.4 116.0,147.7 128.0,144.1 140.0,141.3 152.0,139.1 164.0,137.2 176.0,135.7 188.0,134.3 200.0,133.2 212.0,132.2 224.0,131.3 236.0,130.5 248.0,129.8 260.0,129.2 272.0,128.7 284.0,128.1 296.0,127.7 308.0,127.3 320.0,126.9 332.0,126.5 344.0,126.2 356.0,125.9 368.0,125.6 380.0,125.3 392.0,125.1 404.0,124.9 416.0,124.6 428.0,124.4 440.0,124.2 452.0,124.1 464.0,123.9 476.0,123.7 488.0,123.6 500.0,123.4 512.0,123.3 524.0,123.2 536.0,123.0"/>
+  <!-- Highlighted sample points f=1, 3, 20 -->
+  <circle cx="80.0" cy="168.1" r="5" fill="var(--green)" stroke="#fff" stroke-width="2"/>
+  <text x="88.0" y="182.1" fill="var(--green-ink)" font-size="11" font-weight="800">(1, 1.00)</text>
+  <circle cx="128.0" cy="144.2" r="5" fill="var(--green)" stroke="#fff" stroke-width="2"/>
+  <text x="136.0" y="158.2" fill="var(--green-ink)" font-size="11" font-weight="800">(3, 1.57)</text>
+  <circle cx="536.0" cy="123.0" r="5" fill="var(--green)" stroke="#fff" stroke-width="2"/>
+  <text x="528.0" y="139.0" text-anchor="end" fill="var(--green-ink)" font-size="11" font-weight="800">(20, 2.08)</text>
+</svg></div>
+</figure><p><strong>Okapi BM25（Best Matching 25）</strong> 源于概率信息检索框架（Robertson &amp; Zaragoza, <em>The Probabilistic Relevance Framework: BM25 and Beyond</em>, FnTIR 2009），通过<strong>非线性词频饱和函数</strong>与<strong>可调文档长度归一化</strong>彻底解决了上述痛点，成为 Elasticsearch / OpenSearch / Lucene 的默认全文排序算法。</p>
 <hr>
 <h3 id="42-okapi-bm25-完整公式与超参数物理意义">4.2 Okapi BM25 完整公式与超参数物理意义</h3>
 <p>给定查询 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mo stretchy="false">{</mo><msub><mi>q</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>q</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>q</mi><mi>n</mi></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">Q = \{q_1, q_2, \dots, q_n\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">}</span></span></span></span> 与文档 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span>，经典 Okapi BM25 得分为：</p>
@@ -2564,21 +3430,32 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ul>
 <hr>
 <h3 id="53-倒排文件索引ivfinverted-file">5.3 倒排文件索引：IVF（Inverted File）</h3>
-<p><strong>IVF（如 Faiss <code>IVF-Flat</code>）</strong> 是空间划分路线的基石，核心思想为**“离线聚类分桶，在线只扫最近的几个桶”**：</p>
+<p><strong>IVF（如 Faiss <code>IVF-Flat</code>）</strong> 是空间划分路线的基石，核心思想为<strong>“离线聚类分桶，在线只扫最近的几个桶”</strong>：</p>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+<figure class="dv-card dv-blue">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">向量索引</span><strong>IVF（Inverted File）倒排文件索引离线分桶与在线探测流程</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-tracks">
+  <div class="dv-track track-blue">
+    <div class="dv-track-badge">离线建索引（Voronoi 空间划分）</div>
+    <div class="dv-track-flow">
+      <span class="dv-step">全量 N 条向量</span><span class="dv-arr">→</span>
+      <span class="dv-step hl-blue">K-Means 聚出 nlist 个质心 (C₁…Cₙₗᵢₛₜ)</span><span class="dv-arr">→</span>
+      <span class="dv-step">每个质心挂载一个倒排桶（存归属向量 ID）</span>
+    </div>
   </div>
-  <pre class="duo-diagram-pre"><code>[离线建索引]
-  全量向量 ──► K-Means 聚类出 nlist 个质心 (C_1, C_2, ..., C_{nlist})
-               每个质心挂载一个倒排桶，存放归属该 Voronoi 单元的向量 ID
-
-[在线查询]
-  查询向量 q ──► ① 扫描全部 nlist 个质心，挑出最近的 nprobe 个质心
-             ──► ② 仅在这 nprobe 个桶内做精确扫描，合并取 Top-K</code></pre>
-</div><ul>
+  <div class="dv-track track-green">
+    <div class="dv-track-badge">在线查询（局部桶精确扫描）</div>
+    <div class="dv-track-flow">
+      <span class="dv-step">查询向量 q</span><span class="dv-arr">→</span>
+      <span class="dv-step hl-green">① 扫全部质心，选最近 nprobe 个桶</span><span class="dv-arr">→</span>
+      <span class="dv-step">② 仅在 nprobe 桶内精算距离汇总 Top-K</span>
+    </div>
+  </div>
+</div></div>
+</figure><ul>
 <li><strong>核心超参</strong>：
 <ul>
 <li><code>nlist</code>（桶数）：经验法则 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msqrt><mi>N</mi></msqrt><mo>∼</mo><mn>16</mn><msqrt><mi>N</mi></msqrt></mrow><annotation encoding="application/x-tex">4\sqrt{N} \sim 16\sqrt{N}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.04em;vertical-align:-0.1133em;"></span><span class="mord">4</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9267em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span><span style="top:-2.8867em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
@@ -2614,23 +3491,31 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>1 亿条 1024 维 FP32 向量仅裸数据就需 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>8</mn></msup><mo>×</mo><mn>1024</mn><mo>×</mo><mn>4</mn><mtext> B</mtext><mo>≈</mo><mrow><mn mathvariant="bold">409.6</mn><mtext> GB</mtext></mrow></mrow><annotation encoding="application/x-tex">10^8 \times 1024 \times 4\text{ B} \approx \mathbf{409.6\text{ GB}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">8</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1024</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord">4</span><span class="mord text"><span class="mord"> B</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathbf">409.6</span><span class="mord text"><span class="mord"> GB</span></span></span></span></span></span> 内存。<strong>向量量化（Quantization）</strong> 通过可控的有损压缩，将内存与带宽瓶颈压降数倍至数十倍。</p>
 <h4 id="1-乘积量化pq-product-quantization与-adc-非对称距离">1. 乘积量化（PQ, Product Quantization）与 ADC 非对称距离</h4>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+<figure class="dv-card dv-blue">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">量化压缩</span><strong>乘积量化（PQ）64× 压缩编码与 ADC 非对称查表距离计算</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-pq">
+  <div class="dv-pq-block">
+    <div class="dv-subcap">① 离线 PQ 编码：1024 维 FP32（4,096 B）──► 64 字节（压缩 64×！）</div>
+    <div class="dv-pq-row">
+      <div class="dv-pq-seg"><span>seg₁ (16维)</span><b>↓ K-Means(256)</b><code>142 (1B)</code></div>
+      <div class="dv-pq-seg"><span>seg₂ (16维)</span><b>↓ K-Means(256)</b><code>019 (1B)</code></div>
+      <div class="dv-pq-dots">··· m = 64 段 ···</div>
+      <div class="dv-pq-seg"><span>seg₆₄ (16维)</span><b>↓ K-Means(256)</b><code>208 (1B)</code></div>
+    </div>
   </div>
-  <pre class="duo-diagram-pre"><code>[PQ 编码：1024 维 FP32 (4096 B) ──► 64 字节 (压缩 64×!)]
-  原始向量 x (1024 维) ──► 等分为 m=64 段子向量，每段 16 维
-    [ seg_1 | seg_2 | ... | seg_64 ]
-       │       │             │      (每段独立 K-Means 聚出 256 个质心，ID 仅占 1 字节 uint8)
-       ▼       ▼             ▼
-    [ 142   |  019  | ... |  208   ]  ──► 压缩码仅占 64 Bytes！
-
-[ADC 非对称距离计算：无乘法，纯查表加法！]
-  查询向量 q (不量化!) ──► 拆成 64 段，提前算出每段到 256 个质心的距离 ──► 64 × 256 查找表 LUT
-  dist²(q, x̂) = LUT[1][142] + LUT[2][19] + ... + LUT[64][208]</code></pre>
-</div><ul>
-<li><strong>IVF-PQ</strong>：先经 IVF 定位桶，再对向量与质心的**残差（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">x</mi><mo>−</mo><mi mathvariant="bold">c</mi></mrow><annotation encoding="application/x-tex">\mathbf{x} - \mathbf{c}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathbf">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.4444em;"></span><span class="mord mathbf">c</span></span></span></span>）**做 PQ 编码（残差能量与方差远小于原向量，同等码率下量化误差显著缩小）。</li>
+  <div class="dv-pq-block is-adc">
+    <div class="dv-subcap">② 在线 ADC 非对称距离计算（无浮点乘法，纯查表加法！）</div>
+    <div class="dv-adc-eq">
+      <span>查询向量 <b>q（不量化）</b>拆 64 段 → 预构建 <b>64 × 256 查找表 LUT</b></span>
+      <div class="dv-adc-formula">dist²(q, x̂) = <b>LUT[1][142]</b> + <b>LUT[2][19]</b> + ··· + <b>LUT[64][208]</b></div>
+    </div>
+  </div>
+</div></div>
+</figure><ul>
+<li><strong>IVF-PQ</strong>：先经 IVF 定位桶，再对向量与质心的<strong>残差（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">x</mi><mo>−</mo><mi mathvariant="bold">c</mi></mrow><annotation encoding="application/x-tex">\mathbf{x} - \mathbf{c}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathbf">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.4444em;"></span><span class="mord mathbf">c</span></span></span></span>）</strong>做 PQ 编码（残差能量与方差远小于原向量，同等码率下量化误差显著缩小）。</li>
 </ul>
 <h4 id="2-标量量化sq-scalar-quantization">2. 标量量化（SQ, Scalar Quantization）</h4>
 <ul>
@@ -2650,18 +3535,63 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h4 id="1-核心思想小世界图--跳表skip-list尺度分离">1. 核心思想：小世界图 + 跳表（Skip List）尺度分离</h4>
 <p>单层 NSW 图虽兼具短程近邻边与长程高速边，但搜索前期常经过大量高出度枢纽节点。HNSW 借鉴<strong>跳表</strong>结构，按特征距离尺度将边分层隔离：</p>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
-  </div>
-  <pre class="duo-diagram-pre"><code>Layer 2 (极稀疏，超长程跨越):   [Entry] ─────────────────────────────────► [A]
-                                                                            │  (贪心 ef=1 逐层下沉)
-Layer 1 (较稀疏，中程导航):     [Entry] ────────► [B] ────────► [A] ─────► [C]
-                                                                            │
-Layer 0 (全量 N 节点，稠密):    [Entry]─[D]─[E]─[B]─[F]─[G]─[A]─[H]─► [C]─►[Target ★]
-                                                                      └─── efSearch 宽度精搜 ───┘</code></pre>
-</div><ul>
+<figure class="dv-card dv-blue">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">图索引原理</span><strong>HNSW 分层可导航小世界图：自顶向下跳表式快速导航</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<svg viewBox="0 0 640 250" class="dv-svg dv-svg-wide" role="img" aria-label="HNSW 三层跳表小世界图导航示意图">
+  <!-- Layer 2 Plane -->
+  <rect x="16" y="14" width="608" height="58" rx="14" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.8"/>
+  <text x="30" y="34" fill="var(--purple-ink)" font-size="11.5" font-weight="900">Layer 2</text>
+  <text x="30" y="52" fill="var(--muted)" font-size="10.5" font-weight="700">极稀疏 · 超长程跨越</text>
+  <line x1="196" y1="43" x2="432" y2="43" stroke="var(--purple)" stroke-width="3"/>
+  <polygon points="432,43 422,38 422,48" fill="var(--purple)"/>
+  <!-- Layer 1 Plane -->
+  <rect x="16" y="88" width="608" height="58" rx="14" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.8"/>
+  <text x="30" y="108" fill="var(--blue-ink)" font-size="11.5" font-weight="900">Layer 1</text>
+  <text x="30" y="126" fill="var(--muted)" font-size="10.5" font-weight="700">较稀疏 · 中程导航</text>
+  <line x1="196" y1="117" x2="318" y2="117" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="4,3"/>
+  <line x1="318" y1="117" x2="432" y2="117" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="4,3"/>
+  <line x1="432" y1="117" x2="518" y2="117" stroke="var(--blue)" stroke-width="3"/>
+  <polygon points="518,117 508,112 508,122" fill="var(--blue)"/>
+  <!-- Layer 0 Plane -->
+  <rect x="16" y="162" width="608" height="72" rx="14" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.8"/>
+  <text x="30" y="185" fill="var(--green-ink)" font-size="11.5" font-weight="900">Layer 0</text>
+  <text x="30" y="203" fill="var(--muted)" font-size="10.5" font-weight="700">全量 N 节点 · 稠密</text>
+  <line x1="196" y1="195" x2="518" y2="195" stroke="var(--border-strong)" stroke-width="2"/>
+  <line x1="518" y1="195" x2="582" y2="195" stroke="var(--green)" stroke-width="3.5"/>
+  <polygon points="582,195 572,190 572,200" fill="var(--green)"/>
+  <!-- efSearch highlight box -->
+  <rect x="498" y="172" width="116" height="54" rx="10" fill="none" stroke="var(--orange)" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="556" y="221" text-anchor="middle" fill="var(--orange-ink)" font-size="10" font-weight="900">efSearch 宽度精搜</text>
+  <!-- Vertical drops -->
+  <line x1="444" y1="56" x2="444" y2="102" stroke="var(--purple)" stroke-width="2.5" stroke-dasharray="4,3"/>
+  <polygon points="444,104 439,95 449,95" fill="var(--purple)"/>
+  <text x="452" y="82" fill="var(--muted)" font-size="10" font-weight="800">ef=1 贪心下沉</text>
+  <line x1="528" y1="130" x2="528" y2="178" stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="4,3"/>
+  <polygon points="528,180 523,171 533,171" fill="var(--blue)"/>
+  <!-- Nodes Layer 2 -->
+  <circle cx="188" cy="43" r="14" fill="var(--purple)" stroke="#fff" stroke-width="2.5"/>
+  <text x="188" y="47" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">Entry</text>
+  <circle cx="444" cy="43" r="13" fill="var(--purple)" stroke="#fff" stroke-width="2.5"/>
+  <text x="444" y="47" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">A</text>
+  <!-- Nodes Layer 1 -->
+  <circle cx="188" cy="117" r="11" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/>
+  <circle cx="318" cy="117" r="11" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/>
+  <text x="318" y="121" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="800">B</text>
+  <circle cx="444" cy="117" r="13" fill="var(--blue)" stroke="#fff" stroke-width="2.5"/>
+  <text x="444" y="121" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">A</text>
+  <circle cx="528" cy="117" r="13" fill="var(--blue)" stroke="#fff" stroke-width="2.5"/>
+  <text x="528" y="121" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">C</text>
+  <!-- Nodes Layer 0 -->
+  <circle cx="188" cy="195" r="8.5" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><circle cx="240" cy="195" r="8.5" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><circle cx="280" cy="195" r="8.5" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><circle cx="318" cy="195" r="8.5" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><circle cx="360" cy="195" r="8.5" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><circle cx="402" cy="195" r="8.5" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><circle cx="444" cy="195" r="8.5" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><circle cx="484" cy="195" r="8.5" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/>
+  <circle cx="528" cy="195" r="12" fill="var(--green)" stroke="#fff" stroke-width="2.5"/>
+  <text x="528" y="199" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="900">C</text>
+  <circle cx="592" cy="195" r="15" fill="var(--orange)" stroke="#fff" stroke-width="2.5"/>
+  <text x="592" y="199" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">★</text>
+</svg></div>
+</figure><ul>
 <li><strong>指数衰减层级分配</strong>：新节点最大层号 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>=</mo><mo stretchy="false">⌊</mo><mo>−</mo><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mtext>uniform</mtext><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>m</mi><mi>L</mi></msub><mo stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">l = \lfloor -\ln(\text{uniform}(0, 1)) \cdot m_L \rfloor</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌊</span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mopen">(</span><span class="mord text"><span class="mord">uniform</span></span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">⌋</span></span></span></span>（其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>L</mi></msub><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">m_L = 1/\ln(M)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mclose">)</span></span></span></span>），绝大多数节点仅存在于 Layer 0，高层呈指数稀疏；</li>
 <li><strong>自顶向下两阶段搜索</strong>：高层 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>max</mi><mo>⁡</mo></msub><mo>…</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">L_{\max} \dots 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">a</span><span class="mtight">x</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span></span></span></span> 执行极速贪心搜索（<code>ef = 1</code>）迅速逼近目标区域；落入 Layer 0 后切换为候选队列宽度为 <strong><code>efSearch</code></strong> 的 Beam Search 精细检索 Top-K；</li>
 <li><strong>启发式选边（Heuristic Neighbor Selection）</strong>：构图时不盲目连接最近的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span> 个点，而是优先保留覆盖不同空间方向的多样化邻居（若候选点离已选邻居比离当前节点更近，则跳过），避免在高度聚簇数据中陷入“孤岛”。</li>
@@ -2718,21 +3648,29 @@ Layer 0 (全量 N 节点，稠密):    [Entry]─[D]─[E]─[B]─[F]─[G]─[
 <h3 id="57-工程痛点带标量过滤的向量检索filtered-ann">5.7 工程痛点：带标量过滤的向量检索（Filtered ANN）</h3>
 <p>企业 RAG 几乎必然伴随权限、租户与时间过滤：<code>WHERE tenant_id = 'acme' AND year &gt;= 2025</code>。传统过滤方案面临严峻挑战：</p>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+<figure class="dv-card dv-blue">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">过滤策略</span><strong>带标量过滤的向量检索（Filtered ANN）：三种策略演进对比</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-tracks">
+  <div class="dv-track track-red">
+    <div class="dv-track-badge">① Post-Filtering（后过滤）</div>
+    <div class="dv-track-flow"><span class="dv-step">先查 ANN Top-K</span><span class="dv-arr">→</span><span class="dv-step">再按标量条件过滤</span></div>
+    <div class="dv-track-note">❌ 致命缺陷：若满足条件的文档仅占 1%，Top-20 过滤完常常只剩 0 条结果！</div>
   </div>
-  <pre class="duo-diagram-pre"><code>① Post-Filtering (后过滤)    先查 ANN Top-K ──► 再过滤标量条件
-                             [致命缺陷] 若满足条件的文档仅占 1%，Top-20 过滤完常剩 0 条！
-
-② Pre-Filtering (预过滤)     先查标量 Bitmap ──► 仅对命中集检索
-                             [两难困境] 剩余 &lt;5,000 条直接 Flat 最快最准；但剩余 50 万条时
-                                       Flat 太慢，而强行在原 HNSW 图里过滤会因邻居被屏蔽而“断路”！
-
-③ Inline / ACORN (单阶段融合) 将标量 Bitmap 嵌入图遍历循环，允许穿过不满足节点扩展邻居，
-                             配合代价优化器 (CBO) 依选择率自动在 Flat 与图内过滤间切换！</code></pre>
-</div><p>其中 <strong>ACORN</strong>（Patel et al., SIGMOD 2024, <a href="https://arxiv.org/abs/2403.04871" target="_blank" rel="noopener noreferrer">arXiv:2403.04871</a>）基于 HNSW 提出<strong>谓词无关（Predicate-Agnostic）图构建与谓词子图遍历</strong>（在搜索时考察扩展 2-hop 邻域以模拟理想过滤子图），无需针对特定字段预建专用索引即可支持任意复杂组合过滤，在固定召回率下实现 <strong>2–1,000× 吞吐提升</strong>。主流引擎如 Qdrant（Payload-aware 附加边 + CBO）、Milvus、pgvector（Iterative Scan）均已提供成熟的工业级单阶段过滤实现。</p>
+  <div class="dv-track track-orange">
+    <div class="dv-track-badge">② Pre-Filtering（预过滤）</div>
+    <div class="dv-track-flow"><span class="dv-step">先查标量 Bitmap</span><span class="dv-arr">→</span><span class="dv-step">仅在命中子集上检索</span></div>
+    <div class="dv-track-note">⚠️ 两难困境：剩余 &lt;5,000 条直接 Flat 最快最准；若剩余 50 万条，Flat 太慢，走原 HNSW 图又会因邻居被屏蔽而“断路”！</div>
+  </div>
+  <div class="dv-track track-green">
+    <div class="dv-track-badge">③ Inline Filtering / ACORN（单阶段融合 ★ 推荐）</div>
+    <div class="dv-track-flow"><span class="dv-step hl-green">Bitmap 嵌入图遍历循环</span><span class="dv-arr">→</span><span class="dv-step">允许穿过不满足节点继续扩展 2-hop 邻居</span><span class="dv-arr">→</span><span class="dv-step">CBO 按选择率自动切 Flat / 图内过滤</span></div>
+    <div class="dv-track-note">✅ 保持图连通性且支持任意复杂组合过滤，ACORN 在固定召回率下吞吐提升 2–1,000×！</div>
+  </div>
+</div></div>
+</figure><p>其中 <strong>ACORN</strong>（Patel et al., SIGMOD 2024, <a href="https://arxiv.org/abs/2403.04871" target="_blank" rel="noopener noreferrer">arXiv:2403.04871</a>）基于 HNSW 提出<strong>谓词无关（Predicate-Agnostic）图构建与谓词子图遍历</strong>（在搜索时考察扩展 2-hop 邻域以模拟理想过滤子图），无需针对特定字段预建专用索引即可支持任意复杂组合过滤，在固定召回率下实现 <strong>2–1,000× 吞吐提升</strong>。主流引擎如 Qdrant（Payload-aware 附加边 + CBO）、Milvus、pgvector（Iterative Scan）均已提供成熟的工业级单阶段过滤实现。</p>
 <hr>
 <h3 id="58-向量索引算法选型对比总表">5.8 向量索引算法选型对比总表</h3>
 <div class="duo-table-wrap"><table class="duo-table"><thead>
@@ -2922,7 +3860,7 @@ Layer 0 (全量 N 节点，稠密):    [Entry]─[D]─[E]─[B]─[F]─[G]─[
     <span class="tok-kw">return</span> <span class="tok-bi">sorted</span>(scores.items(), key=<span class="tok-kw">lambda</span> x: x[<span class="tok-num">1</span>], reverse=<span class="tok-kw">True</span>)</code></pre>
 </div><hr>
 <h3 id="63-基于分数的融合线性加权dbsf-与-combmnz">6.3 基于分数的融合：线性加权、DBSF 与 CombMNZ</h3>
-<p>RRF 丢弃了<strong>分差信息（Score Margin）</strong>：当某篇文档因精确命中唯一编号而获得远超第二名的 BM25 高分时，RRF 只将其视为普通的“第 1 名”。此时**基于分数的融合（Score-Based Fusion）**更具表现力：</p>
+<p>RRF 丢弃了<strong>分差信息（Score Margin）</strong>：当某篇文档因精确命中唯一编号而获得远超第二名的 BM25 高分时，RRF 只将其视为普通的“第 1 名”。此时<strong>基于分数的融合（Score-Based Fusion）</strong>更具表现力：</p>
 <ol>
 <li><strong>凸组合 / 线性加权（Convex Combination, CC）</strong>：
 先将各路分数归一化至 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span> 再加权：</li>
@@ -2979,43 +3917,60 @@ Layer 0 (全量 N 节点，稠密):    [Entry]─[D]─[E]─[B]─[F]─[G]─[
 <h3 id="65-lost-in-the-middle-与上下文位置编排">6.5 Lost in the Middle 与上下文位置编排</h3>
 <p>拿到 Reranker 严格降序排列的 <code>[D1, D2, ..., D20]</code> 后，<strong>按 1→20 顺序平铺进 Prompt 并非最优</strong>。Stanford / UC Berkeley 的经典研究 <em>Lost in the Middle</em>（Liu et al., TACL 2023/2024, <a href="https://arxiv.org/abs/2307.03172" target="_blank" rel="noopener noreferrer">arXiv:2307.03172</a>）揭示了 LLM 在长上下文中的 <strong>U 型注意力曲线</strong>：</p>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+<figure class="dv-card dv-purple">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">注意力规律</span><strong>Lost in the Middle U 型注意力曲线与 LongContextReorder 编排策略</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<svg viewBox="0 0 600 185" class="dv-svg dv-svg-wide" role="img" aria-label="Lost in the Middle U型注意力曲线">
+  <!-- Danger Middle Zone -->
+  <rect x="190" y="24" width="220" height="126" rx="12" fill="var(--red-soft)"/>
+  <text x="300" y="45" text-anchor="middle" fill="var(--red-ink)" font-size="11.5" font-weight="900">Lost in the Middle（注意力谷底）</text>
+  <!-- Axes -->
+  <line x1="56" y1="22" x2="56" y2="150" stroke="var(--ink)" stroke-width="2"/>
+  <line x1="56" y1="150" x2="564" y2="150" stroke="var(--ink)" stroke-width="2"/>
+  <text x="48" y="34" text-anchor="end" fill="var(--muted)" font-size="11" font-weight="800">高</text>
+  <text x="48" y="146" text-anchor="end" fill="var(--muted)" font-size="11" font-weight="800">低</text>
+  <text x="115" y="170" text-anchor="middle" fill="var(--green-ink)" font-size="11.5" font-weight="900">Prompt 开头 (Primacy)</text>
+  <text x="300" y="170" text-anchor="middle" fill="var(--red-ink)" font-size="11.5" font-weight="900">上下文中段</text>
+  <text x="495" y="170" text-anchor="middle" fill="var(--blue-ink)" font-size="11.5" font-weight="900">Prompt 末尾 (Recency)</text>
+  <!-- Smooth U-Curve -->
+  <path d="M 80 42 C 135 125, 195 130, 300 130 C 405 130, 465 125, 535 46" fill="none" stroke="var(--purple)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="80" cy="42" r="6" fill="var(--green)" stroke="#fff" stroke-width="2.5"/>
+  <circle cx="300" cy="130" r="6" fill="var(--red)" stroke="#fff" stroke-width="2.5"/>
+  <circle cx="535" cy="46" r="6" fill="var(--blue)" stroke="#fff" stroke-width="2.5"/>
+</svg>
+<div class="dv-reorder-box">
+  <div class="dv-reorder-row">
+    <span class="dv-rlab">重排原序</span>
+    <div class="dv-slots">
+      <span class="sl s1">D1</span><span class="sl s2">D2</span><span class="sl s3">D3</span><span class="sl s4">D4</span><span class="sl s5">D5</span><span class="sl s6">D6</span><span class="sl s7">D7</span><span class="sl s8">D8</span>
+    </div>
   </div>
-  <pre class="duo-diagram-pre"><code>LLM 问答准确率
-  ▲
-高 ┼ ●                                                ●   ◄── 首部 (Primacy Bias) 与尾部 (Recency Bias)
-  │   ╲                                            ╱          注意力最强，信息提取准确率最高！
-  │     ╲                                        ╱
-低 ┼       ╰────────────── ● ─────────────────╯           ◄── 中段区域（Lost in the Middle）
-  └────────────────────────┴──────────────────────────►       关键证据被埋在中间时准确率显著下滑
-         Prompt 开头      中段位置       Prompt 末尾
-
-[工程对策：LongContextReorder 位置编排]
-  重排原序: [D1, D2, D3, D4, D5, D6, D7, D8]  (D1 最相关, D8 最弱)
-  编排结果: [D1, D3, D5, D7, D8, D6, D4, D2]
-             ▲最高相关置顶              ▲次高相关置底（紧邻末尾 Question）</code></pre>
-</div><hr>
+  <div class="dv-reorder-row">
+    <span class="dv-rlab best">编排结果</span>
+    <div class="dv-slots">
+      <span class="sl s1">D1 ★</span><span class="sl s3">D3</span><span class="sl s5">D5</span><span class="sl s7">D7</span><span class="sl s8">D8</span><span class="sl s6">D6</span><span class="sl s4">D4</span><span class="sl s2">D2 ★</span>
+    </div>
+  </div>
+  <div class="dv-reorder-hint">最高相关 <b>D1</b> 置顶，次高相关 <b>D2</b> 置底（紧邻末尾 Question），弱相关放中段</div>
+</div></div>
+</figure><hr>
 <h3 id="66-工业级多阶段检索漏斗设计">6.6 工业级多阶段检索漏斗设计</h3>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
-  </div>
-  <pre class="duo-diagram-pre"><code>全量知识库 (100 万 ~ 1 亿 Chunks)
-   │
-   ├─► [阶段 1 · 多路并发粗召回]  Dense (HNSW Top-100) + BM25/Lexical (Top-100)     ~15 ms
-   │
-   ├─► [阶段 2 · 融合与初筛]      RRF / DBSF 合并去重 ──► Top-100~150               &lt;1 ms
-   │
-   ├─► [阶段 3 · 高精度重排]      Cross-Encoder / ColBERT 精排 ──► Top-10~20        ~30–120 ms
-   │                              (+ 置信度最低阈值截断，拦截低质噪声块)
-   │
-   └─► [阶段 4 · 上下文装配]      Parent Chunk 还原 + 相邻块合并 + LongContextReorder ──► 注入 LLM</code></pre>
-</div>
+<figure class="dv-card dv-purple">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">检索漏斗</span><strong>工业级四阶段检索漏斗与延迟预算拆解</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-funnel">
+  <div class="dv-fstep w100 gray"><b>全量知识库</b><span>100 万 ~ 1 亿 Chunks</span></div>
+  <div class="dv-fstep w90 blue"><b>阶段 1 · 多路并发粗召回</b><span>Dense (HNSW Top-100) + BM25/Lexical (Top-100)</span><em class="dv-lat">~15 ms</em></div>
+  <div class="dv-fstep w78 purple"><b>阶段 2 · 融合与初筛</b><span>RRF / DBSF 合并去重 ──► Top-100~150</span><em class="dv-lat">&lt;1 ms</em></div>
+  <div class="dv-fstep w66 orange"><b>阶段 3 · 高精度重排</b><span>Cross-Encoder / ColBERT 精排 ──► Top-10~20（+ 最低置信度阈值拦截）</span><em class="dv-lat">~30–120 ms</em></div>
+  <div class="dv-fstep w56 green"><b>阶段 4 · 上下文装配</b><span>Parent 还原 + 相邻块合并 + LongContextReorder ──► 注入 LLM</span><em class="dv-lat">Final</em></div>
+</div></div>
+</figure>
   </div>
   <div class="duo-chapter-footer">
     <div class="duo-chap-xp-hint">学完本章可点亮学习路径节点并获得 <strong>+100 XP</strong></div>
@@ -3039,22 +3994,80 @@ Layer 0 (全量 N 节点，稠密):    [Entry]─[D]─[E]─[B]─[F]─[G]─[
 </blockquote>
 <h3 id="71-神经检索三大范式对比bi-encoder-vs-late-interaction-vs-cross-encoder">7.1 神经检索三大范式对比：Bi-Encoder vs Late Interaction vs Cross-Encoder</h3>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+<figure class="dv-card dv-purple">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">架构对比</span><strong>神经检索三大范式架构对比：Bi-Encoder vs Late Interaction vs Cross-Encoder</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-3col">
+  <div class="dv-arch-col blue">
+    <div class="dv-arch-title">① Bi-Encoder<span>双塔单向量</span></div>
+    <svg viewBox="0 0 200 185" class="dv-svg">
+      <rect x="14" y="10" width="72" height="26" rx="8" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2"/>
+      <text x="50" y="27" text-anchor="middle" fill="var(--blue-ink)" font-size="11" font-weight="800">Query</text>
+      <rect x="114" y="10" width="72" height="26" rx="8" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2"/>
+      <text x="150" y="27" text-anchor="middle" fill="var(--green-ink)" font-size="11" font-weight="800">Doc</text>
+      <line x1="50" y1="36" x2="50" y2="54" stroke="var(--muted)" stroke-width="2"/>
+      <line x1="150" y1="36" x2="150" y2="54" stroke="var(--muted)" stroke-width="2"/>
+      <rect x="14" y="54" width="72" height="28" rx="8" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="2"/>
+      <text x="50" y="72" text-anchor="middle" fill="var(--ink-strong)" font-size="11" font-weight="800">BERT</text>
+      <rect x="114" y="54" width="72" height="28" rx="8" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="2"/>
+      <text x="150" y="72" text-anchor="middle" fill="var(--ink-strong)" font-size="11" font-weight="800">BERT</text>
+      <line x1="50" y1="82" x2="50" y2="100" stroke="var(--muted)" stroke-width="2"/>
+      <line x1="150" y1="82" x2="150" y2="100" stroke="var(--muted)" stroke-width="2"/>
+      <rect x="18" y="100" width="64" height="24" rx="7" fill="var(--blue)" />
+      <text x="50" y="116" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">vec_q (1)</text>
+      <rect x="118" y="100" width="64" height="24" rx="7" fill="var(--green)" />
+      <text x="150" y="116" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">vec_d (1)</text>
+      <line x1="50" y1="124" x2="100" y2="150" stroke="var(--blue)" stroke-width="2"/>
+      <line x1="150" y1="124" x2="100" y2="150" stroke="var(--green)" stroke-width="2"/>
+      <rect x="52" y="148" width="96" height="26" rx="13" fill="var(--surface)" stroke="var(--blue)" stroke-width="2"/>
+      <text x="100" y="165" text-anchor="middle" fill="var(--blue-ink)" font-size="11" font-weight="900">Cosine / IP</text>
+    </svg>
+    <p class="dv-arch-note">极速 ANN 召回，但单向量压缩瓶颈大</p>
   </div>
-  <pre class="duo-diagram-pre"><code>① Bi-Encoder（双塔单向量）          ② Late Interaction（延迟交互 / ColBERT）     ③ Cross-Encoder（全交互重排）
-   Query          Doc                  Query               Doc                    [CLS] Query [SEP] Doc [SEP]
-     │             │                     │                  │                                   │
-  [BERT]        [BERT]                [BERT]             [BERT]                              [BERT]
-     │             │                     │                  │                       (每层全 Token 交叉注意力!)
- [Pooling]     [Pooling]            [q1 q2..qm]        [d1 d2..dn]                              │
-     │             │                 (多向量矩阵)        (多向量矩阵，可离线预存!)            [MLP]
-     ▼             ▼                     └────────┬─────────┘                                   ▼
-   vec_q ── cos ── vec_d                    MaxSim 轻量矩阵交互                               Score
- (压缩瓶颈大)    (极速 ANN)           (Token 级细粒度匹配 + 可离线编码!)               (精度上限最高但 O(N) 在线算)</code></pre>
-</div><div class="duo-table-wrap"><table class="duo-table"><thead>
+  <div class="dv-arch-col purple is-featured">
+    <div class="dv-arch-title">② Late Interaction ★<span>ColBERT 多向量</span></div>
+    <svg viewBox="0 0 200 185" class="dv-svg">
+      <rect x="14" y="10" width="72" height="26" rx="8" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2"/>
+      <text x="50" y="27" text-anchor="middle" fill="var(--blue-ink)" font-size="11" font-weight="800">Query</text>
+      <rect x="114" y="10" width="72" height="26" rx="8" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2"/>
+      <text x="150" y="27" text-anchor="middle" fill="var(--green-ink)" font-size="11" font-weight="800">Doc (离线)</text>
+      <line x1="50" y1="36" x2="50" y2="54" stroke="var(--muted)" stroke-width="2"/>
+      <line x1="150" y1="36" x2="150" y2="54" stroke="var(--muted)" stroke-width="2"/>
+      <rect x="14" y="54" width="72" height="28" rx="8" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="2"/>
+      <text x="50" y="72" text-anchor="middle" fill="var(--ink-strong)" font-size="11" font-weight="800">BERT</text>
+      <rect x="114" y="54" width="72" height="28" rx="8" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="2"/>
+      <text x="150" y="72" text-anchor="middle" fill="var(--ink-strong)" font-size="11" font-weight="800">BERT</text>
+      <line x1="50" y1="82" x2="50" y2="98" stroke="var(--muted)" stroke-width="2"/>
+      <line x1="150" y1="82" x2="150" y2="98" stroke="var(--muted)" stroke-width="2"/>
+      <!-- Multi-vector strips -->
+      <rect x="16" y="98" width="14" height="24" rx="4" fill="var(--blue)"/><rect x="34" y="98" width="14" height="24" rx="4" fill="var(--blue)"/><rect x="52" y="98" width="14" height="24" rx="4" fill="var(--blue)"/><rect x="70" y="98" width="14" height="24" rx="4" fill="var(--purple)"/>
+      <rect x="116" y="98" width="14" height="24" rx="4" fill="var(--green)"/><rect x="134" y="98" width="14" height="24" rx="4" fill="var(--green)"/><rect x="152" y="98" width="14" height="24" rx="4" fill="var(--green)"/><rect x="170" y="98" width="14" height="24" rx="4" fill="var(--green)"/>
+      <line x1="50" y1="122" x2="100" y2="148" stroke="var(--purple)" stroke-width="2.5"/>
+      <line x1="150" y1="122" x2="100" y2="148" stroke="var(--purple)" stroke-width="2.5"/>
+      <rect x="34" y="148" width="132" height="26" rx="13" fill="var(--purple)" stroke="var(--purple-lip)" stroke-width="2"/>
+      <text x="100" y="165" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">MaxSim 轻量矩阵交互</text>
+    </svg>
+    <p class="dv-arch-note">Token 级细粒度匹配 + 支持离线预编码！</p>
+  </div>
+  <div class="dv-arch-col orange">
+    <div class="dv-arch-title">③ Cross-Encoder<span>全交叉重排</span></div>
+    <svg viewBox="0 0 200 185" class="dv-svg">
+      <rect x="14" y="10" width="172" height="28" rx="8" fill="var(--orange-soft)" stroke="var(--orange)" stroke-width="2"/>
+      <text x="100" y="28" text-anchor="middle" fill="var(--orange-ink)" font-size="10.5" font-weight="800">[CLS] Query [SEP] Doc [SEP]</text>
+      <line x1="100" y1="38" x2="100" y2="54" stroke="var(--muted)" stroke-width="2"/>
+      <rect x="20" y="54" width="160" height="68" rx="12" fill="var(--surface-soft)" stroke="var(--orange)" stroke-width="2"/>
+      <text x="100" y="82" text-anchor="middle" fill="var(--ink-strong)" font-size="11.5" font-weight="900">Transformer (每层)</text>
+      <text x="100" y="102" text-anchor="middle" fill="var(--orange-ink)" font-size="10.5" font-weight="800">全 Token 交叉注意力</text>
+      <line x1="100" y1="122" x2="100" y2="148" stroke="var(--orange)" stroke-width="2.5"/>
+      <rect x="52" y="148" width="96" height="26" rx="13" fill="var(--orange)" stroke="var(--orange-lip)" stroke-width="2"/>
+      <text x="100" y="165" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">MLP ──► Score</text>
+    </svg>
+    <p class="dv-arch-note">精度上限最高，但无法离线建索引，O(N)</p>
+  </div>
+</div></div>
+</figure><div class="duo-table-wrap"><table class="duo-table"><thead>
 <tr>
 <th>对比维度</th>
 <th>Bi-Encoder（单向量）</th>
@@ -3113,20 +4126,41 @@ Layer 0 (全量 N 节点，稠密):    [Entry]─[D]─[E]─[B]─[F]─[G]─[
 <p>给定单位归一化后的查询矩阵 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>Q</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>N</mi><mi>q</mi></msub><mo>×</mo><mi>d</mi></mrow></msup></mrow><annotation encoding="application/x-tex">E_Q \in \mathbb{R}^{N_q \times d}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">Q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1645em;"><span style="top:-2.357em;margin-left:-0.109em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2819em;"><span></span></span></span></span></span></span><span class="mbin mtight">×</span><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span></span></span></span></span> 与文档矩阵 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>D</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>N</mi><mi>d</mi></msub><mo>×</mo><mi>d</mi></mrow></msup></mrow><annotation encoding="application/x-tex">E_D \in \mathbb{R}^{N_d \times d}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">D</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:-0.109em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span><span class="mbin mtight">×</span><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span></span></span></span></span>：</p>
 <div class="duo-math-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>S</mi><mrow><mi>q</mi><mo separator="true">,</mo><mi>d</mi></mrow></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>N</mi><mi>q</mi></msub></munderover><munderover><mrow><mi>max</mi><mo>⁡</mo></mrow><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>N</mi><mi>d</mi></msub></munderover><mrow><mo fence="true">(</mo><msub><mi>E</mi><msub><mi>q</mi><mi>i</mi></msub></msub><mo>⋅</mo><msubsup><mi>E</mi><msub><mi>d</mi><mi>j</mi></msub><mi mathvariant="normal">⊤</mi></msubsup><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">S_{q, d} = \sum_{i=1}^{N_q} \max_{j=1}^{N_d} \left( E_{q_i} \cdot E_{d_j}^\top \right)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:3.2143em;vertical-align:-1.2777em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.9367em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.4083em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1645em;"><span style="top:-2.357em;margin-left:-0.109em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2819em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.2258em;"><span style="top:-2.3723em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">max</span></span></span><span style="top:-3.6474em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:-0.109em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8638em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size2">(</span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.0359em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-2.453em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2819em;"><span></span></span></span></span></span></span></span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4443em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size2">)</span></span></span></span></span></span></span></div>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
-  </div>
-  <pre class="duo-diagram-pre"><code>                Document Tokens (d_j)
-                  "HNSW"  "采用"  "分层"  "跳表"  "加速"  "检索"  ... (其余 400 个无关词)
-Query Tokens  ┌─────────────────────────────────────────────────────────────────────┐
-  q1: "HNSW"  │  [0.96★]   0.12    0.31    0.25    0.18    0.22  ... ──► row max = 0.96
-  q2: "原理"  │   0.29     0.15   [0.78★]  0.71    0.30    0.24  ... ──► row max = 0.78
-  q3: [MASK]  │   0.41     0.10    0.52   [0.84★]  0.35    0.28  ... ──► row max = 0.84
-              └─────────────────────────────────────────────────────────────────────┘
-                                                        MaxSim 总分 = 0.96 + 0.78 + 0.84 = 2.58</code></pre>
-</div><ul>
+<figure class="dv-card dv-purple">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">MaxSim 矩阵</span><strong>ColBERT MaxSim 逐词热力对齐矩阵示意</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-hm-wrap">
+  <table class="dv-hm">
+    <thead>
+      <tr>
+        <th>Query \ Doc Tokens</th>
+        <th>"HNSW"</th><th>"采用"</th><th>"分层"</th><th>"跳表"</th><th>"加速"</th><th>"检索"</th><th>…(其余400词)</th>
+        <th class="hm-res-col">Row Max</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="hm-q">q₁: "HNSW"</td>
+        <td class="hm-max">0.96 ★</td><td>0.12</td><td>0.31</td><td>0.25</td><td>0.18</td><td>0.22</td><td class="hm-dim">…</td>
+        <td class="hm-res">0.96</td>
+      </tr>
+      <tr>
+        <td class="hm-q">q₂: "原理"</td>
+        <td>0.29</td><td>0.15</td><td class="hm-max">0.78 ★</td><td class="hm-mid">0.71</td><td>0.30</td><td>0.24</td><td class="hm-dim">…</td>
+        <td class="hm-res">0.78</td>
+      </tr>
+      <tr>
+        <td class="hm-q">q₃: [MASK]</td>
+        <td>0.41</td><td>0.10</td><td>0.52</td><td class="hm-max">0.84 ★</td><td>0.35</td><td>0.28</td><td class="hm-dim">…</td>
+        <td class="hm-res">0.84</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="dv-hm-sum">MaxSim 总分 = <b>0.96 + 0.78 + 0.84 = 2.58</b>（其余 400 个无关词完全不稀释得分）</div>
+</div></div>
+</figure><ul>
 <li><strong>天然免疫长文档稀释</strong>：由于对每个查询词取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>max</mi><mo>⁡</mo></mrow><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\max_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mop"><span class="mop">max</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>，文档中其余 400 个无关词完全不会拉低匹配分（彻底克服 Mean Pooling 单向量的长文稀释痛点）；</li>
 <li><strong>兼得词级精度与上下文消歧</strong>：每个 Token 向量均已经过深层 BERT 上下文编码，“苹果手机”与“红富士苹果”的词向量截然不同；</li>
 <li><strong>强可解释性</strong>：直接可视化 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>q</mi></msub><mo>×</mo><msub><mi>N</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">N_q \times N_d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 相似度矩阵即可高亮词级命中证据。</li>
@@ -3177,22 +4211,19 @@ Query Tokens  ┌─────────────────────
 <h4 id="2-plaid-引擎质心剪枝四阶段加速cikm-2022-arxiv220509707httpsarxivorgabs220509707">2. PLAID 引擎：质心剪枝四阶段加速（CIKM 2022, <a href="https://arxiv.org/abs/2205.09707" target="_blank" rel="noopener noreferrer">arXiv:2205.09707</a>）</h4>
 <p>PLAID（Performance-optimized Late Interaction Driver）在不损失精度的前提下，相对原版 ColBERTv2 实现 <strong>GPU 提速最高 7×、CPU 提速最高 45×</strong>（1.4 亿段落规模下 GPU 延迟数十毫秒，CPU 几十至几百毫秒）：</p>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
-  </div>
-  <pre class="duo-diagram-pre"><code>全库亿级文档 (ColBERTv2 残差压缩索引)
-   │
-   ▼  Stage 1 · 候选生成       每个 Query Token 查最近的 nprobe 个质心 ──► 质心倒排表拉取候选文档 ID
-   │
-   ▼  Stage 2 · 质心剪枝       丢弃与所有 Query Token 相似度皆低于阈值的无关质心，高度稀疏化交互表
-   │
-   ▼  Stage 3 · 质心近似交互   【核心提速】不解压任何残差！将每篇文档视作“质心袋 (Bag of Centroids)”
-   │                           直接查表估算近似 MaxSim，极速淘汰 &gt;99% 低分候选
-   ▼
-   Stage 4 · 残差解压精排      仅对幸存的极少数候选文档解压 1/2-bit 残差，执行精确 MaxSim ──► Top-K</code></pre>
-</div><hr>
+<figure class="dv-card dv-purple">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">引擎加速</span><strong>PLAID 引擎：质心剪枝四阶段极速检索流水线（GPU 7× / CPU 45×）</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-funnel">
+  <div class="dv-fstep w100 gray"><b>全库亿级文档</b><span>ColBERTv2 残差压缩索引</span></div>
+  <div class="dv-fstep w90 blue"><b>Stage 1 · 候选生成</b><span>每个 Query Token 查最近 nprobe 个质心 → 倒排表拉取候选文档 ID</span></div>
+  <div class="dv-fstep w78 purple"><b>Stage 2 · 质心剪枝</b><span>丢弃与所有 Query Token 相似度皆低于阈值的无关质心，高度稀疏化</span></div>
+  <div class="dv-fstep w66 orange"><b>Stage 3 · 质心近似交互 ★</b><span>不解压任何残差！视作“质心袋”查表算近似 MaxSim，极速淘汰 &gt;99% 低分候选</span></div>
+  <div class="dv-fstep w56 green"><b>Stage 4 · 残差解压精排</b><span>仅对极少数幸存候选解压 1/2-bit 残差，执行精确 MaxSim ──► Top-K</span></div>
+</div></div>
+</figure><hr>
 <h3 id="74-现代多向量生态与工程选型">7.4 现代多向量生态与工程选型</h3>
 <ul>
 <li><strong>主流模型</strong>：<code>colbert-ir/colbertv2.0</code>（英文）、<code>jinaai/jina-colbert-v2</code>（多语言 + 8K 上下文 + Matryoshka 压缩）、<code>BAAI/bge-m3</code>（内建 ColBERT 分支，一次编码输出 Dense + Lexical + Multi-Vector）、<code>ColPali / ColQwen2</code>（视觉页面多向量）。</li>
@@ -3282,26 +4313,39 @@ Query Tokens  ┌─────────────────────
 <h3 id="83-自适应与纠错范式self-ragcrag-与-agentic-rag">8.3 自适应与纠错范式：Self-RAG、CRAG 与 Agentic RAG</h3>
 <p>传统 RAG 无论是否需要都盲目检索，且无条件信任召回结果。以下三大范式引入了<strong>质量评估与动态纠错回路</strong>：</p>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+<figure class="dv-card dv-purple">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">自适应闭环</span><strong>CRAG 三分支纠错机制与 Agentic RAG 迭代决策闭环</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-crag">
+  <div class="dv-crag-top">
+    <span class="dv-step">用户 Query</span><span class="dv-arr">→</span>
+    <span class="dv-step">初始检索</span><span class="dv-arr">→</span>
+    <span class="dv-step hl-purple">轻量评估器 / LLM 置信度自检</span>
   </div>
-  <pre class="duo-diagram-pre"><code>╔══════════════════════════════════════════════════════════════════════════════╗
-║                   CRAG 三分支纠错 与 Agentic RAG 迭代闭环                      ║
-╚══════════════════════════════════════════════════════════════════════════════╝
-  Query ──► 初始检索 ──► [轻量评估器 / LLM 自检]
-                                │
-        ┌───────────────────────┼───────────────────────┐
-        ▼                       ▼                       ▼
-   [Correct 高置信]        [Ambiguous 模糊]        [Incorrect 低置信]
-   Decompose-then-Recompose 精炼本地证据             果断丢弃本地垃圾召回！
-   精炼过滤块内无关噪声      + 外部搜索/改写补查      触发 Web Search / 重写 Query 迭代重试
-        │                       │                       │
-        └───────────────────────┴───────────────────────┘
-                                ▼
-                    高质量证据注入 ──► 生成回答 (附忠实度自检)</code></pre>
-</div><ol>
+  <div class="dv-arrow-down" style="margin:6px 0;">↓</div>
+  <div class="dv-3col">
+    <div class="dv-mode-card green">
+      <span class="dv-mode-pill">Correct 高置信</span>
+      <strong>Decompose-then-Recompose</strong>
+      <p>拆解命中文档为细粒度知识条，过滤块内无关噪声，仅保留高密度核心证据。</p>
+    </div>
+    <div class="dv-mode-card orange">
+      <span class="dv-mode-pill">Ambiguous 模糊</span>
+      <strong>本地精炼 + 外部补查</strong>
+      <p>结合精炼后的本地证据与外部搜索 / 改写补查结果，稳健作答。</p>
+    </div>
+    <div class="dv-mode-card red">
+      <span class="dv-mode-pill">Incorrect 低置信</span>
+      <strong>丢弃垃圾召回 + 兜底重试</strong>
+      <p>果断丢弃低质本地结果，触发 Web Search 或重写 Query 迭代检索。</p>
+    </div>
+  </div>
+  <div class="dv-arrow-down" style="margin:6px 0;">↓</div>
+  <div class="dv-node final-node" style="text-align:center;"><strong>高质量证据注入 ──► 生成回答（附引用溯源与忠实度自检）</strong></div>
+</div></div>
+</figure><ol>
 <li><strong>Self-RAG</strong>（Asai et al., ICLR 2024, <a href="https://arxiv.org/abs/2310.11511" target="_blank" rel="noopener noreferrer">arXiv:2310.11511</a>）：
 通过微调使单一 LLM 在生成流中自主输出四类<strong>反思 Token</strong>：<code>Retrieve</code>（是否需要检索）、<code>ISREL</code>（文档是否相关）、<code>ISSUP</code>（生成内容是否被证据充分支撑）、<code>ISUSE</code>（整体有用性 1–5 分），支持推理时按业务偏好调控解码树权重。</li>
 <li><strong>CRAG（Corrective RAG）</strong>（Yan et al., <a href="https://arxiv.org/abs/2401.15884" target="_blank" rel="noopener noreferrer">arXiv:2401.15884</a>）：
@@ -3363,21 +4407,29 @@ Query Tokens  ┌─────────────────────
 <p><strong>本章导读</strong>：<em>没有量化评估体系的 RAG 迭代等同于盲目试错。</em> 检索与生成必须解耦评估——先用 IR 指标（<code>Recall@k</code> / <code>Failed@k</code> / <code>MRR@k</code> / <code>nDCG@k</code>）确保证据召回且排在前面，再用生成指标（RAGAS 三元组）消除幻觉与答非所问。</p>
 </blockquote>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
+<figure class="dv-card dv-orange">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">评估体系</span><strong>RAG 分层评估对应关系：从粗召回、精排到端到端生成</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<div class="dv-3col">
+  <div class="dv-mode-card blue">
+    <span class="dv-mode-pill">阶段 1 · 粗召回与融合</span>
+    <strong>Recall@100 / Recall@20 / Failed@20</strong>
+    <p>核心目标：<b>绝不漏掉关键证据</b>，重点压降相对失败率。</p>
   </div>
-  <pre class="duo-diagram-pre"><code>╔══════════════════════════════════════════════════════════════════════════════╗
-║                        RAG 分层评估对应关系全景图                              ║
-╚══════════════════════════════════════════════════════════════════════════════╝
-  [阶段 1 · 粗召回与融合] ──► 核心监控：Recall@100 / Recall@20 / Failed@20
-                                       （目标：绝不漏掉关键证据）
-  [阶段 2 · 精排重排序]   ──► 核心监控：nDCG@10 / MRR@10 / MAP@10 / Context Precision
-                                       （目标：最核心证据稳居最前列）
-  [阶段 3 · 端到端生成]   ──► 核心监控：Faithfulness（防幻觉）/ Answer Relevancy /
-                                       Answer Correctness / 拒答准确率 + P95 延迟</code></pre>
-</div><h3 id="91-检索评估核心指标全解含公式与手算例题">9.1 检索评估核心指标全解（含公式与手算例题）</h3>
+  <div class="dv-mode-card purple">
+    <span class="dv-mode-pill">阶段 2 · 精排重排序</span>
+    <strong>nDCG@10 / MRR@10 / MAP@10</strong>
+    <p>核心目标：<b>最核心证据稳居最前列</b>，配套监控 Context Precision。</p>
+  </div>
+  <div class="dv-mode-card orange">
+    <span class="dv-mode-pill">阶段 3 · 端到端生成</span>
+    <strong>Faithfulness / Answer Relevancy</strong>
+    <p>核心目标：<b>零幻觉、切题、准确拒答</b>，同步守住 P95 延迟预算。</p>
+  </div>
+</div></div>
+</figure><h3 id="91-检索评估核心指标全解含公式与手算例题">9.1 检索评估核心指标全解（含公式与手算例题）</h3>
 <p>为直观比较全部检索指标的行为差异，下文统一使用一个 <strong>3 条查询的迷你评测集（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">k = 3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>）</strong>：</p>
 <ul>
 <li><strong>Query 1</strong>：真实相关集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false">{</mo><msub><mi>D</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>D</mi><mn>4</mn></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">R_1 = \{D_1, D_4\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">}</span></span></span></span>；系统返回 Top-3 为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><msub><mi>D</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>D</mi><mn>2</mn></msub><mo separator="true">,</mo><msub><mi>D</mi><mn>4</mn></msub><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[D_1, D_2, D_4]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">]</span></span></span></span>（命中位次：第 1、第 3）</li>
@@ -3587,7 +4639,7 @@ Query Tokens  ┌─────────────────────
 <td style="text-align:center">否</td>
 <td style="text-align:center"><strong>是</strong></td>
 <td style="text-align:center">否</td>
-<td>**粗召回阶段核心指标（<code>Recall@50/100</code>）**与入 Prompt 覆盖率（<code>Recall@20</code>）</td>
+<td><strong>粗召回阶段核心指标（<code>Recall@50/100</code>）</strong>与入 Prompt 覆盖率（<code>Recall@20</code>）</td>
 </tr>
 <tr>
 <td><strong>Precision@k</strong></td>
@@ -3622,23 +4674,40 @@ Query Tokens  ┌─────────────────────
 <h3 id="94-端到端生成评估ragas-与-rag-三元组">9.4 端到端生成评估：RAGAS 与 RAG 三元组</h3>
 <p>检索完美仍可能因生成幻觉或误读导致答案错误。端到端评估围绕 <strong>RAG 三元组（Query, Retrieved Context, Generated Answer）</strong> 展开，开源代表框架为 <strong>RAGAS</strong>（Es et al., EACL 2024, <a href="https://arxiv.org/abs/2309.15217" target="_blank" rel="noopener noreferrer">arXiv:2309.15217</a>）：</p>
 
-<div class="duo-diagram-card is-diagram">
-  <div class="duo-diagram-head">
-    <span class="duo-diagram-badge">📐 原理示意图</span>
-    <span class="duo-diagram-hint">可左右滑动查看完整图示</span>
-  </div>
-  <pre class="duo-diagram-pre"><code>                       ┌──────────────┐
-                       │  User Query  │
-                       └──────┬───────┘
-             Context Precision/       \  Answer Relevancy
-             Context Recall  /         \ (回答是否切题、无废话?)
-                            ▼           ▼
-             ┌──────────────────┐   ┌──────────────────┐
-             │ Retrieved Context│──►│ Generated Answer │
-             └──────────────────┘   └──────────────────┘
-                       Faithfulness（抗幻觉核心）
-                 (答案中每条事实声明是否均由上下文严格推导?)</code></pre>
-</div><ol>
+<figure class="dv-card dv-orange">
+  <figcaption class="dv-head">
+    <span class="dv-head-left"><span class="dv-pill">RAG 三元组</span><strong>RAGAS 评估核心：RAG 三元组（Triad）关系图</strong></span>
+  </figcaption>
+  <div class="dv-body">
+<svg viewBox="0 0 560 248" class="dv-svg dv-svg-wide" role="img" aria-label="RAGAS RAG三元组评估关系图">
+  <!-- Triangle Edges -->
+  <line x1="255" y1="62" x2="145" y2="152" stroke="var(--blue)" stroke-width="3"/>
+  <line x1="305" y1="62" x2="415" y2="152" stroke="var(--purple)" stroke-width="3"/>
+  <line x1="212" y1="174" x2="346" y2="174" stroke="var(--green)" stroke-width="3.5"/>
+  <polygon points="348,174 338,168 338,180" fill="var(--green)"/>
+  <!-- Edge Labels -->
+  <rect x="22" y="86" width="174" height="44" rx="10" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.5"/>
+  <text x="109" y="105" text-anchor="middle" fill="var(--blue-ink)" font-size="11.5" font-weight="900">Context Precision / Recall</text>
+  <text x="109" y="121" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700">检索上下文是否精准完整？</text>
+
+  <rect x="364" y="86" width="174" height="44" rx="10" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.5"/>
+  <text x="451" y="105" text-anchor="middle" fill="var(--purple-ink)" font-size="11.5" font-weight="900">Answer Relevancy</text>
+  <text x="451" y="121" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700">生成回答是否切题无废话？</text>
+
+  <rect x="160" y="206" width="240" height="32" rx="10" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.5"/>
+  <text x="280" y="226" text-anchor="middle" fill="var(--green-ink)" font-size="11.5" font-weight="900">Faithfulness（忠实度 · 抗幻觉核心）</text>
+
+  <!-- 3 Nodes -->
+  <rect x="210" y="18" width="140" height="44" rx="14" fill="var(--orange)" stroke="var(--orange-lip)" stroke-width="3"/>
+  <text x="280" y="45" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">User Query</text>
+
+  <rect x="48" y="152" width="164" height="44" rx="14" fill="var(--blue)" stroke="var(--blue-lip)" stroke-width="3"/>
+  <text x="130" y="179" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="900">Retrieved Context</text>
+
+  <rect x="348" y="152" width="164" height="44" rx="14" fill="var(--green)" stroke="var(--green-lip)" stroke-width="3"/>
+  <text x="430" y="179" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="900">Generated Answer</text>
+</svg></div>
+</figure><ol>
 <li><strong>Faithfulness（忠实度，Reference-Free）</strong>：裁判 LLM 将生成答案拆解为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 条原子事实声明（Claims），逐条核查是否可由检索上下文逻辑推导，得分为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mtext>被支撑声明数</mtext><mi>N</mi></mfrac></mrow><annotation encoding="application/x-tex">\frac{\text{被支撑声明数}}{N}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.2173em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8723em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord cjk_fallback mtight">被支撑声明数</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>；</li>
 <li><strong>Answer Relevancy（答案相关性，Reference-Free）</strong>：由生成答案反向推测 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 个可能对应的用户问题，计算其与原始 Query 的平均 Embedding 余弦相似度；</li>
 <li><strong>Context Precision（上下文精确度）</strong>：衡量相关 Chunk 是否排在召回列表前列；</li>
