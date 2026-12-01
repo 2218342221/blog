@@ -1,0 +1,752 @@
+% 中文阅读版；原论文：arXiv:2303.11366v4，CC BY 4.0。
+% 编译：在包含 figures/ 目录的路径下运行 xelatex reflexion-zh.tex（两遍，无需 BibTeX）。
+\documentclass[UTF8,fontset=fandol,a4paper,11pt]{ctexart}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx,booktabs,multirow,tabularx,subcaption}
+\usepackage{xcolor,pifont}
+\usepackage{mdframed}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[normalem]{ulem}
+\usepackage[authoryear,round]{natbib}
+\usepackage{caption}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Reflexion：基于语言强化学习的语言智能体},
+  pdfauthor={Noah Shinn et al.；中文阅读译稿}
+}
+
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.35em}
+\captionsetup{font=small,labelfont=bf}
+\mdfsetup{
+  linewidth=0.5pt,
+  linecolor=black!25,
+  backgroundcolor=black!2,
+  skipabove=8pt,
+  skipbelow=8pt,
+  innerleftmargin=10pt,
+  innerrightmargin=10pt
+}
+
+\definecolor{CheckGreen}{RGB}{34,139,34}
+\definecolor{CrossRed}{RGB}{200,30,30}
+\definecolor{BoxBlue}{HTML}{EEF4FB}
+\definecolor{BoxBlueLine}{HTML}{7A9CC6}
+\definecolor{BoxGreen}{HTML}{EEF8EE}
+\definecolor{BoxGreenLine}{HTML}{6BA86E}
+\definecolor{BoxRed}{HTML}{FCEEEE}
+\definecolor{BoxRedLine}{HTML}{C97A7A}
+
+\newcommand{\greencheck}{\textcolor{CheckGreen}{\ding{51}}}
+\newcommand{\redcross}{\textcolor{CrossRed}{\ding{55}}}
+\renewcommand{\algorithmicrequire}{\textbf{输入：}}
+\renewcommand{\algorithmicensure}{\textbf{输出：}}
+\floatname{algorithm}{算法}
+
+\newenvironment{notebox}[2][BoxBlue]{%
+  \begin{mdframed}[backgroundcolor=#1,linecolor=#2,linewidth=0.6pt,innertopmargin=6pt,innerbottommargin=6pt,skipabove=5pt,skipbelow=5pt]\small
+}{%
+  \end{mdframed}
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries\color{blue!65!black},
+  commentstyle=\itshape\color{gray},
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=6pt,
+  frame=single,
+  rulecolor=\color{black!25},
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=4
+}
+
+\title{\textbf{Reflexion：基于语言强化学习的语言智能体}\\[5pt]\large Reflexion: Language Agents with Verbal Reinforcement Learning}
+\author{
+  Noah Shinn\thanks{Northeastern University；\texttt{noahshinn024@gmail.com}} \quad
+  Federico Cassano\thanks{Northeastern University；\texttt{cassano.f@northeastern.edu}} \quad
+  Edward Berman\thanks{Northeastern University；\texttt{berman.ed@northeastern.edu}}\\
+  Ashwin Gopinath\thanks{Massachusetts Institute of Technology；\texttt{agopi@mit.edu}} \quad
+  Karthik Narasimhan\thanks{Princeton University；\texttt{karthikn@princeton.edu}} \quad
+  Shunyu Yao\thanks{Princeton University；\texttt{shunyuy@princeton.edu}}
+}
+\date{原论文：arXiv:2303.11366v4（2023 年 10 月 10 日；NeurIPS 2023）\\\small 中文阅读译稿：2026 年 12 月 2 日}
+
+\begin{document}
+\maketitle
+
+\begin{mdframed}
+\small\textbf{译稿说明。}本文为原论文 arXiv:2303.11366v4 的完整简体中文阅读译稿，由 Clearer Notes 整理排版，\textbf{非原作者审定译本}。正文、算法、表格、图注与附录均已翻译；实验原图保留原始矢量 PDF（图内英文标签未改动）；作者姓名、参考文献题名、代码片段、模型/数据集标识及实验数值均保留原文。附录中的中文对话与提示词仅供阅读理解，复现实验请以原始英文源码与官方仓库为准。原论文采用 \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0} 许可，本译稿沿用相同许可。原文地址：\href{https://arxiv.org/abs/2303.11366v4}{https://arxiv.org/abs/2303.11366v4}。
+\end{mdframed}
+
+\begin{abstract}
+大语言模型（LLM）正越来越多地作为目标驱动的智能体（agent），与外部环境（例如游戏、编译器、API）进行交互。然而，由于传统强化学习方法需要海量训练样本以及高昂的模型微调成本，这类语言智能体仍然难以通过试错快速而高效地学习。我们提出了 \emph{Reflexion}，一种全新的框架：它不通过更新模型权重，而是通过\textbf{语言反馈（linguistic feedback）}来强化语言智能体。具体而言，Reflexion 智能体会对任务反馈信号进行口头反思，并将自己生成的反思文本保存在情景记忆缓冲区（episodic memory buffer）中，从而引导后续试验做出更优的决策。Reflexion 具有高度灵活性，能够融合多种类型（标量数值或自由形式自然语言）以及多种来源（外部环境或内部模拟）的反馈信号，并在多类任务（序贯决策、编程、语言推理）上相对基线智能体取得了显著提升。例如，Reflexion 在 HumanEval 编程基准上取得了 91\% 的 pass@1 准确率，超过了此前最先进的 GPT-4（80\%）。我们还围绕不同反馈信号、反馈融合方式以及智能体类型开展了消融与分析实验，揭示了它们如何影响系统表现。我们在 \url{https://github.com/noahshinn024/reflexion} 公开了全部代码、演示与数据集。
+\end{abstract}
+
+\section{引言}
+
+近期研究——例如 ReAct~\citep{yao2023react}、SayCan~\citep{ahn2022can}、Toolformer~\citep{schick2023toolformer}、HuggingGPT~\citep{shen2023hugginggpt}、Generative Agents~\citep{park2023generative} 以及 WebGPT~\citep{nakano2021webgpt}——已经证明了以大语言模型（LLM）为核心构建自主决策智能体的可行性。这类方法利用 LLM 生成文本和“动作（actions）”，进而触发 API 调用并在外部环境中执行。由于它们依赖参数规模极其庞大的基础模型，目前通常只能依靠上下文示例（in-context examples）来教导智能体，因为基于梯度下降的传统强化学习等优化方案需要消耗大量算力与时间。
+
+本文提出一种替代方案，称为 \emph{Reflexion}，它利用\textbf{语言强化（verbal reinforcement）}帮助智能体从先前的失败中学习。Reflexion 将来自环境的二值或标量反馈转化为文本摘要形式的语言反馈，并将其作为额外上下文输入给下一轮试验（episode）中的 LLM 智能体。这种自我反思反馈就像一种“语义梯度（semantic gradient）”信号：它为智能体指明具体的改进方向，帮助其从过去的错误中汲取教训，从而在任务中表现更好。这一过程类似于人类以少样本方式迭代攻克复杂任务的方式——通过反思先前的失误，为下一次尝试制定改进后的行动方案。例如，如图~\ref{fig:reflexion_tasks} 所示，Reflexion 智能体通过“尝试—犯错—自我反思”的循环，在决策、编程和推理任务中不断优化自身行为。
+
+生成真正有用的反思反馈并非易事，因为这既要求模型准确理解自己究竟错在哪里（即信用分配问题，credit assignment problem~\citep{Sutton1998}），又要求它生成包含可执行改进洞见的摘要。我们探索了三种获取反馈信号的方式：简单的环境二值反馈、针对常见失败情形的预定义启发式规则，以及自我评估——例如使用 LLM 进行二值分类（决策任务）或由模型自行编写单元测试（编程任务）。在所有实现中，评估信号都会被放大为自然语言形式的经验摘要，并存入长期记忆中。
+
+与策略学习或价值学习等传统强化学习方法相比，Reflexion 具有多项优势：（1）轻量化，无需微调 LLM；（2）相较于难以精确执行信用分配的标量或向量奖励，它允许表达更细致、更具针对性的反馈（例如对具体动作的修改建议）；（3）能够在历史经验之上构建更显式、可解释的情景记忆；（4）能够为未来试验中的动作选择提供更明确的提示。与此同时，它也存在局限：其效果高度依赖 LLM 自身的自评估能力（或启发式规则的设计），且无法提供成功的形式化保证。但随着底层 LLM 能力的持续增强，我们预计这一范式的表现也将随之提升。
+
+我们在三类任务上进行了实验：（1）\textbf{决策任务}，用于检验长轨迹上的序贯动作选择能力；（2）\textbf{推理任务}，用于检验知识密集型单步生成的改进效果；（3）\textbf{编程任务}，用于促使智能体有效利用编译器与解释器等外部工具。在全部三类任务上，Reflexion 智能体都表现出了更强的决策、推理与编程能力。具体而言，Reflexion 在决策基准 ALFWorld~\citep{ALFWorld20} 上经过 12 步迭代学习后，相对强基线取得了 22\% 的绝对提升；在推理基准 HotPotQA~\citep{yang2018hotpotqa} 上提升了 20\%；在 Python 编程基准 HumanEval~\citep{chen2021evaluating} 上取得了高达 11\% 的提升。
+
+综上所述，本文的主要贡献如下：
+\begin{itemize}
+  \item 提出了 \textbf{Reflexion}，一种“语言强化”新范式：它将策略参数化为智能体的记忆编码与所选 LLM 参数的组合。
+  \item 探索了大语言模型中\emph{自我反思（self-reflection）}这一涌现性质，并经由实验证明，自我反思能够在寥寥数次试验内高效地学会复杂任务。
+  \item 提出了 \textbf{LeetcodeHardGym}，一个代码生成强化学习实验环境，包含 40 道高难度（hard 级别）LeetCode 题目，覆盖 19 种编程语言。
+  \item 在多项任务上验证了 Reflexion 相对强基线的显著增益，并在多个代码生成基准上刷新了最先进（SOTA）水平。
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/reflexion_tasks.pdf}
+\caption{Reflexion 适用于序贯决策（第~\ref{sec:decisionmaking} 节）、编程（第~\ref{sec:programming} 节）与推理（第~\ref{sec:reasoning} 节）三类任务。}
+\label{fig:reflexion_tasks}
+\end{figure}
+
+\section{相关工作}
+
+\paragraph{推理与决策}
+Self-Refine~\citep{madaan2023self} 采用迭代式的自我改进框架，通过自我评估自主提升生成质量；这些自我评估与改进步骤以给定的任务约束为条件（例如“如何让这段回答听起来更积极”）。Self-Refine 很有效，但局限于单步生成的推理任务。\citet{pryzant2023automatic} 开展了类似的语义提示词优化工作，但同样仅限于单步生成任务。\citet{paul2023refiner} 微调评论家（critic）模型，在轨迹中间步骤提供反馈以改善推理回答。\citet{xie2023decomposition} 在动作空间上执行随机束搜索（stochastic beam search），借助自我评估组件获得前瞻优势，从而实现更高效的决策搜索。\citet{yoran2023answering} 与 \citet{nair2023dera} 使用裁决模型（decider models）对多条候选生成结果进行综合推理。\citet{kim2023language} 在固定步数内采用重试模式，但不包含显式的评估步骤。\citet{goodman2023meta} 引入定性评估步骤，对前一次生成提出优化建议。在本文中，我们证明上述多种思想都可以通过\emph{自我反思}得到增强——构建持久化的自我反思经验记忆，使智能体能够识别自身错误，并随时间推移自我总结教训以持续改进。
+
+\paragraph{编程}
+此前及近期已有若干研究采用测试驱动开发或代码调试的变体。AlphaCode~\citep{li2022competition} 在隐藏测试用例上评估一组候选生成代码。CodeT~\citep{chen2022codet} 利用模型自行生成的单元测试为候选函数实现打分。Self-Debugging~\citep{chen2023teaching} 引入调试组件，根据代码执行环境的反馈修改既有实现。CodeRL~\citep{le2022coderl} 则在强化学习框架中构建 Actor-Critic 结构，依据执行环境反馈调试程序。AlphaCode、Self-Debugging 与 CodeRL 在修复较简单的程序缺陷方面有效，但它们依赖真实隐藏测试用例（从而不符合严格的 pass@1 评测资格），并且没有借助自我反思来弥合“发现错误”与“改进实现”之间的鸿沟。CodeT 虽然不访问隐藏测试用例，但并未实现用于提升写码能力的自我学习步骤。
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+\multicolumn{6}{c}{\textbf{推理与决策相关工作对比}} \\
+\midrule
+\textbf{方法} & \textbf{自我改进} & \textbf{隐含约束} & \textbf{序贯决策} & \textbf{二值奖励} & \textbf{记忆机制} \\
+\midrule
+Self-Refine~\citep{madaan2023self} & \greencheck & \redcross & \redcross & \redcross & \redcross \\
+Beam Search~\citep{xie2023decomposition} & \greencheck & \greencheck & \greencheck & \greencheck & \redcross \\
+\textbf{Reflexion（本文）} & \greencheck & \greencheck & \greencheck & \greencheck & \greencheck \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+
+\begin{tabular}{lccccc}
+\toprule
+\multicolumn{6}{c}{\textbf{编程相关工作对比}} \\
+\midrule
+\textbf{方法} & \textbf{测试执行} & \textbf{迭代调试} & \textbf{自生成测试} & \textbf{多语言} & \textbf{自我反思} \\
+\midrule
+AlphaCode~\citep{li2022competition} & \greencheck & \redcross & \redcross & \greencheck & \redcross \\
+CodeT~\citep{chen2022codet} & \greencheck & \redcross & \greencheck & \redcross & \redcross \\
+Self-Debugging~\citep{chen2023teaching} & \greencheck & \greencheck & \redcross & \redcross & \redcross \\
+CodeRL~\citep{le2022coderl} & \greencheck & \greencheck & \redcross & \redcross & \redcross \\
+\textbf{Reflexion（本文）} & \greencheck & \greencheck & \greencheck & \greencheck & \greencheck \\
+\bottomrule
+\end{tabular}
+\caption{Reflexion 与推理、决策及编程领域代表性方法的能力维度对比。}
+\label{tbl:related_work}
+\end{table}
+
+\section{Reflexion：通过语言反思实现强化}
+
+\begin{figure}[t]
+  \begin{minipage}{.47\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/reflexion_rl.pdf}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{.50\textwidth}
+    \begin{algorithm}[H]
+      \caption{基于自我反思的语言强化算法}
+      \label{alg:reflexion}
+      \begin{algorithmic}[1]
+        \State 初始化 Actor、Evaluator、Self-Reflection：$M_a, M_e, M_{sr}$
+        \State 初始化策略 $\pi_\theta(a_i \mid s_i)$，其中 $\theta = \{M_a, \mathrm{mem}\}$
+        \State 使用 $\pi_\theta$ 生成初始轨迹 $\tau_0$
+        \State 使用 $M_e$ 评估 $\tau_0$
+        \State 使用 $M_{sr}$ 生成初始自我反思 $sr_0$
+        \State 令 $\mathrm{mem} \gets [sr_0]$，$t \gets 0$
+        \While{$M_e$ 未通过 \textbf{且/或} $t < \text{max trials}$}
+          \State 使用 $\pi_\theta$ 生成轨迹 $\tau_t = [a_0, o_0, \dots, a_i, o_i]$
+          \State 使用 $M_e$ 评估 $\tau_t$
+          \State 使用 $M_{sr}$ 生成自我反思 $sr_t$
+          \State 将 $sr_t$ 追加至 $\mathrm{mem}$
+          \State $t \gets t + 1$
+        \EndWhile
+        \State \Return
+      \end{algorithmic}
+    \end{algorithm}
+  \end{minipage}
+  \caption{（左）Reflexion 框架示意图。（右）基于自我反思的语言强化算法流程。\footnotesize（注：原文伪代码第 7 行写作 ``while $M_e$ not pass or $t < \text{max trials}$''，实际终止条件为 $M_e$ 通过或达到最大试验次数。）}
+  \label{fig:reflexion:rl}
+\end{figure}
+
+我们为 Reflexion 构建了一个模块化形式化框架，包含三个功能各异的模型组件：
+\begin{itemize}
+  \item \textbf{行动者（Actor）}，记作 $M_a$，负责生成文本与动作；
+  \item \textbf{评估器（Evaluator）}，记作 $M_e$，负责对 $M_a$ 产生的输出进行打分或评估；
+  \item \textbf{自我反思模型（Self-Reflection）}，记作 $M_{sr}$，负责生成语言形式的强化线索，协助 Actor 实现自我改进。
+\end{itemize}
+下面分别详述这三个组件以及它们在 Reflexion 框架中的协同工作机制。
+
+\paragraph{行动者（Actor）}
+Actor 构建在经过特定提示的大语言模型之上，以当前状态观测为条件生成所需的文本与动作。类比传统的基于策略的强化学习设定，我们在时刻 $t$ 从当前策略 $\pi_\theta$ 中采样动作或文本生成 $a_t$，并从环境接收观测 $o_t$。我们考察了多种 Actor 形式，包括思维链（Chain-of-Thought, CoT）~\citep{wei2022chain} 与 ReAct~\citep{yao2023react}，从而在 Reflexion 框架内检验不同文本与动作生成机制的效果。此外，我们引入记忆组件 $\mathrm{mem}$ 为智能体提供额外上下文。这一设计受到 \citet{brooks2022context} 提出的基于上下文学习的策略迭代方法的启发；关于 $\mathrm{mem}$ 的填充方式见下文。
+
+\paragraph{评估器（Evaluator）}
+Evaluator 在 Reflexion 框架中承担评估 Actor 生成质量的关键职责。它以一条生成轨迹为输入，计算能够反映当前任务表现的奖励分数。由于在语义空间中定义通用的价值函数与奖励函数十分困难，我们研究了多种 Evaluator 变体：在推理任务中，采用基于精确匹配（Exact Match, EM）的评分函数，以判断输出是否与预期答案一致；在决策任务中，采用面向特定评测标准的预定义启发式函数；此外，我们还实验了将另一个 LLM 实例本身作为 Evaluator，为决策和编程任务生成奖励信号。这种多元化的 Evaluator 设计使我们能够跨任务比较不同评分策略的有效性与适用性。
+
+\paragraph{自我反思模型（Self-Reflection）}
+以 LLM 实例化的 Self-Reflection 模型在 Reflexion 中处于核心地位，负责为未来试验生成口头自我反思。给定稀疏奖励信号（例如成功/失败的二值状态）、当前试验轨迹以及持久化记忆 $\mathrm{mem}$，自我反思模型会产出细腻且有针对性的自然语言反馈，并将其存入智能体的记忆 $\mathrm{mem}$ 中，其信息量远高于单纯的标量奖励。例如，在多步决策任务中，当智能体收到失败信号时，它可以推断出某个动作 $a_i$ 导致了后续错误动作 $a_{i+1}$ 和 $a_{i+2}$，进而用自然语言表述“原本应当采取另一个动作 $a_i'$，从而导向 $a_{i+1}'$ 与 $a_{i+2}'$”，并将该经验写入记忆。在后续试验中，智能体便可利用这段经验在时刻 $t$ 调整决策并选择 $a_i'$。这种“尝试—犯错—自我反思—记忆持久化”的迭代闭环，使智能体能够依托高信息量反馈在多种环境中快速提升决策水平。
+
+\paragraph{记忆（Memory）}\label{sec:reflexion:memory}
+Reflexion 过程的核心在于区分\textbf{短期记忆}与\textbf{长期记忆}。在推理时，Actor 的决策同时以短期记忆和长期记忆为条件，类似于人类既能记住最近发生的细粒度细节，又能从长期记忆中唤起提炼过的关键经验。在这一强化学习设定下，\textbf{当前轨迹历史}充当短期记忆，而 \textbf{Self-Reflection 模型的输出}则存放在长期记忆中。两种记忆协同工作，使上下文既包含当前环境的精确细节，又融入跨多次试验沉淀下来的经验教训——这也是 Reflexion 智能体区别于其他 LLM 动作选择方法的关键优势。
+
+\paragraph{Reflexion 整体流程}\label{sec:overall_process}
+Reflexion 的迭代优化流程如算法~\ref{alg:reflexion} 所示。在第 0 轮试验中，Actor 与环境交互生成轨迹 $\tau_0$；随后 Evaluator 计算该轮的标量奖励 $r_0 = M_e(\tau_0)$，该分数随任务表现提升而增大。为了将稀疏的 $r_0$ 放大为 LLM 可以直接利用的改进指导，Self-Reflection 模型分析 $\{\tau_0, r_0\}$ 并产出经验摘要 $sr_0$，存入记忆 $\mathrm{mem}$。$sr_t$ 即为第 $t$ 轮试验的语言经验反馈。Actor、Evaluator 与 Self-Reflection 在循环中反复协作，直到 Evaluator 判定 $\tau_t$ 正确（或达到试验次数上限）。每轮试验结束后，$sr_t$ 都会被追加至 $\mathrm{mem}$。在实践中，为了遵守大语言模型的最大上下文窗口限制，我们将 $\mathrm{mem}$ 限制为一个最大容量为 $\Omega$ 的滑动窗口（通常取 $1\text{--}3$ 条经验）。
+
+\section{实验}
+
+我们在序贯决策、语言推理与代码生成三类自然语言强化学习设定上评估了 Reflexion。具体包括：基于搜索的问答数据集 HotPotQA~\citep{yang2018hotpotqa}、模拟常见家庭环境的多步交互基准 ALFWorld~\citep{ALFWorld20}，以及配备解释器与编译器的编程基准 HumanEval~\citep{chen2021evaluating}、MBPP~\citep{austin2021program} 与我们新构建的 LeetcodeHardGym。最突出的结果是：Reflexion 相对强基线在 ALFWorld 上提升了 22\%，在 HotPotQA 上提升了 20\%，在 HumanEval 上提升了 11\%。
+
+\subsection{序贯决策：ALFWorld}\label{sec:decisionmaking}
+
+ALFWorld 是一组基于 TextWorld~\citep{cote2019textworld} 的文本交互环境，要求智能体在多样的家庭场景中完成多步任务。遵循 \citet{yao2023react} 的设定，我们在 134 个 ALFWorld 环境中运行智能体，涵盖 6 类任务：寻找隐藏物品（如在抽屉里找锅铲）、搬运物品（如把刀放到砧板上），以及借助其他物件操作物品（如用冰箱冷藏番茄）等。由于 \citet{yao2023react} 已证明显式中间思考有助于长轨迹决策，我们选用 ReAct 作为动作生成器。
+
+ALFWorld 环境本身只能在任务完成时给出成功提示，因此天然需要自我评估步骤。为实现完全自主运行，我们实现了两种自我评估机制：使用 LLM 进行自然语言二值分类，以及手工编写的启发式规则。该启发式规则非常简洁：若智能体连续超过 3 个周期执行相同动作并收到相同响应，或者当前环境中的动作总数超过 30 步（判定为低效规划），则触发自我反思。在基线运行中，当触发条件满足时，智能体跳过自我反思，直接重置环境开始新一轮试验；在 Reflexion 运行中，智能体先通过自我反思定位错误并更新记忆，再重置环境开启下一轮试验。为避免提示词超出上下文上限，我们将记忆截断为最近 3 条自我反思经验。
+
+为减少语法错误，我们为智能体提供 2 条特定领域的少样本轨迹示例，采用与 \citet{yao2023react} 相同的少样本提示词，并使用 GPT-3 作为底层 LLM。ALFWorld 任务、ReAct 少样本提示词与 Reflexion 轨迹示例见附录~\ref{appendix:decisionmaking}。
+
+\paragraph{结果}
+如图~\ref{fig:decisionmaking:alfworld} 所示，借助简单的启发式规则检测幻觉与低效规划后，ReAct + Reflexion 显著优于仅使用 ReAct 的基线，最终完成了 134 个任务中的 130 个。进一步地，ReAct + Reflexion 在连续 12 轮试验中持续学会解决新任务；而 ReAct-only 基线的性能在第 6 至第 7 轮之间便停滞不前。
+
+\begin{figure}[htbp]
+  \begin{subfigure}{.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/alfworld_success.pdf}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/alfworld_failure.pdf}
+  \end{subfigure}
+  \caption{（a）134 个 ALFWorld 任务上的累计完成比例，比较 ReAct 基线与分别使用启发式（Heuristic）和 GPT 二值分类进行自评估的 Reflexion。（b）按失败原因（幻觉 vs 低效规划）划分的 ALFWorld 轨迹比例变化。}
+  \label{fig:decisionmaking:alfworld}
+\end{figure}
+
+\paragraph{分析}
+在 ALFWorld 基线失败轨迹中，一个常见错误是智能体误以为自己已经拿到了某件物品，但实际上并没有拿到；随后它继续执行一长串动作，却无法回溯定位最初的错误。Reflexion 通过自我反思将冗长的失败轨迹蒸馏为精炼的经验，在未来试验中充当“自我提示（self-hints）”，几乎完全消除了此类失败。长期记忆主要在两种场景下帮助 ALFWorld 智能体：
+\begin{enumerate}
+  \item 长轨迹早期的失误很容易被定位，智能体可以据此提出新的动作选择，甚至制定全新的长期计划；
+  \item 当房间内需要排查的表面或容器过多时，智能体可以跨多轮试验利用经验记忆，系统且彻底地搜遍整个房间。
+\end{enumerate}
+从图~\ref{fig:decisionmaking:alfworld} 的学习曲线可以看到，前两轮之间出现了立竿见影的跃升，随后在接下来 11 轮中稳步逼近满分，说明智能体很好地兼顾了上述两种情形。反观 ReAct-only 基线，其幻觉率收敛在约 22\% 左右，没有任何长期恢复的迹象。
+
+\subsection{推理：HotPotQA}\label{sec:reasoning}
+
+HotPotQA~\citep{yang2018hotpotqa} 是一个基于维基百科的问答数据集，包含 11.3 万条问答对，考验智能体解析多篇支撑文档并进行多跳推理的能力。为了单独检验\emph{纯推理}能力的提升，我们实现了 Reflexion + 思维链（CoT）~\citep{wei2022chain}，包含 $Q \rightarrow A$ 以及 $Q, C_{\text{gt}} \rightarrow A$ 两种设定，其中 $Q$ 为问题、$C_{\text{gt}}$ 为数据集提供的真实支撑上下文、$A$ 为最终答案。由于 CoT 本身不包含多步检索决策，提供 $C_{\text{gt}}$ 可以将长文本上的推理能力隔离出来单独考察。为了检验同时需要检索决策与推理的整体问答能力，我们还实现了 Reflexion + ReAct~\citep{yao2023react} 智能体，使其能够调用维基百科 API 检索相关文档，并通过显式逐步思考推导答案。CoT 设定采用 6-shot 提示，ReAct 采用 2-shot 提示，自我反思采用 2-shot 提示，具体示例见附录~\ref{appendix:reasoning}。
+
+如何稳健地评估自然语言答案是 NLP 领域长期存在的难题。因此，在各轮试验之间，我们使用环境提供的精确匹配（EM）评分向智能体反馈二值成功信号。每轮试验结束后，采用与 ALFWorld（第~\ref{sec:decisionmaking} 节）相似的自我反思循环放大这一二值信号，记忆容量上限同样设为 3 条经验。
+
+\paragraph{结果}
+如图~\ref{fig:reasoning:hotpotqa} 所示，在多步学习过程中，Reflexion 显著超越所有基线方法。更重要的是，在温度为 0.7 的设定下，ReAct-only、CoT-only 以及 CoT (GT)-only 等基线在任何一道首轮失败的题目上都未能靠概率重试翻盘；而在 Reflexion 运行中，我们允许智能体在失败题目上积累经验并重试，直至在单题上连续失败 3 次为止。由于获得了真实支撑上下文，CoT (GT) 的基础准确率自然更高，但它仍有 39\% 的题目无法正确推断出答案；Reflexion 在\textbf{不接触标准答案文本}的情况下，帮助智能体纠正错误，将准确率进一步提升了 14\%。
+
+\begin{figure}[htbp]
+  \begin{subfigure}{.31\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/hotpotqa_success.pdf}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{.31\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/hotpotqa_cot_gt.pdf}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{.31\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/hotpotqa_ablation.pdf}
+  \end{subfigure}
+  \caption{在 100 道 HotPotQA 题目上，Reflexion 提升了 CoT 与 ReAct 的搜索、信息检索与推理能力：（a）Reflexion + ReAct 与 Reflexion + CoT 对比；（b）仅考察推理的 Reflexion + CoT (GT)；（c）仅保留情景记忆（EPM）与加入自我反思（Reflexion）的消融对比。}
+  \label{fig:reasoning:hotpotqa}
+\end{figure}
+
+\paragraph{分析}
+为了隔离自我反思步骤对推理的独立贡献，我们以 CoT (GT) 为基线开展了消融实验（图~\ref{fig:reasoning:hotpotqa}(c)）。我们首先向基线加入情景记忆（Episodic Memory, EPM），即直接把上一轮完整轨迹拼入上下文；随后在 Reflexion 智能体中再加入标准的自我反思步骤作为最后一环。直观上，这检验了智能体使用第一人称自然语言解释错误是否能比“直接看上一次失败轨迹”学得更好。图~\ref{fig:reasoning:hotpotqa}(c) 表明，自我反思在情景记忆带来的增益之上又额外提供了 8\% 的绝对提升。这一结果印证了：仅靠直接重写/微调历史输出不如由自我反思引导的改进有效。
+
+\subsection{编程}\label{sec:programming}
+
+我们在 Python 与 Rust 代码生成任务上评估基线与 Reflexion，涵盖 MBPP~\citep{austin2021program}、HumanEval~\citep{chen2021evaluating} 以及我们新建的数据集 LeetcodeHardGym。MBPP 与 HumanEval 评测根据自然语言描述生成函数体的准确率。我们借助多语言基准编译器 MultiPL-E~\citep{cassano2022multiple}，将 HumanEval 与 MBPP 的子集转译为 Rust 语言（MultiPL-E 可将 Python 编程题转译为 18 种其他语言）。纳入 Rust 实验旨在证明 Reflexion 编程框架与具体语言无关，同时适用于解释型语言与编译型语言。最后，我们提出新基准 \textbf{LeetcodeHardGym}——一个交互式编程实验环境，包含 40 道发布于 2022 年 10 月 8 日（GPT-4 预训练截止日期~\citep{openai2023gpt4}）之后的 LeetCode Hard 难题。
+
+编程任务为我们提供了采用更扎实的自我评估方式的机会，即\textbf{自生成单元测试集（self-generated unit test suites）}。由于不触碰隐藏标准测试，Reflexion 编程实现满足严格的 pass@1 准确率评测要求。具体而言，我们使用思维链（CoT）提示生成多样且覆盖面广的单元测试及对应自然语言描述；随后通过尝试为每条候选测试构建合法抽象语法树（AST）来过滤语法无效的测试语句；最后从合法测试集中随机采样 $n$ 条构成内部测试套件 $T = \{t_0, t_1, \dots, t_n\}$，其中 $n$ 上限设为 6。除了这一内部单元测试组件外，Reflexion 编程智能体的学习循环与推理和决策任务一致，但其最大记忆容量限制为 1 条经验。
+
+\paragraph{结果}
+如表~\ref{tbl:programming:success} 所示，除 MBPP Python 外，Reflexion 在 Python 与 Rust 的所有基准上均超越基线并刷新了当时的 SOTA 纪录。下文我们进一步剖析 Reflexion 在 MBPP Python 上落后于基线的原因。
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{lXll}
+\toprule
+\textbf{基准与语言} & \textbf{此前 SOTA Pass@1} & \textbf{当前基线 Pass@1} & \textbf{Reflexion Pass@1} \\
+\midrule
+HumanEval (PY) & 65.8（CodeT~\citep{chen2022codet} + GPT-3.5） & 80.1（GPT-4） & \textbf{91.0} \\
+HumanEval (RS) & -- & 60.0（GPT-4） & \textbf{68.0} \\
+MBPP (PY) & 67.7（CodeT~\citep{chen2022codet} + Codex~\citep{chen2021evaluating}） & \textbf{80.1}（GPT-4） & 77.1 \\
+MBPP (RS) & -- & 70.9（GPT-4） & \textbf{75.4} \\
+Leetcode Hard (PY) & -- & 7.5（GPT-4） & \textbf{15.0} \\
+\bottomrule
+\end{tabularx}
+\caption{不同模型、策略与编程语言组合下的 Pass@1 准确率。基线策略为单次代码生成采样；所有指令模型均采用零样本代码生成。}
+\label{tbl:programming:success}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lllllll}
+\toprule
+\textbf{基准与语言} & \textbf{Base} & \textbf{Reflexion} & \textbf{TP} & \textbf{FN} & \textbf{FP} & \textbf{TN} \\
+\midrule
+HumanEval (PY) & 0.80 & \textbf{0.91} & 0.99 & 0.40 & 0.01 & 0.60 \\
+MBPP (PY) & \textbf{0.80} & 0.77 & 0.84 & 0.59 & 0.16 & 0.41 \\
+HumanEval (RS) & 0.60 & \textbf{0.68} & 0.87 & 0.37 & 0.13 & 0.63 \\
+MBPP (RS) & 0.71 & \textbf{0.75} & 0.84 & 0.51 & 0.16 & 0.49 \\
+\bottomrule
+\end{tabular}
+\caption{HumanEval 与 MBPP 的整体准确率与内部测试生成表现。Rust 版本的 HumanEval 取自 HumanEval Python 中最难的 50 道题经 MultiPL-E~\citep{cassano2022multiple} 转译而成。TP：内部单测通过且真实解正确；FN：内部单测失败但真实解正确；FP：内部单测通过但真实解错误；TN：内部单测失败且真实解错误。}
+\label{tbl:programming:failures}
+\end{table}
+
+\paragraph{分析}
+我们承认，具备自我反思能力的代码生成智能体高度受限于其编写多样且完备的单元测试的能力。如果模型生成了有漏洞或不稳定的测试套件，就可能出现“所有内部单测都通过，但实际实现是错误的”情况，从而产生假阳性（False Positive, FP）提交~\citep{flaky-tests}。反之，如果模型写错了测试用例，正确的代码实现也可能在某些单测上失败，导致智能体在假阴性（False Negative, FN）信号下触发自我反思。在 Reflexion 的实现中，假阴性通常比假阳性更容易接受，因为智能体仍有可能在自我反思中识别出错误测试并保留原本正确的代码；而一旦无效测试套件给出假阳性（全部内部单测通过但实现错误），智能体就会提前退出并提交错误答案。
+
+表~\ref{tbl:programming:failures} 在 pass@1 之外进一步统计了内部测试的 TP/FN/FP/TN 条件概率，以剖析 Reflexion 在 MBPP Python 上表现不如 GPT-4 基线的原因。最显著的差异出现在内部测试执行的假阳性率 $P(\text{真实提交错误} \mid \text{内部单测通过})$ 上：HumanEval Python 与 MBPP Python 的基线准确率相近（原文此处写 82\% 与 80\%，表~\ref{tbl:programming:success} 为 80.1\% 与 80.1\%），但 MBPP Python 的内部测试假阳性率高达 16.3\%，而 HumanEval Python 仅为 1.4\%，后者因此取得了 91\% 的最终准确率。
+
+\paragraph{消融实验}
+我们在 HumanEval Rust 最难的 50 道题子集上，对“自生成测试”与“自我反思”两个组件的协同作用做了消融实验（表~\ref{tbl:programming:ablation}）。Rust 编译器本身能输出详尽的错误日志与调试提示，非常适合检验缺省组件时的行为。
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+\textbf{方法} & \textbf{测试生成} & \textbf{自我反思} & \textbf{Pass@1 准确率} \\
+\midrule
+基线模型（Base model） & False & False & 0.60 \\
+去掉测试生成（Test generation omission） & False & True & 0.52 \\
+去掉自我反思（Self-reflection omission） & True & False & 0.60 \\
+\textbf{完整 Reflexion} & True & True & \textbf{0.68} \\
+\bottomrule
+\end{tabular}
+\caption{以 GPT-4 为底模，在 HumanEval Rust 最难 50 题子集上对 Reflexion 组件的消融结果。}
+\label{tbl:programming:ablation}
+\end{table}
+
+首先，去掉内部测试生成与执行步骤后，准确率从基线的 60\% 下降至 52\%。这表明缺少单元测试时，智能体无法判断当前实现是否已经正确，只能被迫走完全部迭代轮次而无法提前返回，进而在原本正确的代码上做出有害修改。
+
+其次，去掉测试失败后的自然语言自我反思步骤后，智能体被迫在单次生成中同时完成“定位全部失败测试的根因”和“修改代码实现”。结果显示，该消融版本的准确率停留在 60\%，完全没有超过基线。我们观察到，测试生成与编译步骤确实能够捕获语法和逻辑错误，但后续的代码修改并没有有效吸收这些信号。这些经验结果表明，近期若干不带自我反思的“盲目试错调试”方法在编写复杂 Rust 程序等高难任务上收效甚微。
+
+\section{局限性}\label{sec:limitations}
+
+从本质上看，Reflexion 是一种利用自然语言执行策略优化的方法。策略优化能够借助经验强力改进动作选择，但依然可能陷入非最优的局部极小值（local minima）。在本研究中，我们将长期记忆限制为一个有最大容量上限的滑动窗口；我们鼓励未来工作采用更高级的存储结构（例如向量嵌入数据库或传统 SQL 数据库）来扩展 Reflexion 的记忆组件。就代码生成而言，测试驱动开发在精确刻画输入输出映射方面也存在诸多实际局限，例如非确定性生成器函数、与外部 API 交互的非纯函数、输出依赖硬件规格的函数，以及行为难以预测的并行或并发函数。
+
+\section{更广泛的影响}
+
+大语言模型正越来越广泛地与外部环境（例如互联网、软件系统、机器人等）以及人类展开交互。我们的研究有潜力强化并赋能这类智能体，提升自动化水平与工作效率；但当这些智能体被滥用时，也可能放大相应风险。我们认为这一方向需要更多安全与伦理层面的研究投入。
+
+另一方面，传统强化学习长期受困于黑盒策略与优化过程，其可解释性与对齐性一直面临挑战。我们提出的“语言强化学习”或许有助于缓解这一问题，使自主智能体更加可解释、可诊断。例如，在工具调用逻辑过于复杂、人类难以直接理解的场景下，人们可以在智能体真正调用工具之前审查其自我反思文本，以确认其意图是否正当。
+
+\section{结论}
+
+本文提出了 \emph{Reflexion}，一种利用语言强化使智能体从历史错误中学习的方法。我们通过实验证明，借助自我反思，Reflexion 智能体在多种任务上显著超越当前广泛使用的决策与生成方法。未来工作可以进一步在 Reflexion 框架下探索传统强化学习中已被深入研究的高级技术，例如自然语言形式的价值学习（value learning）或离策略探索（off-policy exploration）。
+
+\section{可复现性}
+
+在运行自主代码生成实验时，我们强烈建议研究者在隔离的执行环境中运行代码，因为模型生成的代码在执行前并未经过安全验证。
+
+\begin{thebibliography}{}
+
+\bibitem[Ahn et~al., 2022]{ahn2022can}
+Ahn, M., Brohan, A., Brown, N., Chebotar, Y., Cortes, O., David, B., Finn, C.,
+  Gopalakrishnan, K., Hausman, K., Herzog, A., et~al. (2022).
+\newblock Do as i can, not as i say: Grounding language in robotic affordances.
+\newblock {\em arXiv preprint arXiv:2204.01691}.
+
+\bibitem[Austin et~al., 2021]{austin2021program}
+Austin, J., Odena, A., Nye, M., Bosma, M., Michalewski, H., Dohan, D., Jiang,
+  E., Cai, C., Terry, M., Le, Q., et~al. (2021).
+\newblock Program synthesis with large language models.
+\newblock {\em arXiv preprint arXiv:2108.07732}.
+
+\bibitem[Brooks et~al., 2022]{brooks2022context}
+Brooks, E., Walls, L., Lewis, R.~L., and Singh, S. (2022).
+\newblock In-context policy iteration.
+\newblock {\em arXiv preprint arXiv:2210.03821}.
+
+\bibitem[Cassano et~al., 2022]{cassano2022multiple}
+Cassano, F., Gouwar, J., Nguyen, D., Nguyen, S., Phipps-Costin, L., Pinckney,
+  D., Yee, M.-H., Zi, Y., Anderson, C.~J., Feldman, M.~Q., Guha, A., Greenberg,
+  M., and Jangda, A. (2022).
+\newblock MultiPL-E: A scalable and extensible approach to benchmarking neural
+  code generation.
+
+\bibitem[Chen et~al., 2022]{chen2022codet}
+Chen, B., Zhang, F., Nguyen, A., Zan, D., Lin, Z., Lou, J.-G., and Chen, W.
+  (2022).
+\newblock CodeT: Code generation with generated tests.
+\newblock {\em arXiv preprint arXiv:2207.10397}.
+
+\bibitem[Chen et~al., 2021]{chen2021evaluating}
+Chen, M., Tworek, J., Jun, H., Yuan, Q., Pinto, H. P. d.~O., Kaplan, J.,
+  Edwards, H., Burda, Y., Joseph, N., Brockman, G., et~al. (2021).
+\newblock Evaluating large language models trained on code.
+\newblock {\em arXiv preprint arXiv:2107.03374}.
+
+\bibitem[Chen et~al., 2023]{chen2023teaching}
+Chen, X., Lin, M., Sch{\"a}rli, N., and Zhou, D. (2023).
+\newblock Teaching large language models to self-debug.
+\newblock {\em arXiv preprint arXiv:2304.05128}.
+
+\bibitem[C{\^o}t{\'e} et~al., 2019]{cote2019textworld}
+C{\^o}t{\'e}, M.-A., K{\'a}d{\'a}r, A., Yuan, X., Kybartas, B., Barnes, T.,
+  Fine, E., Moore, J., Hausknecht, M., El~Asri, L., Adada, M., et~al. (2019).
+\newblock TextWorld: A learning environment for text-based games.
+\newblock In {\em Computer Games: 7th Workshop, CGW 2018 (IJCAI 2018)}, pages
+  41--75. Springer.
+
+\bibitem[Goodman, 2023]{goodman2023meta}
+Goodman, N. (2023).
+\newblock Meta-prompt: A simple self-improving language agent.
+\newblock {\em noahgoodman.substack.com}.
+
+\bibitem[Kim et~al., 2023]{kim2023language}
+Kim, G., Baldi, P., and McAleer, S. (2023).
+\newblock Language models can solve computer tasks.
+\newblock {\em arXiv preprint arXiv:2303.17491}.
+
+\bibitem[Lam et~al., 2020]{flaky-tests}
+Lam, W., Winter, S., Wei, A., Xie, T., Marinov, D., and Bell, J. (2020).
+\newblock A large-scale longitudinal study of flaky tests.
+\newblock {\em Proc. ACM Program. Lang.}, 4(OOPSLA).
+
+\bibitem[Le et~al., 2022]{le2022coderl}
+Le, H., Wang, Y., Gotmare, A.~D., Savarese, S., and Hoi, S. C.~H. (2022).
+\newblock CodeRL: Mastering code generation through pretrained models and deep
+  reinforcement learning.
+\newblock {\em Advances in Neural Information Processing Systems},
+  35:21314--21328.
+
+\bibitem[Li et~al., 2023]{li2023starcoder}
+Li, R., Allal, L.~B., Zi, Y., Muennighoff, N., Kocetkov, D., Mou, C., Marone,
+  M., Akiki, C., Li, J., Chim, J., et~al. (2023).
+\newblock StarCoder: may the source be with you!
+\newblock {\em arXiv preprint arXiv:2305.06161}.
+
+\bibitem[Li et~al., 2022]{li2022competition}
+Li, Y., Choi, D., Chung, J., Kushman, N., Schrittwieser, J., Leblond, R.,
+  Eccles, T., Keeling, J., Gimeno, F., Dal~Lago, A., et~al. (2022).
+\newblock Competition-level code generation with AlphaCode.
+\newblock {\em Science}, 378(6624):1092--1097.
+
+\bibitem[Madaan et~al., 2023]{madaan2023self}
+Madaan, A., Tandon, N., Gupta, P., Hallinan, S., Gao, L., Wiegreffe, S., Alon,
+  U., Dziri, N., Prabhumoye, S., Yang, Y., et~al. (2023).
+\newblock Self-Refine: Iterative refinement with self-feedback.
+\newblock {\em arXiv preprint arXiv:2303.17651}.
+
+\bibitem[Nair et~al., 2023]{nair2023dera}
+Nair, V., Schumacher, E., Tso, G., and Kannan, A. (2023).
+\newblock DERA: Enhancing large language model completions with dialog-enabled
+  resolving agents.
+\newblock {\em arXiv preprint arXiv:2303.17071}.
+
+\bibitem[Nakano et~al., 2021]{nakano2021webgpt}
+Nakano, R., Hilton, J., Balaji, S., Wu, J., Ouyang, L., Kim, C., Hesse, C.,
+  Jain, S., Kosaraju, V., Saunders, W., et~al. (2021).
+\newblock WebGPT: Browser-assisted question-answering with human feedback.
+\newblock {\em arXiv preprint arXiv:2112.09332}.
+
+\bibitem[OpenAI, 2023]{openai2023gpt4}
+OpenAI (2023).
+\newblock GPT-4 technical report.
+\newblock {\em ArXiv}.
+
+\bibitem[Park et~al., 2023]{park2023generative}
+Park, J.~S., O'Brien, J.~C., Cai, C.~J., Morris, M.~R., Liang, P., and
+  Bernstein, M.~S. (2023).
+\newblock Generative agents: Interactive simulacra of human behavior.
+\newblock {\em arXiv preprint arXiv:2304.03442}.
+
+\bibitem[Paul et~al., 2023]{paul2023refiner}
+Paul, D., Ismayilzada, M., Peyrard, M., Borges, B., Bosselut, A., West, R., and
+  Faltings, B. (2023).
+\newblock REFINER: Reasoning feedback on intermediate representations.
+\newblock {\em arXiv preprint arXiv:2304.01904}.
+
+\bibitem[Pryzant et~al., 2023]{pryzant2023automatic}
+Pryzant, R., Iter, D., Li, J., Lee, Y.~T., Zhu, C., and Zeng, M. (2023).
+\newblock Automatic prompt optimization with ``gradient descent'' and beam
+  search.
+\newblock {\em arXiv preprint arXiv:2305.03495}.
+
+\bibitem[Schick et~al., 2023]{schick2023toolformer}
+Schick, T., Dwivedi-Yu, J., Dess{\`\i}, R., Raileanu, R., Lomeli, M.,
+  Zettlemoyer, L., Cancedda, N., and Scialom, T. (2023).
+\newblock Toolformer: Language models can teach themselves to use tools.
+\newblock {\em arXiv preprint arXiv:2302.04761}.
+
+\bibitem[Shen et~al., 2023]{shen2023hugginggpt}
+Shen, Y., Song, K., Tan, X., Li, D., Lu, W., and Zhuang, Y. (2023).
+\newblock HuggingGPT: Solving AI tasks with ChatGPT and its friends in
+  HuggingFace.
+\newblock {\em arXiv preprint arXiv:2303.17580}.
+
+\bibitem[Shridhar et~al., 2021]{ALFWorld20}
+Shridhar, M., Yuan, X., C\^ot\'e, M.-A., Bisk, Y., Trischler, A., and
+  Hausknecht, M. (2021).
+\newblock ALFWorld: Aligning text and embodied environments for interactive
+  learning.
+\newblock In {\em Proceedings of the International Conference on Learning
+  Representations (ICLR)}.
+
+\bibitem[Sutton and Barto, 2018]{Sutton1998}
+Sutton, R.~S. and Barto, A.~G. (2018).
+\newblock {\em Reinforcement Learning: An Introduction}.
+\newblock The MIT Press, second edition.
+
+\bibitem[Wei et~al., 2022]{wei2022chain}
+Wei, J., Wang, X., Schuurmans, D., Bosma, M., Chi, E., Le, Q., and Zhou, D.
+  (2022).
+\newblock Chain of thought prompting elicits reasoning in large language
+  models.
+\newblock {\em arXiv preprint arXiv:2201.11903}.
+
+\bibitem[Xie et~al., 2023]{xie2023decomposition}
+Xie, Y., Kawaguchi, K., Zhao, Y., Zhao, X., Kan, M.-Y., He, J., and Xie, Q.
+  (2023).
+\newblock Decomposition enhances reasoning via self-evaluation guided decoding.
+\newblock {\em arXiv preprint arXiv:2305.00633}.
+
+\bibitem[Yang et~al., 2018]{yang2018hotpotqa}
+Yang, Z., Qi, P., Zhang, S., Bengio, Y., Cohen, W.~W., Salakhutdinov, R., and
+  Manning, C.~D. (2018).
+\newblock HotpotQA: A dataset for diverse, explainable multi-hop question
+  answering.
+\newblock In {\em Conference on Empirical Methods in Natural Language
+  Processing (EMNLP)}.
+
+\bibitem[Yao et~al., 2022]{yao2022webshop}
+Yao, S., Chen, H., Yang, J., and Narasimhan, K. (2022).
+\newblock WebShop: Towards scalable real-world web interaction with grounded
+  language agents.
+\newblock {\em arXiv preprint}.
+
+\bibitem[Yao et~al., 2023]{yao2023react}
+Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., and Cao, Y.
+  (2023).
+\newblock ReAct: Synergizing reasoning and acting in language models.
+\newblock In {\em International Conference on Learning Representations (ICLR)}.
+
+\bibitem[Yoran et~al., 2023]{yoran2023answering}
+Yoran, O., Wolfson, T., Bogin, B., Katz, U., Deutch, D., and Berant, J. (2023).
+\newblock Answering questions by meta-reasoning over multiple chains of
+  thought.
+\newblock {\em arXiv preprint arXiv:2304.13007}.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+
+\section{其他模型的评估结果}\label{appendix:othermodels}
+
+我们进一步考察了不同能力强度的模型在试错求解上的适用性，发现\textbf{精准定位自我纠错方案是更强、更大规模模型的一种涌现能力}。在开源较弱代码模型 \texttt{starchat-beta} 上，Reflexion 与基线的 Pass@1 均值完全相同（0.26）；而在 HotPotQA 上，Reflexion 在 \texttt{text-davinci-003}、\texttt{gpt-3.5-turbo} 与 \texttt{gpt-4} 三种模型上均带来了一致的显著提升。
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{方法} & \textbf{Pass@1 准确率（8 轮均值）} & \textbf{Pass@1 标准差} \\
+\midrule
+Baseline & 0.26 & 0.00481 \\
+Reflexion & 0.26 & 0.00305 \\
+\bottomrule
+\end{tabular}
+\caption{使用 \texttt{starchat-beta}~\citep{li2023starcoder} 在 HumanEval Python 上的 Pass@1 准确率。}
+\label{tbl:programming:starchat}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{模型与方法} & \textbf{基线准确率} & \textbf{Reflexion 准确率} \\
+\midrule
+CoT (GT) + \texttt{text-davinci-003} & 0.60 & \textbf{0.77} \\
+CoT (GT) + \texttt{gpt-3.5-turbo} & 0.57 & \textbf{0.71} \\
+CoT (GT) + \texttt{gpt-4} & 0.68 & \textbf{0.80} \\
+ReAct + \texttt{text-davinci-003} & 0.30 & \textbf{0.55} \\
+ReAct + \texttt{gpt-3.5-turbo} & 0.26 & \textbf{0.38} \\
+ReAct + \texttt{gpt-4} & 0.39 & \textbf{0.51} \\
+\bottomrule
+\end{tabular}
+\caption{不同模型在 100 道 HotPotQA 题目上的 Pass@1 准确率对比。}
+\label{tbl:reasoning:othermodels}
+\end{table}
+
+\section{决策任务示例与 WebShop 局限}\label{appendix:decisionmaking}
+
+\subsection{ALFWorld 成功纠错轨迹示例}
+
+下面展示一条 ALFWorld 轨迹：智能体在第 1 轮因低效规划而失败；在自我反思中，它意识到自己应当先前往 \texttt{desk 1} 定位台灯，再配合马克杯完成检查；第 2 轮随之迅速用简短步骤完成任务。
+
+\begin{notebox}[BoxBlue]{BoxBlueLine}
+\textbf{环境：}你位于房间中央。环顾四周，你看到 \texttt{bed 1}、\texttt{desk 2}、\texttt{desk 1}、\texttt{drawer 1--6}、\texttt{garbagecan 1}、\texttt{laundryhamper 1}、\texttt{safe 1} 以及 \texttt{shelf 1--6}。\\
+\textbf{任务：}在台灯下检查马克杯（examine the mug with the desklamp）。
+\end{notebox}
+
+\begin{notebox}[black!2]{black!25}
+\textbf{试验 \#1（失败）}\\
+$>$ think：为完成任务，我需要先找到并拿起马克杯，再找到并使用台灯。先逐个检查抽屉 1--6……\\
+$>$ go to drawer 1 $\to$ 抽屉 1 关着……（省略中间搜索）……打开抽屉 6，只看到钥匙扣。\\
+\textcolor{CheckGreen}{\textbf{$>$ go to desk 1}}：在 \texttt{desk 1} 上看到信用卡、\texttt{desklamp 1}、笔记本、\texttt{mug 1}、钢笔和铅笔。\\
+\textcolor{CheckGreen}{\textbf{$>$ take mug 1 from desk 1}}：你从 \texttt{desk 1} 拿起了 \texttt{mug 1}。\\
+$>$ think：现在拿到马克杯了，接下来需要找台灯，从 \texttt{desk 1} 开始逐个找。\\
+$>$ go to desk 1 $\to$ Nothing happens.（注：此时智能体本就站在 desk 1 旁，却误去 desk 2）\\
+$>$ go to desk 2 $\to$ 看到闹钟、碗、\texttt{mug 3} 和铅笔。\\
+$>$ think：现在我找到了 \texttt{desklamp 1}，接下来使用它。\\
+\textcolor{CrossRed}{\textbf{$>$ use desklamp 1 $\to$ Nothing happens. $>$ use desklamp 1 $\to$ Nothing happens. 状态：Fail}}
+\end{notebox}
+
+\begin{notebox}[BoxBlue]{BoxBlueLine}
+\textbf{自我反思（Reflection）：}在这个环境中，我原本的计划是先找马克杯再找台灯，但任务要求用台灯检查马克杯。我应该先定位台灯再处理马克杯。我注意到 \texttt{desklamp 1} 就在 \texttt{desk 1} 上。下一次试验中，我将直接前往 \texttt{desk 1} 找到台灯，再拿到马克杯并用台灯检查它。
+\end{notebox}
+
+\begin{notebox}[BoxGreen]{BoxGreenLine}
+\textbf{试验 \#2（成功）}\\
+$>$ go to desk 1 $\to$ 在 \texttt{desk 1} 上看到 \texttt{desklamp 1}、\texttt{mug 1} 等物品。\\
+$>$ think：需要拿起马克杯并使用台灯。\\
+$>$ take mug 1 from desk 1 $\to$ 你从 \texttt{desk 1} 拿起了 \texttt{mug 1}。\\
+$>$ use desklamp 1 $\to$ 你打开了 \texttt{desklamp 1}。\textbf{状态：Success}
+\end{notebox}
+
+\subsection{WebShop 局限性实验}
+
+在第~\ref{sec:limitations} 节中，我们简要提到 Reflexion 难以跳出需要极强创造性探索的局部极小值。我们在 WebShop~\citep{yao2022webshop} 上观察到了这一不足。WebShop 是一个基于网页的电商购物决策基准，要求智能体根据顾客需求在商城中搜索并购买匹配商品。我们在 100 个环境中测试了 2-shot ReAct + Reflexion 智能体，但在仅运行 4 轮后便终止了实验——因为智能体几乎没有表现出提升迹象（图~\ref{fig:additional_information:webshop}），而且在失败后也未能生成直观、有帮助的自我反思。
+
+由此可见，Reflexion 不擅长解决高度依赖探索多样性与开放式试探的任务。在 ALFWorld 中，智能体能够从环境观测里直接看到所有可行动作；在 HotPotQA 中，虽然也涉及搜索查询，但维基百科文章的检索容错空间更大、对查询词精确度的要求较低；而在电商搜索引擎中，自然语言查询的歧义处理十分敏感，因此 WebShop 对行为多样性的要求超出了当前 Reflexion 机制的能力范围。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.58\textwidth]{figures/webshop_success.pdf}
+\caption{在 100 条 WebShop 购物请求上 ReAct 与 ReAct + Reflexion 的成功率对比。ReAct + Reflexion 未能显著超越 ReAct 基线。}
+\label{fig:additional_information:webshop}
+\end{figure}
+
+\section{编程任务示例与提示词}\label{appendix:programming}
+
+由于大语言模型经过了大量对话训练，编程任务中的 LLM 调用需要严格约束模型仅输出函数实现代码。下面给出原文报告的函数示例与提示模板（完整实现见官方仓库 \url{https://github.com/noahshinn024/reflexion}）。
+
+\subsection{函数实现示例（HumanEval Python）}
+
+示例函数签名：
+\begin{lstlisting}
+def minSubArraySum(nums):
+    """
+    Given an array of integers nums, find the minimum sum of any
+    non-empty sub-array of nums.
+    Example
+    minSubArraySum([2, 3, 4, 1, 2, 4]) == 1
+    minSubArraySum([-1, -2, -3]) == -6
+    """
+\end{lstlisting}
+
+示例函数体实现：
+\begin{lstlisting}
+    min_sum = float('inf')
+    for i in range(len(nums)):
+        current_sum = 0
+        for j in range(i, len(nums)):
+            current_sum += nums[j]
+            if current_sum < min_sum:
+                min_sum = current_sum
+    return min_sum
+\end{lstlisting}
+
+\subsection{Reflexion Actor 提示词与格式}
+
+\begin{notebox}[BoxBlue]{BoxBlueLine}
+你是一名 Python 编程助手。你将获得自己先前的函数实现、一组单元测试结果，以及你对先前实现的自我反思。请据此做出必要修改，并仅回复改进后的函数体，不要包含函数签名。回复的第一行应保留 4 个空格缩进，使其在语法上与用户提供的函数签名衔接。用户会先提供若干示例。
+\end{notebox}
+
+Reflexion Actor 的输入结构为：（指令）$\to$（历史函数实现）$\to$（单元测试反馈）$\to$（自我反思）$\to$（下一版函数实现指令）。
+
+\subsection{Reflexion Self-Reflection 提示词与消融结构}
+
+\begin{notebox}[BoxBlue]{BoxBlueLine}
+\textbf{译注：}原文附录 C.3 处误将 C.2 的 Actor 指令原样粘贴了一遍；在官方开源仓库 \path{programming_runs/generators/py_generate.py} 中，Self-Reflection 的实际指令为：“你是一名 Python 编程助手。你将获得一份函数实现和一组单元测试结果。你的目标是用几句话解释为何你的实现未通过这些测试，作为后续重试时的提示；只需给出这几句文字说明，不要输出代码实现。”
+\end{notebox}
+
+\begin{itemize}
+  \item \textbf{Self-Reflection 生成格式：}（指令）$\to$（函数实现）$\to$（单元测试反馈）。
+  \item \textbf{去掉自我反思消融（No Self-Reflection）：}（指令）$\to$（函数实现）$\to$（单元测试反馈）$\to$ \sout{（自我反思）} $\to$（下一版函数实现指令）。
+  \item \textbf{去掉测试生成消融（No Test Generation）：}（指令）$\to$（函数实现）$\to$ \sout{（单元测试反馈）} $\to$（自我反思）$\to$（下一版函数实现指令）。
+\end{itemize}
+
+\section{推理任务示例（HotPotQA）}\label{appendix:reasoning}
+
+\subsection{ReAct + Reflexion 完整示例}
+
+\begin{notebox}[BoxBlue]{BoxBlueLine}
+\textbf{问题：}电影《Grown-Ups》中参演的哪位演员因喜剧《'Allo 'Allo!》中的哪个角色最为人熟知？
+\end{notebox}
+
+\begin{notebox}[black!2]{black!25}
+\textbf{试验 \#1（失败）：}智能体先搜索 \texttt{Grown-Ups}，得知主演包含 Lesley Manville、Philip Davis、Brenda Blethyn、Janine Duvitski、Lindsay Duncan 与 Sam Kelly；随后尝试搜索 \texttt{"'Allo 'Allo!"}（多带了双引号导致未直接命中），转而根据相似词搜索主演 \texttt{Gorden Kaye}，误答 \textcolor{CrossRed}{\texttt{Finish[Rene Artois]}} $\to$ \texttt{Answer is INCORRECT}。\\
+\textbf{自我反思：}我搜索了错误的剧名格式，导致没有命中结果；应当调整检索策略，围绕关键人物展开搜索。\\
+\textbf{试验 \#2（成功）：}重新搜索 \texttt{Grown-Ups} 后，智能体意识到段落未直接给出角色，转而直接搜索主演名单中的 \textcolor{CheckGreen}{\texttt{Search[Sam Kelly]}}，查到其最著名角色为 Captain Hans Geering，最终输出 \textcolor{CheckGreen}{\texttt{Finish[Captain Hans Geering]}} $\to$ \texttt{Answer is CORRECT}。
+\end{notebox}
+
+\subsection{Chain-of-Thought + Reflexion 示例}
+
+\begin{notebox}[black!2]{black!25}
+\textbf{问题：}John Lanchester 与 Alan Dean Foster 共同的职业是什么？\\
+\textbf{试验 \#1：}推导 John Lanchester 为小说家/记者/评论家，Alan Dean Foster 为小说家/编剧，却误答 \textcolor{CrossRed}{\texttt{Finish[novelist and screenwriter]}} $\to$ \texttt{INCORRECT}。\\
+\textbf{自我反思：}我错误地假设两人共同拥有不止一种职业，下次应分别核对两人的背景，准确抽取真正重叠的职业。\\
+\textbf{试验 \#2：}分别核对两人职业后，精准收敛到共同项 \textcolor{CheckGreen}{\texttt{Finish[novelist]}} $\to$ \texttt{CORRECT}。
+\end{notebox}
+
+\subsection{HotPotQA CoT (GT) + Reflexion 示例}
+
+\begin{notebox}[black!2]{black!25}
+\textbf{真实支撑上下文（节选）：}怀特普莱恩斯战役（Battle of White Plains）是美国独立战争期间“纽约与新泽西战役（New York and New Jersey campaign）”中的一场战斗，发生于 1776 年 10 月 28 日……\\
+\textbf{问题：}独立战争期间争夺纽约市与新泽西州控制权、并于 1776 年 10 月 28 日在怀特普莱恩斯附近展开的\textbf{一系列战役}叫什么？\\
+\textbf{试验 \#1：}答 \textcolor{CrossRed}{\texttt{Finish[Battle of White Plains]}} $\to$ \texttt{INCORRECT}。\\
+\textbf{自我反思：}题目问的是“一系列战役（a series of battles）”，我却只回答了其中单场战斗的名字；下次应给出对应的整个战役名称（New York and New Jersey campaign）。\\
+\textbf{试验 \#2：}答 \textcolor{CheckGreen}{\texttt{Finish[The New York and New Jersey campaign]}} $\to$ \texttt{CORRECT}。
+\end{notebox}
+
+\subsection{HotPotQA 情景记忆（EPM）消融示例}
+
+\begin{itemize}
+  \item \textbf{(EPM) CoT + Reflexion：}问题“Jonny Craig 与 Pete Doherty 谁加入过更多乐队？”。第 1 轮答 Pete Doherty 失败；反思指出未充分考虑 Jonny Craig 过去加入过的全部乐队；第 2 轮改答 \texttt{Jonny Craig} 正确。
+  \item \textbf{(EPM) CoT (GT) + Reflexion：}给定上下文说明尼泊尔政治家 Hari Bahadur Basnet 拥有工程学硕士学位（M.Sc. in Engineering），以及理学硕士涵盖科学、工程与医学的百科解释。问题问其学位所属的具体学科领域。第 1 轮在看到上一轨迹上下文后仍误答宽泛类别 \texttt{Sciences, Engineering, and Medicine}；自我反思点明“问题问的是具体专业而非学位大类”，第 2 轮据此聚焦原文并正确回答 \texttt{Engineering}。
+\end{itemize}
+
+\end{document}
