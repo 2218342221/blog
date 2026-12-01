@@ -1,8 +1,9 @@
 ---
 title: '决策模型（System One / Jev）全景学习笔记：核心原理、五大开源架构源码、Score Loss 与 RLCD 校准'
-description: '多邻国学习手册风格的决策模型全景笔记：四篇十章 + 11 幅架构图系统拆解 System One / Jev 范式，结合上游真实源码精讲 Kev / Laya / Decider / openjev-sglang / Nimble，深入推导 Score 组合 Loss、RLCD 概率校准与工程落地。'
+description: '多邻国学习手册风格的决策模型全景笔记：四篇十章 + 10 幅自适应矢量图 + 4 个可交互计算实验室 + 8 道闯关测验，结合上游真实源码精讲 Kev / Laya / Decider / openjev-sglang / Nimble、Score 组合 Loss 与 RLCD 校准。'
 destination: 'lab/decision-models-handbook/'
 published: 2026-12-01
+updated: 2026-12-01
 category: 'AI 工程'
 tags: ['决策模型', 'System One', 'Jev', 'Kev', 'Laya', 'Decider', 'RLCD', '概率校准']
 cover: 'architecture'
@@ -10,7 +11,7 @@ featured: false
 draft: false
 ---
 
-一本兼顾第一性原理、源码级核验与工程避坑的 **决策模型（System One / Jev）全景学习手册**，采用多邻国（Duolingo）触感学习界面排版，内含 **11 幅矢量架构图**、**4 组闯关测验**、章节打卡 XP 进度与浅色/深色主题切换（零外部 CDN 依赖）。
+一本兼顾第一性原理、源码级核验与互动实验的 **决策模型（System One / Jev）全景学习手册**，采用多邻国（Duolingo）触感学习界面排版，内含 **10 幅深浅主题自适应矢量架构图**、**4 个可拖拽互动实验室**（Confidence 口径对比、8×8 块对角/选项隔离掩码点击器、Score Loss 实时手算台、Brier 诚实度与温度缩放）、**8 道闯关测验（满分 500 XP）**、左侧可检索折叠目录与浅色/深色主题切换（零外部 CDN 依赖）。
 
 **[打开多邻国风格完整学习手册 →](/blog/lab/decision-models-handbook/)**
 
