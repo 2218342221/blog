@@ -4,7 +4,7 @@ description: '一本 47 页中文 Kafka 源码与工程指南：从 Topic、Offs
 published: 2026-10-21
 category: '后端开发'
 tags: ['Kafka', '分布式系统', '消息队列', '源码阅读', 'KRaft', '流处理']
-cover: 'database'
+cover: 'kafka'
 featured: false
 draft: false
 ---

@@ -25,10 +25,21 @@ const related = all
   .slice(0, 3);
 const topic = topics.find((t) => t.label === note.data.category);
 const coverColors: Record<string, string> = {
+  rag: 'lavender',
   memory: 'yellow',
   inference: 'blue',
   architecture: 'lavender',
   engineering: 'peach',
+  benchmark: 'pink',
+  decision: 'mint',
+  'diffusion-v2': 'pink',
+  'image-gen': 'yellow',
+  clickhouse: 'blue',
+  kafka: 'mint',
+  'static-analysis': 'peach',
+  profiling: 'yellow',
+  pytorch: 'pink',
+  moe: 'lavender',
 };
 ---
 

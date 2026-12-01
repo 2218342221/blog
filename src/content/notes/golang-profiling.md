@@ -5,7 +5,7 @@ destination: 'lab/golang-profiling/'
 published: 2026-10-05
 category: '后端开发'
 tags: ['Go', '性能分析', 'pprof', 'eBPF', 'Perfetto', '调试']
-cover: 'engineering'
+cover: 'profiling'
 featured: false
 draft: false
 ---

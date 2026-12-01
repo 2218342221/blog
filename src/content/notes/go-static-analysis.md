@@ -4,7 +4,7 @@ description: '一本面向工程实践的中文教材：从 AST、类型系统�
 published: 2026-10-12
 category: '后端开发'
 tags: ['Go', '静态分析', 'AST', 'SSA', 'go/analysis', 'linter', '教材']
-cover: 'engineering'
+cover: 'static-analysis'
 featured: false
 draft: false
 ---

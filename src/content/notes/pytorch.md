@@ -5,7 +5,7 @@ destination: 'lab/pytorch/'
 published: 2026-10-05
 category: 'AI 工程'
 tags: ['PyTorch', '深度学习', '分布式训练', '性能优化']
-cover: 'learning'
+cover: 'pytorch'
 featured: false
 draft: false
 ---

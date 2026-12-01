@@ -6,7 +6,7 @@ published: 2026-12-01
 updated: 2026-12-01
 category: 'AI 工程'
 tags: ['决策模型', 'System One', 'Jev', 'Kev', 'Laya', 'Decider', 'RLCD', '概率校准']
-cover: 'architecture'
+cover: 'decision'
 featured: false
 draft: false
 ---

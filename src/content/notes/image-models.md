@@ -6,7 +6,7 @@ published: 2026-11-24
 updated: 2026-11-26
 category: 'AI 工程'
 tags: ['文生图', 'FLUX', 'H3', 'DiT', 'Flow Matching']
-cover: 'architecture'
+cover: 'image-gen'
 featured: false
 draft: false
 ---

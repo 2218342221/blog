@@ -94,82 +94,75 @@ const { kind = 'cache', compact = false, bilingual = false } = Astro.props;
   )}
   {kind === 'rag' && (
     <>
-      <path
-        d="M85 76h67m98 0h61M357 109v49H87v-48"
-        stroke="#303057"
+      <g
+        stroke="#5a465f"
         stroke-width="2"
-        stroke-dasharray="5 5"
-      />
-      <path
-        d="m145 71 7 5-7 5m159-10 7 5-7 5m-221 39-5-7-5 7"
-        stroke="#303057"
-        stroke-width="2"
-      />
-      <rect
-        x="21"
-        y="46"
-        width="85"
-        height="63"
-        rx="7"
-        fill="#fff"
-        stroke="#303057"
-        stroke-width="2"
-      />
-      <rect
-        x="159"
-        y="40"
-        width="104"
-        height="76"
-        rx="7"
-        fill="#dfff92"
-        stroke="#303057"
-        stroke-width="2"
-      />
-      <rect
-        x="315"
-        y="46"
-        width="84"
-        height="63"
-        rx="7"
-        fill="#ffe5ad"
-        stroke="#303057"
-        stroke-width="2"
-      />
-      <rect
-        x="153"
-        y="140"
-        width="117"
-        height="36"
-        rx="6"
-        fill="#fff"
-        stroke="#303057"
-        stroke-width="1.5"
-      />
-      <g fill="#303057" text-anchor="middle">
-        <text x="64" y="72">
-          Query
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M112 104h28m-7-5 7 5-7 5m136-5h28m-7-5 7 5-7 5" />
+
+        {/* Left: Query bubble + Document chunks */}
+        <path
+          d="M22 40h72a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H50l-14 11V90H22a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8Z"
+          fill="#fff"
+        />
+        <path d="M29 58h44m-44 12h29" />
+        <circle cx="84" cy="64" r="6" fill="#ffe6b5" />
+        <rect x="20" y="109" width="78" height="16" rx="4" fill="#dfff9e" />
+        <rect x="26" y="129" width="78" height="16" rx="4" fill="#bbd9ff" />
+        <rect x="16" y="149" width="78" height="16" rx="4" fill="#ffe6b5" />
+        <path d="M30 117h36m-30 20h42m-52 20h34" />
+
+        {/* Center: Vector Index + Rerank Magnifier */}
+        <rect x="148" y="42" width="118" height="122" rx="14" fill="#fff" />
+        <rect x="160" y="54" width="94" height="22" rx="5" fill="#dfff9e" />
+        <rect x="160" y="82" width="94" height="22" rx="5" fill="#bbd9ff" />
+        <rect x="160" y="110" width="94" height="22" rx="5" fill="#f6ffdf" />
+        <path d="M170 65h42m-42 28h54m-54 28h32" />
+        <circle cx="236" cy="65" r="4" fill="#fff" />
+        <circle cx="236" cy="93" r="4" fill="#ffe6b5" />
+        <circle cx="242" cy="134" r="22" fill="#ffe6b5" />
+        <circle cx="242" cy="134" r="13" fill="#fff" />
+        <path d="m258 150 13 13" stroke-width="3.2" />
+        <path d="m236 134 4 4 8-8" />
+
+        {/* Right: Grounded Answer Card with citation badges */}
+        <rect x="304" y="46" width="102" height="118" rx="12" fill="#fff" />
+        <path d="M304 74h102" />
+        <rect x="316" y="55" width="38" height="10" rx="4" fill="#dfff9e" />
+        <circle cx="386" cy="60" r="5" fill="#bbd9ff" />
+        <path d="M318 92h72m-72 15h52m-52 15h66m-66 15h44" />
+        <rect x="373" y="100" width="20" height="13" rx="3" fill="#ffe6b5" />
+        <rect x="366" y="130" width="27" height="13" rx="3" fill="#dfff9e" />
+        <path d="M286 30v10m-5-5h10" stroke="#a77b35" />
+      </g>
+      <g fill="#5a465f" text-anchor="middle" font-size="22">
+        <text
+          x="58"
+          y="195"
+          data-en={bilingual ? 'CHUNKS' : undefined}
+          data-zh={bilingual ? '切块' : undefined}
+        >
+          {bilingual ? 'CHUNKS' : '切块'}
         </text>
-        <text x="64" y="92" font-size="10">
-          a good question
+        <text
+          x="207"
+          y="195"
+          data-en={bilingual ? 'RETRIEVE' : undefined}
+          data-zh={bilingual ? '检索' : undefined}
+        >
+          {bilingual ? 'RETRIEVE' : '检索'}
         </text>
-        <text x="211" y="72">
-          Retriever
-        </text>
-        <text x="211" y="94" font-size="10">
-          find the context
-        </text>
-        <text x="357" y="84">
-          LLM ✧
-        </text>
-        <text x="211" y="163" font-size="12">
-          Grounded answer
+        <text
+          x="355"
+          y="195"
+          data-en={bilingual ? 'GROUNDED' : undefined}
+          data-zh={bilingual ? '引证' : undefined}
+        >
+          {bilingual ? 'GROUNDED' : '引证'}
         </text>
       </g>
-      <path
-        d="m278 31 4-9m4 13 9-3m-14-7-5-5"
-        stroke="#7272af"
-        stroke-width="2"
-      />
     </>
   )}
   {kind === 'api' && (
@@ -793,6 +786,631 @@ const { kind = 'cache', compact = false, bilingual = false } = Astro.props;
           data-zh={bilingual ? '判分' : undefined}
         >
           {bilingual ? 'JUDGE' : '判分'}
+        </text>
+      </g>
+    </>
+  )}
+  {kind === 'decision' && (
+    <>
+      <g
+        stroke="#5a465f"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M104 103h34m-7-5 7 5-7 5m140-5h28m-7-5 7 5-7 5" />
+
+        {/* Left: Shared State Document Card */}
+        <rect x="20" y="54" width="82" height="104" rx="9" fill="#d8c5e4" />
+        <rect x="13" y="46" width="82" height="104" rx="9" fill="#fff" />
+        <rect x="25" y="58" width="58" height="16" rx="4" fill="#bbd9ff" />
+        <path d="M26 88h56m-56 13h44m-44 13h50m-50 13h30" />
+        <circle cx="78" cy="134" r="7" fill="#ffe6b5" />
+
+        {/* Center: Shared Prefix Fan-out into 3 Typed Decision Heads */}
+        <rect x="142" y="42" width="128" height="122" rx="14" fill="#dfff9e" />
+        <rect x="154" y="54" width="104" height="24" rx="6" fill="#fff" />
+        <path d="M164 66h46" />
+        <rect x="220" y="60" width="28" height="12" rx="4" fill="#dfff9e" />
+        <rect x="154" y="86" width="104" height="24" rx="6" fill="#fff" />
+        <path d="M164 98h38" />
+        <rect x="212" y="92" width="36" height="12" rx="4" fill="#bbd9ff" />
+        <rect x="154" y="118" width="104" height="34" rx="6" fill="#f6ffdf" />
+        <rect x="166" y="136" width="13" height="10" rx="2" fill="#bbd9ff" />
+        <rect x="184" y="128" width="13" height="18" rx="2" fill="#ffe6b5" />
+        <rect x="202" y="122" width="13" height="24" rx="2" fill="#dfff9e" />
+        <rect x="220" y="132" width="13" height="14" rx="2" fill="#d8c5e4" />
+        <path d="M242 126l5 6-5 6" />
+
+        {/* Right: Calibrated Typed Probability Output */}
+        <rect x="304" y="48" width="102" height="114" rx="12" fill="#fff" />
+        <circle cx="355" cy="48" r="18" fill="#ffe6b5" />
+        <path d="m347 48 5 5 11-11" />
+        <rect x="318" y="80" width="74" height="14" rx="4" fill="#dfff9e" />
+        <rect x="318" y="102" width="52" height="14" rx="4" fill="#bbd9ff" />
+        <rect x="318" y="124" width="28" height="14" rx="4" fill="#ffe6b5" />
+        <path d="M318 148h74" stroke-dasharray="4 4" />
+        <path d="M286 30v10m-5-5h10" stroke="#a77b35" />
+      </g>
+      <g fill="#5a465f" text-anchor="middle" font-size="22">
+        <text
+          x="56"
+          y="195"
+          data-en={bilingual ? 'STATE' : undefined}
+          data-zh={bilingual ? '状态' : undefined}
+        >
+          {bilingual ? 'STATE' : '状态'}
+        </text>
+        <text
+          x="206"
+          y="195"
+          data-en={bilingual ? 'DECIDE' : undefined}
+          data-zh={bilingual ? '决策' : undefined}
+        >
+          {bilingual ? 'DECIDE' : '决策'}
+        </text>
+        <text
+          x="355"
+          y="195"
+          data-en={bilingual ? 'PROBS' : undefined}
+          data-zh={bilingual ? '校准概率' : undefined}
+        >
+          {bilingual ? 'PROBS' : '概率'}
+        </text>
+      </g>
+    </>
+  )}
+  {kind === 'diffusion-v2' && (
+    <>
+      <g
+        stroke="#5a465f"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M110 103h28m-7-5 7 5-7 5m138-5h28m-7-5 7 5-7 5" />
+
+        {/* Left: Gaussian Noise Grid */}
+        <rect x="16" y="54" width="88" height="98" rx="11" fill="#fff" />
+        <rect x="26" y="64" width="18" height="18" rx="3" fill="#d8c5e4" />
+        <rect x="51" y="64" width="18" height="18" rx="3" fill="#bbd9ff" />
+        <rect x="76" y="64" width="18" height="18" rx="3" fill="#ffe6b5" />
+        <rect x="26" y="89" width="18" height="18" rx="3" fill="#ffe6b5" />
+        <rect x="51" y="89" width="18" height="18" rx="3" fill="#dfff9e" />
+        <rect x="76" y="89" width="18" height="18" rx="3" fill="#d8c5e4" />
+        <rect x="26" y="114" width="18" height="18" rx="3" fill="#bbd9ff" />
+        <rect x="51" y="114" width="18" height="18" rx="3" fill="#ffe6b5" />
+        <rect x="76" y="114" width="18" height="18" rx="3" fill="#dfff9e" />
+
+        {/* Center: Flow Matching Velocity Field + DiT Transformer Block */}
+        <rect x="142" y="42" width="126" height="122" rx="14" fill="#dfff9e" />
+        <rect x="154" y="54" width="102" height="62" rx="8" fill="#f6ffdf" />
+        <path d="M164 102 C184 96, 206 72, 246 66" />
+        <path d="M164 84 C190 80, 212 88, 246 84" />
+        <path d="M164 68 C192 74, 214 96, 246 102" />
+        <circle cx="196" cy="84" r="5" fill="#bbd9ff" />
+        <circle cx="226" cy="73" r="5" fill="#ffe6b5" />
+        <rect x="154" y="124" width="48" height="28" rx="6" fill="#bbd9ff" />
+        <rect x="208" y="124" width="48" height="28" rx="6" fill="#ffe6b5" />
+        <path d="M168 138h20m34 0h20" />
+
+        {/* Right: Crisp Landscape Picture Frame */}
+        <rect x="304" y="50" width="102" height="106" rx="12" fill="#fff" />
+        <rect x="314" y="60" width="82" height="74" rx="7" fill="#bbd9ff" />
+        <circle cx="376" cy="78" r="10" fill="#ffe6b5" />
+        <path d="M314 126 l24-30 18 18 14-14 26 26 Z" fill="#dfff9e" />
+        <path d="M326 145h58" />
+        <path d="M286 30v10m-5-5h10" stroke="#a77b35" />
+      </g>
+      <g fill="#5a465f" text-anchor="middle" font-size="22">
+        <text
+          x="60"
+          y="195"
+          data-en={bilingual ? 'NOISE' : undefined}
+          data-zh={bilingual ? '噪声' : undefined}
+        >
+          {bilingual ? 'NOISE' : '噪声'}
+        </text>
+        <text
+          x="205"
+          y="195"
+          data-en={bilingual ? 'FLOW' : undefined}
+          data-zh={bilingual ? '流匹配' : undefined}
+        >
+          {bilingual ? 'FLOW' : '流匹配'}
+        </text>
+        <text
+          x="355"
+          y="195"
+          data-en={bilingual ? 'IMAGE' : undefined}
+          data-zh={bilingual ? '图像' : undefined}
+        >
+          {bilingual ? 'IMAGE' : '图像'}
+        </text>
+      </g>
+    </>
+  )}
+  {kind === 'image-gen' && (
+    <>
+      <g
+        stroke="#5a465f"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M108 103h28m-7-5 7 5-7 5m142-5h26m-7-5 7 5-7 5" />
+
+        {/* Left: Text Prompt Card */}
+        <rect x="16" y="50" width="88" height="106" rx="10" fill="#fff" />
+        <path d="M16 74h88" />
+        <circle cx="30" cy="62" r="3" fill="#ffe6b5" />
+        <circle cx="42" cy="62" r="3" fill="#bbd9ff" />
+        <circle cx="54" cy="62" r="3" fill="#dfff9e" />
+        <rect x="28" y="86" width="64" height="14" rx="4" fill="#dfff9e" />
+        <path d="M28 114h58m-58 14h42m-42 14h52" />
+
+        {/* Center: U-Net Hourglass + Step Sampler */}
+        <path
+          d="M144 48h34l18 42h24l18-42h34v110h-34l-18-42h-24l-18 42h-34Z"
+          fill="#bbd9ff"
+        />
+        <rect x="188" y="88" width="40" height="30" rx="6" fill="#ffe6b5" />
+        <path d="M160 66h96" stroke-dasharray="4 4" />
+        <path d="M160 140h96" stroke-dasharray="4 4" />
+        <circle cx="208" cy="103" r="6" fill="#fff" />
+        <path d="M150 40h20m14 0h20m14 0h20m14 0h16" stroke="#a77b35" />
+
+        {/* Right: VAE Decoded Art Canvas with Sparkles */}
+        <rect x="304" y="48" width="102" height="110" rx="12" fill="#ffe6b5" />
+        <rect x="316" y="60" width="78" height="68" rx="8" fill="#fff" />
+        <circle cx="342" cy="84" r="14" fill="#dfff9e" />
+        <path d="M352 118l24-30 14 18v12Z" fill="#bbd9ff" />
+        <circle cx="330" cy="143" r="6" fill="#bbd9ff" />
+        <circle cx="352" cy="143" r="6" fill="#dfff9e" />
+        <circle cx="374" cy="143" r="6" fill="#d8c5e4" />
+        <path d="M292 31v10m-5-5h10" stroke="#a77b35" />
+      </g>
+      <g fill="#5a465f" text-anchor="middle" font-size="22">
+        <text
+          x="60"
+          y="195"
+          data-en={bilingual ? 'PROMPT' : undefined}
+          data-zh={bilingual ? '提示词' : undefined}
+        >
+          {bilingual ? 'PROMPT' : '提示词'}
+        </text>
+        <text
+          x="208"
+          y="195"
+          data-en={bilingual ? 'SAMPLE' : undefined}
+          data-zh={bilingual ? '去噪采样' : undefined}
+        >
+          {bilingual ? 'SAMPLE' : '采样'}
+        </text>
+        <text
+          x="355"
+          y="195"
+          data-en={bilingual ? 'DECODE' : undefined}
+          data-zh={bilingual ? '生成' : undefined}
+        >
+          {bilingual ? 'DECODE' : '生成'}
+        </text>
+      </g>
+    </>
+  )}
+  {kind === 'clickhouse' && (
+    <>
+      <g
+        stroke="#5a465f"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M114 103h28m-7-5 7 5-7 5m136-5h28m-7-5 7 5-7 5" />
+
+        {/* Left: Columnar Data Parts + Granules */}
+        <rect x="16" y="46" width="24" height="114" rx="5" fill="#ffe6b5" />
+        <rect x="46" y="46" width="24" height="114" rx="5" fill="#dfff9e" />
+        <rect x="76" y="46" width="24" height="114" rx="5" fill="#bbd9ff" />
+        <path d="M16 74h24m-24 28h24m-24 28h24M46 74h24m-24 28h24m-24 28h24M76 74h24m-24 28h24m-24 28h24" />
+        <rect x="20" y="78" width="16" height="20" rx="2" fill="#fff" />
+        <rect x="50" y="78" width="16" height="20" rx="2" fill="#fff" />
+
+        {/* Center: Sparse Primary Index + Vectorized SIMD Pipeline */}
+        <rect x="146" y="42" width="120" height="122" rx="14" fill="#fff" />
+        <rect x="160" y="54" width="92" height="24" rx="6" fill="#bbd9ff" />
+        <path d="M174 66h64" />
+        <path d="M206 78v14m-28 0h56m-56 0v12m56-12v12" />
+        <rect x="158" y="104" width="42" height="22" rx="5" fill="#dfff9e" />
+        <rect x="212" y="104" width="42" height="22" rx="5" fill="#ffe6b5" />
+        <rect x="158" y="134" width="96" height="18" rx="5" fill="#f6ffdf" />
+        <path d="M170 143h14m10 0h14m10 0h14" />
+
+        {/* Right: Fast OLAP Bar Chart Result */}
+        <rect x="304" y="48" width="102" height="112" rx="12" fill="#fff" />
+        <path d="M318 142h74M322 68v74" />
+        <rect x="330" y="108" width="14" height="34" rx="3" fill="#bbd9ff" />
+        <rect x="350" y="84" width="14" height="58" rx="3" fill="#dfff9e" />
+        <rect x="370" y="68" width="14" height="74" rx="3" fill="#ffe6b5" />
+        <path d="m384 29-6 11h7l-5 11" stroke="#a77b35" />
+      </g>
+      <g fill="#5a465f" text-anchor="middle" font-size="22">
+        <text
+          x="58"
+          y="195"
+          data-en={bilingual ? 'COLUMNS' : undefined}
+          data-zh={bilingual ? '列存' : undefined}
+        >
+          {bilingual ? 'COLUMNS' : '列存'}
+        </text>
+        <text
+          x="206"
+          y="195"
+          data-en={bilingual ? 'INDEX' : undefined}
+          data-zh={bilingual ? '稀疏索引' : undefined}
+        >
+          {bilingual ? 'INDEX' : '索引'}
+        </text>
+        <text
+          x="355"
+          y="195"
+          data-en={bilingual ? 'OLAP' : undefined}
+          data-zh={bilingual ? '聚合' : undefined}
+        >
+          {bilingual ? 'OLAP' : '聚合'}
+        </text>
+      </g>
+    </>
+  )}
+  {kind === 'kafka' && (
+    <>
+      <g
+        stroke="#5a465f"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M106 103h28m-7-5 7 5-7 5m146-5h26m-7-5 7 5-7 5" />
+
+        {/* Left: Producer Event Envelopes */}
+        <rect x="18" y="48" width="82" height="46" rx="8" fill="#fff" />
+        <path d="m22 52 37 25 37-25" />
+        <rect x="18" y="106" width="82" height="46" rx="8" fill="#ffe6b5" />
+        <path d="m22 110 37 25 37-25" />
+
+        {/* Center: 3 Partition Append-Only Offset Logs */}
+        <rect x="138" y="40" width="138" height="126" rx="14" fill="#fff" />
+        {/* P0 */}
+        <rect x="150" y="54" width="24" height="24" rx="4" fill="#dfff9e" />
+        <rect x="178" y="54" width="24" height="24" rx="4" fill="#dfff9e" />
+        <rect x="206" y="54" width="24" height="24" rx="4" fill="#dfff9e" />
+        <rect x="234" y="54" width="28" height="24" rx="4" fill="#f6ffdf" stroke-dasharray="3 3" />
+        {/* P1 */}
+        <rect x="150" y="90" width="24" height="24" rx="4" fill="#bbd9ff" />
+        <rect x="178" y="90" width="24" height="24" rx="4" fill="#bbd9ff" />
+        <rect x="206" y="90" width="24" height="24" rx="4" fill="#bbd9ff" />
+        <rect x="234" y="90" width="28" height="24" rx="4" fill="#fff" stroke-dasharray="3 3" />
+        {/* P2 */}
+        <rect x="150" y="126" width="24" height="24" rx="4" fill="#ffe6b5" />
+        <rect x="178" y="126" width="24" height="24" rx="4" fill="#ffe6b5" />
+        <rect x="206" y="126" width="24" height="24" rx="4" fill="#ffe6b5" />
+        <rect x="234" y="126" width="28" height="24" rx="4" fill="#fff" stroke-dasharray="3 3" />
+
+        {/* Right: Consumer Group Parallel Readers */}
+        <rect x="306" y="46" width="98" height="32" rx="8" fill="#dfff9e" />
+        <rect x="306" y="88" width="98" height="32" rx="8" fill="#bbd9ff" />
+        <rect x="306" y="130" width="98" height="32" rx="8" fill="#ffe6b5" />
+        <circle cx="324" cy="62" r="5" fill="#fff" />
+        <circle cx="324" cy="104" r="5" fill="#fff" />
+        <circle cx="324" cy="146" r="5" fill="#fff" />
+        <path d="M338 62h52m-52 42h44m-44 42h48" />
+        <path d="M292 29v10m-5-5h10" stroke="#a77b35" />
+      </g>
+      <g fill="#5a465f" text-anchor="middle" font-size="22">
+        <text
+          x="59"
+          y="195"
+          data-en={bilingual ? 'PRODUCE' : undefined}
+          data-zh={bilingual ? '生产' : undefined}
+        >
+          {bilingual ? 'PRODUCE' : '生产'}
+        </text>
+        <text
+          x="207"
+          y="195"
+          data-en={bilingual ? 'LOG' : undefined}
+          data-zh={bilingual ? '分区日志' : undefined}
+        >
+          {bilingual ? 'LOG' : '日志'}
+        </text>
+        <text
+          x="355"
+          y="195"
+          data-en={bilingual ? 'CONSUME' : undefined}
+          data-zh={bilingual ? '消费' : undefined}
+        >
+          {bilingual ? 'CONSUME' : '消费'}
+        </text>
+      </g>
+    </>
+  )}
+  {kind === 'static-analysis' && (
+    <>
+      <g
+        stroke="#5a465f"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M108 103h28m-7-5 7 5-7 5m140-5h28m-7-5 7 5-7 5" />
+
+        {/* Left: Go Source Code Window */}
+        <rect x="14" y="46" width="90" height="114" rx="10" fill="#fff" />
+        <path d="M14 70h90" />
+        <circle cx="27" cy="58" r="2.5" fill="#ffe6b5" />
+        <circle cx="38" cy="58" r="2.5" fill="#bbd9ff" />
+        <circle cx="49" cy="58" r="2.5" fill="#dfff9e" />
+        <path d="M26 86h38m-38 14h58m-48 14h42m-42 14h52m-62 14h34" />
+        <rect x="70" y="80" width="22" height="12" rx="3" fill="#bbd9ff" />
+
+        {/* Center: AST Tree + SSA Control Flow + Loupe */}
+        <rect x="140" y="40" width="132" height="126" rx="14" fill="#f6ffdf" />
+        <path d="M206 68l-34 32m34-32 34 32m-68 0-16 32m16-32 16 32m52-32-16 32m16-32 16 32" />
+        <circle cx="206" cy="64" r="13" fill="#dfff9e" />
+        <circle cx="172" cy="100" r="11" fill="#bbd9ff" />
+        <circle cx="240" cy="100" r="11" fill="#ffe6b5" />
+        <circle cx="156" cy="136" r="9" fill="#fff" />
+        <circle cx="188" cy="136" r="9" fill="#fff" />
+        <circle cx="224" cy="136" r="9" fill="#dfff9e" />
+        <circle cx="256" cy="136" r="9" fill="#fff" />
+        <path d="M200 64h12" />
+
+        {/* Right: Lint / Diagnostic Report Shield */}
+        <rect x="304" y="48" width="102" height="112" rx="12" fill="#fff" />
+        <path
+          d="M355 58l28 10v24c0 18-12 30-28 36-16-6-28-18-28-36V68Z"
+          fill="#dfff9e"
+        />
+        <path d="m344 91 8 8 16-17" />
+        <path d="M322 142h66" />
+        <path d="M286 30v10m-5-5h10" stroke="#a77b35" />
+      </g>
+      <g fill="#5a465f" text-anchor="middle" font-size="22">
+        <text
+          x="59"
+          y="195"
+          data-en={bilingual ? 'SOURCE' : undefined}
+          data-zh={bilingual ? '源码' : undefined}
+        >
+          {bilingual ? 'SOURCE' : '源码'}
+        </text>
+        <text
+          x="206"
+          y="195"
+          data-en={bilingual ? 'AST·SSA' : undefined}
+          data-zh={bilingual ? '语法树' : undefined}
+        >
+          {bilingual ? 'AST·SSA' : '语法树'}
+        </text>
+        <text
+          x="355"
+          y="195"
+          data-en={bilingual ? 'LINT' : undefined}
+          data-zh={bilingual ? '诊断' : undefined}
+        >
+          {bilingual ? 'LINT' : '诊断'}
+        </text>
+      </g>
+    </>
+  )}
+  {kind === 'profiling' && (
+    <>
+      <g
+        stroke="#5a465f"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M108 103h28m-7-5 7 5-7 5m144-5h26m-7-5 7 5-7 5" />
+
+        {/* Left: Runtime CPU / Goroutine Pulse Monitor */}
+        <rect x="14" y="50" width="90" height="106" rx="12" fill="#fff" />
+        <rect x="24" y="64" width="70" height="52" rx="7" fill="#bbd9ff" />
+        <path d="M26 94h14l7-18 10 30 9-20 8 8h18" />
+        <rect x="26" y="128" width="28" height="14" rx="4" fill="#dfff9e" />
+        <rect x="60" y="128" width="32" height="14" rx="4" fill="#ffe6b5" />
+
+        {/* Center: Classic Layered Flame Graph */}
+        <rect x="140" y="42" width="136" height="122" rx="14" fill="#fff" />
+        {/* Bottom root frame */}
+        <rect x="150" y="138" width="116" height="16" rx="3" fill="#bbd9ff" />
+        {/* Layer 2 */}
+        <rect x="150" y="118" width="70" height="16" rx="3" fill="#ffe6b5" />
+        <rect x="224" y="118" width="42" height="16" rx="3" fill="#dfff9e" />
+        {/* Layer 3 */}
+        <rect x="150" y="98" width="46" height="16" rx="3" fill="#ffe6b5" />
+        <rect x="200" y="98" width="20" height="16" rx="3" fill="#d8c5e4" />
+        <rect x="224" y="98" width="34" height="16" rx="3" fill="#dfff9e" />
+        {/* Layer 4 hotspot */}
+        <rect x="154" y="78" width="38" height="16" rx="3" fill="#ffe6b5" />
+        <rect x="228" y="78" width="22" height="16" rx="3" fill="#bbd9ff" />
+        {/* Peak Flame */}
+        <path
+          d="M173 50c7 8 11 13 11 19a11 11 0 0 1-22 0c0-6 4-11 11-19Z"
+          fill="#ffe6b5"
+        />
+
+        {/* Right: Tuned Speedometer Gauge */}
+        <rect x="304" y="48" width="102" height="112" rx="12" fill="#dfff9e" />
+        <path d="M322 114a33 33 0 0 1 66 0" fill="#fff" />
+        <path d="M355 114l18-20" stroke-width="2.6" />
+        <circle cx="355" cy="114" r="6" fill="#ffe6b5" />
+        <rect x="326" y="132" width="58" height="14" rx="4" fill="#fff" />
+        <path d="M336 139h38" />
+        <path d="M292 30v10m-5-5h10" stroke="#a77b35" />
+      </g>
+      <g fill="#5a465f" text-anchor="middle" font-size="22">
+        <text
+          x="59"
+          y="195"
+          data-en={bilingual ? 'SAMPLE' : undefined}
+          data-zh={bilingual ? '采样' : undefined}
+        >
+          {bilingual ? 'SAMPLE' : '采样'}
+        </text>
+        <text
+          x="208"
+          y="195"
+          data-en={bilingual ? 'FLAME' : undefined}
+          data-zh={bilingual ? '火焰图' : undefined}
+        >
+          {bilingual ? 'FLAME' : '火焰图'}
+        </text>
+        <text
+          x="355"
+          y="195"
+          data-en={bilingual ? 'TUNE' : undefined}
+          data-zh={bilingual ? '调优' : undefined}
+        >
+          {bilingual ? 'TUNE' : '调优'}
+        </text>
+      </g>
+    </>
+  )}
+  {kind === 'pytorch' && (
+    <>
+      <g
+        stroke="#5a465f"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M110 103h28m-7-5 7 5-7 5m138-5h28m-7-5 7 5-7 5" />
+
+        {/* Left: 3D Isometric Tensor Cube */}
+        <path d="m62 46 42 22v56l-42 22-42-22V68Z" fill="#bbd9ff" />
+        <path d="m20 68 42 22 42-22M62 90v56" />
+        <path d="m41 57 42 22m-42 0 42-22M20 96l42 22 42-22" />
+        <path d="m62 46 42 22-42 22-42-22Z" fill="#dfff9e" />
+        <path d="m41 57 42 22m-42 0 42-22" />
+
+        {/* Center: Autograd Forward + Dashed Backward Loop */}
+        <rect x="142" y="42" width="128" height="122" rx="14" fill="#fff" />
+        <circle cx="170" cy="84" r="14" fill="#dfff9e" />
+        <circle cx="206" cy="84" r="14" fill="#bbd9ff" />
+        <circle cx="242" cy="84" r="14" fill="#ffe6b5" />
+        <path d="M184 84h8m28 0h8" />
+        {/* Backward gradient curve */}
+        <path
+          d="M242 106 C242 140, 170 140, 170 106"
+          stroke-dasharray="4 4"
+        />
+        <path d="m165 113 5-7 5 7" />
+        <path d="M196 144h20" />
+
+        {/* Right: Multi-GPU DDP All-Reduce Ring */}
+        <rect x="304" y="46" width="102" height="114" rx="12" fill="#f6ffdf" />
+        <rect x="316" y="58" width="34" height="36" rx="6" fill="#bbd9ff" />
+        <rect x="360" y="58" width="34" height="36" rx="6" fill="#dfff9e" />
+        <rect x="316" y="108" width="34" height="36" rx="6" fill="#ffe6b5" />
+        <rect x="360" y="108" width="34" height="36" rx="6" fill="#d8c5e4" />
+        <path d="M350 76h10m-10 50h10M333 94v14m44-14v14" />
+        <path d="M286 30v10m-5-5h10" stroke="#a77b35" />
+      </g>
+      <g fill="#5a465f" text-anchor="middle" font-size="22">
+        <text
+          x="62"
+          y="195"
+          data-en={bilingual ? 'TENSOR' : undefined}
+          data-zh={bilingual ? '张量' : undefined}
+        >
+          {bilingual ? 'TENSOR' : '张量'}
+        </text>
+        <text
+          x="206"
+          y="195"
+          data-en={bilingual ? 'AUTOGRAD' : undefined}
+          data-zh={bilingual ? '微分' : undefined}
+        >
+          {bilingual ? 'AUTOGRAD' : '微分'}
+        </text>
+        <text
+          x="355"
+          y="195"
+          data-en={bilingual ? 'DDP' : undefined}
+          data-zh={bilingual ? '分布式' : undefined}
+        >
+          {bilingual ? 'DDP' : '分布式'}
+        </text>
+      </g>
+    </>
+  )}
+  {kind === 'moe' && (
+    <>
+      <g
+        stroke="#5a465f"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        {/* Left: Incoming Token Stream */}
+        <rect x="16" y="50" width="76" height="24" rx="6" fill="#fff" />
+        <rect x="16" y="88" width="76" height="24" rx="6" fill="#ffe6b5" />
+        <rect x="16" y="126" width="76" height="24" rx="6" fill="#bbd9ff" />
+        <path d="M30 62h44m-44 38h36m-36 38h48" />
+        <path d="M94 62l34 32m-34 6h34m-34 38l34-32" />
+
+        {/* Center: Router Gating Hub + Balance Beam */}
+        <circle cx="170" cy="100" r="38" fill="#dfff9e" />
+        <circle cx="170" cy="100" r="18" fill="#fff" />
+        <path d="M170 82v-20m0 76v-20m-18-18h-20m76 0h-20" />
+        <circle cx="170" cy="100" r="5" fill="#ffe6b5" />
+        {/* Routing fans to 4 experts */}
+        <path d="M208 84l58-28m-58 38l58-8m-58 20l58 8m-58 10l58 28" />
+
+        {/* Right: 4 Balanced Expert Blocks with Equal Load Bars */}
+        <rect x="270" y="38" width="132" height="26" rx="7" fill="#fff" />
+        <rect x="278" y="44" width="66" height="14" rx="4" fill="#dfff9e" />
+        <circle cx="386" cy="51" r="4" fill="#dfff9e" />
+
+        <rect x="270" y="72" width="132" height="26" rx="7" fill="#fff" />
+        <rect x="278" y="78" width="70" height="14" rx="4" fill="#bbd9ff" />
+        <circle cx="386" cy="85" r="4" fill="#bbd9ff" />
+
+        <rect x="270" y="106" width="132" height="26" rx="7" fill="#fff" />
+        <rect x="278" y="112" width="64" height="14" rx="4" fill="#ffe6b5" />
+        <circle cx="386" cy="119" r="4" fill="#ffe6b5" />
+
+        <rect x="270" y="140" width="132" height="26" rx="7" fill="#fff" />
+        <rect x="278" y="146" width="68" height="14" rx="4" fill="#d8c5e4" />
+        <circle cx="386" cy="153" r="4" fill="#d8c5e4" />
+
+        <path d="M234 32v10m-5-5h10" stroke="#a77b35" />
+      </g>
+      <g fill="#5a465f" text-anchor="middle" font-size="22">
+        <text
+          x="54"
+          y="195"
+          data-en={bilingual ? 'TOKENS' : undefined}
+          data-zh={bilingual ? '输入' : undefined}
+        >
+          {bilingual ? 'TOKENS' : '输入'}
+        </text>
+        <text
+          x="170"
+          y="195"
+          data-en={bilingual ? 'ROUTER' : undefined}
+          data-zh={bilingual ? '路由' : undefined}
+        >
+          {bilingual ? 'ROUTER' : '路由'}
+        </text>
+        <text
+          x="336"
+          y="195"
+          data-en={bilingual ? 'EXPERTS' : undefined}
+          data-zh={bilingual ? '均衡专家' : undefined}
+        >
+          {bilingual ? 'EXPERTS' : '专家'}
         </text>
       </g>
     </>

@@ -5,7 +5,7 @@ destination: 'lab/moe-load-balancing/'
 published: 2026-09-30
 category: 'AI 工程'
 tags: ['MoE', '负载均衡', 'DeepSeek', 'Aux Loss', 'Loss-Free', 'QB']
-cover: 'transformer'
+cover: 'moe'
 featured: false
 draft: false
 ---

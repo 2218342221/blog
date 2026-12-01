@@ -5,7 +5,7 @@ destination: 'lab/image-models-v2/'
 published: 2026-11-27
 category: 'AI 工程'
 tags: ['文生图', 'MiniMax-H3-Image', 'FLUX', 'DiT', 'Flow Matching']
-cover: 'architecture'
+cover: 'diffusion-v2'
 featured: false
 draft: false
 ---

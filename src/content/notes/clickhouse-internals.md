@@ -5,7 +5,7 @@ destination: 'lab/clickhouse-internals/'
 published: 2026-10-25
 category: '后端开发'
 tags: ['ClickHouse', 'OLAP', '列式存储', '数据库', '分布式系统']
-cover: 'database'
+cover: 'clickhouse'
 featured: false
 draft: false
 ---
