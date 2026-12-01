@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>决策模型（System One / Jev）全景学习笔记｜原理、开源源码架构、RLCD 训练与工程落地</title>
+  <meta name="description" content="多邻国学习手册风格的 System One 与 Jev 决策模型全景笔记：四篇十章系统拆解非自回归概率决策原理，结合真实源码精讲 Kev / Laya / Decider / openjev-sglang / Nimble 五大开源架构，深入推导 Score 组合 Loss 与 RLCD 概率校准，以及六维评测与工程落地避坑。">
+  <meta name="theme-color" content="#58CC02">
+  <link rel="canonical" href="https://2218342221.github.io/blog/lab/decision-models-handbook/">
+  <style>
+/* ==========================================================================
+   Duolingo-Inspired Tactile Learning Handbook Design System
+   Zero External CDN Dependencies · Full Light / Dark / Mobile / Print
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --bg: #F7F7F7;
+  --surface: #FFFFFF;
+  --surface-soft: #F2F5F7;
+  --surface-code: #1B2B33;
+  --surface-diagram: #FAFDFF;
+  --ink: #3C3C3C;
+  --ink-strong: #1F2933;
+  --muted: #777777;
+  --border: #E5E5E5;
+  --border-strong: #CECECE;
+
+  --green: #58CC02; --green-lip: #58A700; --green-soft: #D7FFB8; --green-ink: #3F8700;
+  --blue: #1CB0F6;  --blue-lip: #1899D6;  --blue-soft: #DDF4FF;  --blue-ink: #0F76B0;
+  --purple: #CE82FF;--purple-lip: #A568CC;--purple-soft: #F4E8FF;--purple-ink: #7B3FA0;
+  --orange: #FF9600;--orange-lip: #D97E00;--orange-soft: #FFF1D6;--orange-ink: #B36200;
+  --gold: #FFC800;  --gold-lip: #E5A400;  --gold-soft: #FFF8D6;  --gold-ink: #996A00;
+  --red: #FF4B4B;   --red-lip: #EA2B2B;   --red-soft: #FFDFE0;   --red-ink: #B81D1D;
+
+  --part-main: var(--green); --part-lip: var(--green-lip);
+  --part-soft: var(--green-soft); --part-ink: var(--green-ink);
+
+  --font-sans: "DIN Round Pro", "Nunito", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-rounded, system-ui, -apple-system, sans-serif;
+  --font-serif: "STIX Two Text", "Cambria Math", Georgia, "Songti SC", serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+  --topbar-h: 68px;
+  --radius-lg: 20px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #131F24;
+  --surface: #1B2B33;
+  --surface-soft: #22353F;
+  --surface-code: #0E171C;
+  --surface-diagram: #14242C;
+  --ink: #E6EFF3;
+  --ink-strong: #FFFFFF;
+  --muted: #98B0BC;
+  --border: #31454F;
+  --border-strong: #425B68;
+
+  --green-soft: rgba(88, 204, 2, 0.16);   --green-ink: #89E219;
+  --blue-soft: rgba(28, 176, 246, 0.16);  --blue-ink: #57C9FF;
+  --purple-soft: rgba(206, 130, 255, 0.16);--purple-ink: #DFA8FF;
+  --orange-soft: rgba(255, 150, 0, 0.16); --orange-ink: #FFB74D;
+  --gold-soft: rgba(255, 200, 0, 0.15);   --gold-ink: #FFD84D;
+  --red-soft: rgba(255, 75, 75, 0.16);    --red-ink: #FF8585;
+}
+
+.theme-green  { --part-main: var(--green);  --part-lip: var(--green-lip);  --part-soft: var(--green-soft);  --part-ink: var(--green-ink); }
+.theme-blue   { --part-main: var(--blue);   --part-lip: var(--blue-lip);   --part-soft: var(--blue-soft);   --part-ink: var(--blue-ink); }
+.theme-purple { --part-main: var(--purple); --part-lip: var(--purple-lip); --part-soft: var(--purple-soft); --part-ink: var(--purple-ink); }
+.theme-orange { --part-main: var(--orange); --part-lip: var(--orange-lip); --part-soft: var(--orange-soft); --part-ink: var(--orange-ink); }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; font-family: var(--font-sans); background: var(--bg); color: var(--ink);
+  line-height: 1.78; font-size: 16px; -webkit-font-smoothing: antialiased;
+}
+
+/* Sticky Topbar */
+.duo-topbar {
+  position: sticky; top: 0; z-index: 90; height: var(--topbar-h);
+  background: var(--surface); border-bottom: 2px solid var(--border);
+}
+.duo-topbar-inner {
+  max-width: 1360px; height: 100%; margin: 0 auto; padding: 0 20px;
+  display: flex; align-items: center; gap: 16px;
+}
+.duo-brand-group { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.duo-btn-tactile {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px;
+  border-radius: 12px; border: 2px solid var(--border); border-bottom-width: 4px;
+  background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 800;
+  text-decoration: none; cursor: pointer; font-family: var(--font-sans);
+  transition: transform 0.1s, border-color 0.15s, color 0.15s;
+}
+.duo-btn-tactile:hover { color: var(--blue-ink); border-color: var(--blue); }
+.duo-btn-tactile:active { transform: translateY(2px); border-bottom-width: 2px; }
+.duo-brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink-strong); }
+.duo-brand-title { display: flex; flex-direction: column; line-height: 1.15; }
+.duo-brand-title strong { font-size: 15.5px; font-weight: 900; color: var(--green-lip); }
+html[data-theme="dark"] .duo-brand-title strong { color: var(--green); }
+.duo-brand-title small { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+/* Progress Bar */
+.duo-progress-wrap {
+  flex: 1; min-width: 130px; max-width: 440px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.duo-progress-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--muted); }
+.duo-progress-track { height: 16px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.duo-progress-fill {
+  position: relative; height: 100%; width: 0%; min-width: 14px; border-radius: 999px;
+  background: var(--green); transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.duo-progress-fill::after {
+  content: ""; position: absolute; top: 3px; left: 8px; right: 8px; height: 4px;
+  border-radius: 999px; background: rgba(255,255,255,0.38);
+}
+.duo-top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.duo-xp-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px;
+  border-radius: 999px; background: var(--gold-soft); border: 2px solid var(--gold);
+  color: var(--gold-ink); font-size: 13px; font-weight: 900;
+}
+
+/* Main Shell: Left Path Sidebar + Right Content */
+.duo-shell {
+  max-width: 1360px; margin: 0 auto; padding: 26px 20px 80px;
+  display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; align-items: start;
+}
+@media (max-width: 1020px) {
+  .duo-shell { grid-template-columns: 1fr; }
+  .duo-sidebar { display: none; }
+  .duo-sidebar.open { display: block; position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 85; overflow-y: auto; padding: 20px; background: var(--bg); }
+}
+.mobile-menu-btn { display: none; }
+@media (max-width: 1020px) { .mobile-menu-btn { display: inline-flex; } }
+
+/* Sidebar Learning Path */
+.duo-sidebar {
+  position: sticky; top: calc(var(--topbar-h) + 20px);
+  max-height: calc(100vh - var(--topbar-h) - 36px); overflow-y: auto;
+  background: var(--surface); border: 2px solid var(--border); border-bottom-width: 5px;
+  border-radius: var(--radius-lg); padding: 16px;
+}
+.side-unit { margin-bottom: 14px; }
+.side-unit-title {
+  font-size: 11.5px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 5px 10px; border-radius: 10px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+}
+.side-unit.theme-green  .side-unit-title { background: var(--green-soft);  color: var(--green-ink); }
+.side-unit.theme-blue   .side-unit-title { background: var(--blue-soft);   color: var(--blue-ink); }
+.side-unit.theme-purple .side-unit-title { background: var(--purple-soft); color: var(--purple-ink); }
+.side-unit.theme-orange .side-unit-title { background: var(--orange-soft); color: var(--orange-ink); }
+
+.side-link {
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px;
+  text-decoration: none; color: var(--ink); font-size: 13px; font-weight: 700;
+  transition: background 0.15s; margin-bottom: 2px;
+}
+.side-link:hover { background: var(--surface-soft); }
+.side-link.active { background: var(--blue-soft); color: var(--blue-ink); }
+.side-dot {
+  width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-strong);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 900; flex-shrink: 0; color: var(--muted);
+}
+.side-link.done .side-dot { background: var(--green); border-color: var(--green-lip); color: #fff; }
+
+/* Hero Banner */
+.duo-hero {
+  background: var(--surface); border: 2px solid var(--border); border-bottom-width: 5px;
+  border-radius: 24px; padding: 30px 32px; margin-bottom: 28px;
+  display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: center;
+}
+@media (max-width: 720px) { .duo-hero { grid-template-columns: 1fr; padding: 22px 18px; } }
+.duo-hero-tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+  border-radius: 999px; background: var(--green-soft); color: var(--green-ink);
+  font-size: 12.5px; font-weight: 900; margin-bottom: 12px;
+}
+.duo-hero h1 { margin: 0 0 10px; font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 900; color: var(--ink-strong); line-height: 1.25; }
+.duo-hero p { margin: 0 0 16px; color: var(--muted); font-size: 15px; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stat-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+  border-radius: 12px; border: 2px solid var(--border); background: var(--surface-soft);
+  font-size: 12.5px; font-weight: 800; color: var(--ink-strong);
+}
+
+/* Unit Banner */
+.unit-banner {
+  background: var(--part-main); color: #fff; border-radius: 20px;
+  border-bottom: 5px solid var(--part-lip); padding: 20px 26px; margin: 34px 0 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.unit-banner .u-kicker { font-size: 12px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.92; }
+.unit-banner h2 { margin: 4px 0 4px; font-size: 1.45rem; font-weight: 900; line-height: 1.25; }
+.unit-banner p { margin: 0; font-size: 14px; opacity: 0.94; }
+
+/* Chapter Card */
+article.chapter-card {
+  background: var(--surface); border: 2px solid var(--border); border-bottom-width: 5px;
+  border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 22px;
+  scroll-margin-top: calc(var(--topbar-h) + 18px);
+}
+@media (max-width: 640px) { article.chapter-card { padding: 20px 16px; } }
+.ch-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding-bottom: 14px; margin-bottom: 18px; border-bottom: 2px dashed var(--border); flex-wrap: wrap;
+}
+.ch-num {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  background: var(--part-soft); color: var(--part-ink);
+  font-size: 12px; font-weight: 900; margin-bottom: 6px;
+}
+.ch-head h3 { margin: 0; font-size: 1.32rem; font-weight: 900; color: var(--ink-strong); line-height: 1.3; }
+.ch-check-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+  border-radius: 14px; border: 2px solid var(--border-strong); border-bottom-width: 4px;
+  background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 800;
+  cursor: pointer; font-family: var(--font-sans); transition: all 0.12s; flex-shrink: 0;
+}
+.ch-check-btn:hover { border-color: var(--green); color: var(--green-ink); }
+.ch-check-btn.done { background: var(--green); border-color: var(--green-lip); color: #fff; }
+.ch-check-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+article.chapter-card h4 {
+  margin: 22px 0 10px; font-size: 1.07rem; font-weight: 900; color: var(--ink-strong);
+  display: flex; align-items: center; gap: 8px;
+}
+article.chapter-card h4::before {
+  content: ""; width: 6px; height: 18px; border-radius: 99px; background: var(--part-main); display: inline-block;
+}
+p { margin: 0 0 12px; }
+ul, ol { margin: 0 0 14px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+strong { color: var(--ink-strong); }
+
+/* Callout / Mascot Tip */
+.duo-tip {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px;
+  border-radius: var(--radius-md); border: 2px solid var(--border);
+  background: var(--part-soft); margin: 16px 0; font-size: 14.5px;
+}
+.duo-tip.warn { background: var(--red-soft); border-color: rgba(255, 75, 75, 0.35); }
+.duo-tip.gold { background: var(--gold-soft); border-color: rgba(255, 200, 0, 0.45); }
+.duo-tip .tip-ico { font-size: 20px; line-height: 1.2; flex-shrink: 0; }
+.duo-tip .tip-body { flex: 1; }
+.duo-tip .tip-body strong { color: var(--ink-strong); }
+
+/* Math Block */
+.math-block {
+  background: var(--surface-soft); border: 2px solid var(--border); border-left: 5px solid var(--part-main);
+  border-radius: var(--radius-sm); padding: 14px 18px; margin: 14px 0;
+  font-family: var(--font-serif); font-size: 1.08rem; overflow-x: auto;
+}
+.math-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; line-height: 1.9; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.25; }
+.frac .n { border-bottom: 1.5px solid var(--ink); padding: 0 5px 2px; }
+.frac .d { padding: 2px 5px 0; }
+.math-cap { font-family: var(--font-sans); font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+/* Code & Inline Code */
+code {
+  font-family: var(--font-mono); font-size: 0.86em; padding: 2px 6px;
+  border-radius: 6px; background: var(--surface-soft); color: var(--blue-ink);
+  border: 1px solid var(--border);
+}
+pre {
+  background: var(--surface-code); color: #E6EFF3; border-radius: var(--radius-md);
+  padding: 15px 18px; overflow-x: auto; font-family: var(--font-mono);
+  font-size: 13px; line-height: 1.6; margin: 14px 0; border: 2px solid rgba(255,255,255,0.08);
+}
+pre code { background: none; border: none; color: inherit; padding: 0; font-size: inherit; }
+
+/* SVG Diagram Figure Card */
+figure.diagram {
+  margin: 18px 0; background: var(--surface-diagram); border: 2px solid var(--border);
+  border-bottom-width: 4px; border-radius: var(--radius-md); padding: 16px; overflow: hidden;
+}
+figure.diagram svg { display: block; width: 100%; height: auto; }
+figure.diagram figcaption {
+  margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--muted);
+  text-align: center; padding-top: 8px; border-top: 1px solid var(--border);
+}
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+table.duo-table {
+  width: 100%; border-collapse: separate; border-spacing: 0;
+  border: 2px solid var(--border); border-radius: var(--radius-md); overflow: hidden; font-size: 14px;
+}
+table.duo-table th {
+  background: var(--surface-soft); color: var(--ink-strong); font-weight: 900;
+  text-align: left; padding: 11px 14px; border-bottom: 2px solid var(--border);
+}
+table.duo-table td {
+  padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top;
+}
+table.duo-table tr:last-child td { border-bottom: none; }
+
+/* Mini Grids */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
+@media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+.mini-card {
+  background: var(--surface-soft); border: 2px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px 16px;
+}
+.mini-card h5 { margin: 0 0 6px; font-size: 14.5px; font-weight: 900; color: var(--ink-strong); }
+.mini-card p { margin: 0; font-size: 13.5px; color: var(--ink); }
+
+/* Duolingo Interactive Quiz Card */
+.quiz-card {
+  background: var(--surface); border: 2px solid var(--part-main); border-bottom-width: 5px;
+  border-radius: var(--radius-lg); padding: 22px 24px; margin: 22px 0 32px;
+}
+.quiz-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.quiz-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+  border-radius: 999px; background: var(--gold-soft); color: var(--gold-ink);
+  font-size: 12.5px; font-weight: 900;
+}
+.quiz-q { font-size: 15.5px; font-weight: 800; color: var(--ink-strong); margin-bottom: 12px; }
+.quiz-opts { display: grid; gap: 9px; }
+.quiz-opt {
+  text-align: left; padding: 11px 15px; border-radius: 14px;
+  border: 2px solid var(--border); border-bottom-width: 4px;
+  background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700;
+  cursor: pointer; font-family: var(--font-sans); transition: all 0.12s;
+}
+.quiz-opt:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+.quiz-opt.correct { border-color: var(--green-lip); background: var(--green-soft); color: var(--green-ink); }
+.quiz-opt.wrong { border-color: var(--red-lip); background: var(--red-soft); color: var(--red-ink); }
+.quiz-fb {
+  display: none; margin-top: 12px; padding: 12px 15px; border-radius: 12px;
+  font-size: 13.5px; font-weight: 700;
+}
+.quiz-fb.show { display: block; }
+.quiz-fb.ok { background: var(--green-soft); color: var(--green-ink); }
+.quiz-fb.no { background: var(--red-soft); color: var(--red-ink); }
+
+.duo-footer {
+  text-align: center; padding: 28px 16px 10px; color: var(--muted); font-size: 13px;
+  border-top: 2px solid var(--border); margin-top: 40px;
+}
+.duo-footer a { color: var(--blue-ink); font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+<header class="duo-topbar">
+  <div class="duo-topbar-inner">
+    <div class="duo-brand-group">
+      <a class="duo-btn-tactile" href="/blog/">← 返回博客</a>
+      <button class="duo-btn-tactile mobile-menu-btn" id="btnMobileNav" type="button">☰ 目录</button>
+      <a class="duo-brand" href="#top">
+        <svg class="duo-brand-logo" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="2" y="2" width="36" height="36" rx="12" fill="#58CC02"/>
+          <rect x="2" y="30" width="36" height="8" rx="4" fill="#58A700"/>
+          <circle cx="14.5" cy="17.5" r="5.5" fill="#fff"/>
+          <circle cx="25.5" cy="17.5" r="5.5" fill="#fff"/>
+          <circle cx="15.5" cy="17.5" r="2.6" fill="#1F2933"/>
+          <circle cx="26.5" cy="17.5" r="2.6" fill="#1F2933"/>
+          <polygon points="20,21 16.5,25.5 23.5,25.5" fill="#FFC800"/>
+        </svg>
+        <span class="duo-brand-title">
+          <strong>Decision Quest</strong>
+          <small>System One / Jev 学习手册</small>
+        </span>
+      </a>
+    </div>
+
+    <div class="duo-progress-wrap" aria-label="学习进度">
+      <div class="duo-progress-meta">
+        <span>学习路径进度</span>
+        <span id="progText">0 / 10 章</span>
+      </div>
+      <div class="duo-progress-track">
+        <div class="duo-progress-fill" id="progFill"></div>
+      </div>
+    </div>
+
+    <div class="duo-top-actions">
+      <div class="duo-xp-pill">⚡ <span id="xpVal">0</span> XP</div>
+      <button class="duo-btn-tactile" id="btnTheme" type="button" title="切换深浅主题">🌙 深色</button>
+    </div>
+  </div>
+</header>
+
+<div class="duo-shell" id="top">
+  <aside class="duo-sidebar" id="duoSidebar" aria-label="章节导航">
+    <div class="side-unit theme-green">
+      <div class="side-unit-title">🟢 第一篇 · 概念与协议</div>
+      <a class="side-link" href="#ch-1" data-ch="1"><span class="side-dot">1</span>第 1 章：System One 与 Jev 诞生</a>
+      <a class="side-link" href="#ch-2" data-ch="2"><span class="side-dot">2</span>第 2 章：三大原语与 Fan-out 契约</a>
+    </div>
+    <div class="side-unit theme-blue">
+      <div class="side-unit-title">🔵 第二篇 · 源码级架构全解</div>
+      <a class="side-link" href="#ch-3" data-ch="3"><span class="side-dot">3</span>第 3 章：共享前缀与块对角隔离</a>
+      <a class="side-link" href="#ch-4" data-ch="4"><span class="side-dot">4</span>第 4 章：Kev（Pointer Head）</a>
+      <a class="side-link" href="#ch-5" data-ch="5"><span class="side-dot">5</span>第 5 章：Laya（双向 Encoder 双头）</a>
+      <a class="side-link" href="#ch-6" data-ch="6"><span class="side-dot">6</span>第 6 章：Decider / SGLang / Nimble</a>
+    </div>
+    <div class="side-unit theme-purple">
+      <div class="side-unit-title">🟣 第三篇 · 训练、Loss 与 RLCD</div>
+      <a class="side-link" href="#ch-7" data-ch="7"><span class="side-dot">7</span>第 7 章：多任务 SFT 与 Score Loss</a>
+      <a class="side-link" href="#ch-8" data-ch="8"><span class="side-dot">8</span>第 8 章：RLCD 与概率校准数学</a>
+    </div>
+    <div class="side-unit theme-orange">
+      <div class="side-unit-title">🟠 第四篇 · 评测与工程落地</div>
+      <a class="side-link" href="#ch-9" data-ch="9"><span class="side-dot">9</span>第 9 章：六维评测与真实能力边界</a>
+      <a class="side-link" href="#ch-10" data-ch="10"><span class="side-dot">10</span>第 10 章：场景模式与选型决策树</a>
+    </div>
+  </aside>
+
+  <main class="duo-main">
+    <section class="duo-hero">
+      <div>
+        <div class="duo-hero-tag">🦉 多邻国闯关式学习笔记 · 2026-12</div>
+        <h1>决策模型（System One / Jev）全景学习手册</h1>
+        <p>
+          为什么“不写字”的模型能比前沿 LLM 快两个数量级、数学上零类型错误，并输出可用于代码分支的校准概率？
+          本手册用 <strong>4 篇 10 章 + 11 幅精美架构图 + 4 道闯关小测</strong>，带你从第一性原理直达 <strong>Kev / Laya / Decider / openjev-sglang / Nimble</strong> 的真实源码与 <strong>Score Loss / RLCD</strong> 训练闭环。
+        </p>
+        <div class="hero-stats">
+          <span class="stat-chip">📚 4 篇 10 章</span>
+          <span class="stat-chip">🎨 11 幅矢量架构图</span>
+          <span class="stat-chip">🔬 5 大开源仓库源码核验</span>
+          <span class="stat-chip">⚡ 打卡 + 测验可攒 300 XP</span>
+        </div>
+      </div>
+      <svg width="112" height="112" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="8" y="8" width="104" height="104" rx="28" fill="#D7FFB8"/>
+        <circle cx="60" cy="60" r="38" fill="#58CC02"/>
+        <circle cx="46" cy="54" r="11" fill="#fff"/><circle cx="74" cy="54" r="11" fill="#fff"/>
+        <circle cx="48" cy="54" r="5" fill="#1F2933"/><circle cx="76" cy="54" r="5" fill="#1F2933"/>
+        <circle cx="49.5" cy="52" r="1.8" fill="#fff"/><circle cx="77.5" cy="52" r="1.8" fill="#fff"/>
+        <polygon points="60,62 52,72 68,72" fill="#FFC800"/>
+        <path d="M24 38 Q35 20 46 32" stroke="#58A700" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M96 38 Q85 20 74 32" stroke="#58A700" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </section>
+
+    <!-- ==================== UNIT 1: CONCEPTS & PRIMITIVES ==================== -->
+    <section class="theme-green">
+      <div class="unit-banner">
+        <div>
+          <div class="u-kicker">UNIT 1 · 概念与范式</div>
+          <h2>第一篇：为什么需要“不写字”的 System One 模型？</h2>
+          <p>建立直觉：从自回归文本生成的带宽瓶颈，到面向代码消费的类型化概率决策原语。</p>
+        </div>
+        <span style="font-size:2rem;">🚀</span>
+      </div>
+
+      <!-- CHAPTER 1 -->
+      <article class="chapter-card" id="ch-1">
+        <div class="ch-head">
+          <div>
+            <span class="ch-num">第 1 章 · 10 XP</span>
+            <h3>System One 与 Jev：从“会聊天”到“替程序做决定”</h3>
+          </div>
+          <button class="ch-check-btn" data-done="1" type="button">○ 标记已学</button>
+        </div>
+
+        <p>
+          现代软件与 AI Agent 内部充斥着海量<strong>“伪生成（Pseudo-Generation）”</strong>调用：输入几千 token 的工单、日志或上下文，程序真正想要的只是一个路由标签、一个 <code>true/false</code> 护栏判决，或一个 0～4 级的紧急度评分。
+          过去我们一直用对话式 LLM 来干这件事——让它逐字生成 <code>{"team": "billing", "urgent": true}</code>，再用代码去解析 JSON 并提防它漏引号或编造字段。
+        </p>
+
+        <div class="duo-tip">
+          <span class="tip-ico">🦉</span>
+          <div class="tip-body">
+            <strong>两个名字的由来：</strong><br/>
+            • <strong>System One（系统 1 模型 / Decision Models）</strong>：取自丹尼尔·卡尼曼《思考，快与慢》中的「系统 1（快速直觉）vs 系统 2（缓慢推理）」。2026 年 9 月 15 日，由前 OpenAI RLHF/InstructGPT 早期成员 Diogo Almeida 创立的 <strong>TypeSafe AI</strong> 推出了首个代表模型。<br/>
+            • <strong>Jev</strong>：致敬提出<strong>杰文斯悖论（Jevons Paradox）</strong>的经济学家 William Stanley Jevons——当蒸汽机效率提升，煤炭总消耗量反而暴涨。同理，当 AI 决策的成本和延迟下降 1～2 个数量级，AI 将渗透进每一处 <code>if/else</code>、风控门控与数据流水线。
+          </div>
+        </div>
+
+        <h4>为什么砍掉“逐字解码”就能快 40～200 倍？</h4>
+        <p>
+          自回归 LLM 生成回复时是典型的<strong>显存带宽受限（Memory-Bandwidth Bound）</strong>过程：每吐出 1 个 JSON token（包括 <code>{</code>、引号、键名、冒号），GPU 就必须把全部激活参数从 HBM 搬运一遍。
+          而 System One 彻底放弃自由文本生成：<strong>对共享状态（<code>state</code>）只做一次 Prefill 编码，直接从末位隐状态并行读出所有预设问题的概率分布——自回归步数为 0！</strong>
+        </p>
+
+        <!-- FIGURE 1: Autoregressive vs System One -->
+        <figure class="diagram">
+          <svg viewBox="0 0 860 270" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 1 L10 5 L0 9 Z" fill="#FF4B4B"/>
+              </marker>
+            </defs>
+            <rect x="0" y="0" width="860" height="270" rx="12" fill="none"/>
+            <!-- Top lane: Traditional LLM -->
+            <rect x="16" y="14" width="828" height="108" rx="14" fill="rgba(255,75,75,0.07)" stroke="#FF4B4B" stroke-width="2"/>
+            <text x="32" y="38" fill="#FF4B4B" font-size="13.5" font-weight="900">传统 LLM（自回归逐 Token 解码 · 延迟 3s ~ 300s · 存在 JSON 格式/幻觉风险）</text>
+            <rect x="32" y="52" width="130" height="52" rx="10" fill="#FFFFFF" stroke="#FF4B4B" stroke-width="2"/>
+            <text x="97" y="75" text-anchor="middle" fill="#1F2933" font-size="12" font-weight="800">Prompt + State</text>
+            <text x="97" y="93" text-anchor="middle" fill="#777" font-size="10.5">Prefill 1次</text>
+            <path d="M166 78 L194 78" stroke="#FF4B4B" stroke-width="2.5" marker-end="url(#arrRed)"/>
+            <rect x="198" y="52" width="150" height="52" rx="10" fill="#FFDFE0" stroke="#EA2B2B" stroke-width="2"/>
+            <text x="273" y="74" text-anchor="middle" fill="#B81D1D" font-size="12" font-weight="900">重复搬运全部权重</text>
+            <text x="273" y="92" text-anchor="middle" fill="#B81D1D" font-size="10.5">串行前向 L 次 (HBM瓶颈)</text>
+            <!-- Loop back arrow -->
+            <path d="M348 78 L376 78" stroke="#FF4B4B" stroke-width="2.5"/>
+            <g font-family="monospace" font-size="11.5" font-weight="800">
+              <rect x="380" y="58" width="32" height="38" rx="7" fill="#fff" stroke="#FF4B4B" stroke-width="1.8"/><text x="396" y="81" text-anchor="middle" fill="#B81D1D">{</text>
+              <rect x="418" y="58" width="56" height="38" rx="7" fill="#fff" stroke="#FF4B4B" stroke-width="1.8"/><text x="446" y="81" text-anchor="middle" fill="#B81D1D">"team"</text>
+              <rect x="480" y="58" width="26" height="38" rx="7" fill="#fff" stroke="#FF4B4B" stroke-width="1.8"/><text x="493" y="81" text-anchor="middle" fill="#B81D1D">:</text>
+              <rect x="512" y="58" width="70" height="38" rx="7" fill="#fff" stroke="#FF4B4B" stroke-width="1.8"/><text x="547" y="81" text-anchor="middle" fill="#B81D1D">"billing"</text>
+              <rect x="588" y="58" width="44" height="38" rx="7" fill="#fff" stroke="#FF4B4B" stroke-width="1.8"/><text x="610" y="81" text-anchor="middle" fill="#B81D1D">...</text>
+              <rect x="638" y="58" width="32" height="38" rx="7" fill="#fff" stroke="#FF4B4B" stroke-width="1.8"/><text x="654" y="81" text-anchor="middle" fill="#B81D1D">}</text>
+            </g>
+            <path d="M676 78 L704 78" stroke="#FF4B4B" stroke-width="2.5"/>
+            <rect x="708" y="52" width="120" height="52" rx="10" fill="#fff" stroke="#FF4B4B" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="768" y="74" text-anchor="middle" fill="#B81D1D" font-size="11.5" font-weight="800">JSON.parse()</text>
+            <text x="768" y="92" text-anchor="middle" fill="#777" font-size="10">需校验 + 重试兜底</text>
+
+            <!-- Bottom lane: System One -->
+            <rect x="16" y="138" width="828" height="118" rx="14" fill="rgba(88,204,2,0.08)" stroke="#58CC02" stroke-width="2.2"/>
+            <text x="32" y="162" fill="#3F8700" font-size="13.5" font-weight="900">System One / Jev（共享 State 仅 Prefill 1 次 · 0 步解码 · 延迟 70~500ms · 0% Schema 错误）</text>
+            <rect x="32" y="178" width="144" height="60" rx="10" fill="#DDF4FF" stroke="#1CB0F6" stroke-width="2"/>
+            <text x="104" y="203" text-anchor="middle" fill="#0F76B0" font-size="12" font-weight="900">Shared State</text>
+            <text x="104" y="222" text-anchor="middle" fill="#0F76B0" font-size="10.5">只编码 1 次 (KV 复用)</text>
+
+            <path d="M180 208 L224 208" stroke="#58CC02" stroke-width="3"/>
+            <rect x="228" y="176" width="188" height="64" rx="12" fill="#58CC02" stroke="#58A700" stroke-width="2.5"/>
+            <text x="322" y="202" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="900">并行决策头 Readout</text>
+            <text x="322" y="222" text-anchor="middle" fill="#D7FFB8" font-size="10.5">直接从隐状态读 Logits → Softmax</text>
+
+            <!-- 3 parallel outputs -->
+            <path d="M418 192 L468 184" stroke="#58CC02" stroke-width="2.2"/>
+            <path d="M418 208 L468 208" stroke="#1CB0F6" stroke-width="2.2"/>
+            <path d="M418 224 L468 232" stroke="#CE82FF" stroke-width="2.2"/>
+
+            <rect x="472" y="170" width="210" height="24" rx="6" fill="#D7FFB8" stroke="#58A700" stroke-width="1.5"/>
+            <text x="482" y="186" fill="#3F8700" font-size="11" font-family="monospace" font-weight="800">Q1 Choice → billing (p=0.97)</text>
+            <rect x="472" y="198" width="210" height="24" rx="6" fill="#DDF4FF" stroke="#1899D6" stroke-width="1.5"/>
+            <text x="482" y="214" fill="#0F76B0" font-size="11" font-family="monospace" font-weight="800">Q2 Noul   → true (p=0.94)</text>
+            <rect x="472" y="226" width="210" height="24" rx="6" fill="#F4E8FF" stroke="#A568CC" stroke-width="1.5"/>
+            <text x="482" y="242" fill="#7B3FA0" font-size="11" font-family="monospace" font-weight="800">Q3 Score  → 2.0 / 2.0 (紧急)</text>
+
+            <path d="M686 208 L712 208" stroke="#58CC02" stroke-width="2.5"/>
+            <rect x="716" y="178" width="112" height="60" rx="10" fill="#FFF8D6" stroke="#E5A400" stroke-width="2"/>
+            <text x="772" y="202" text-anchor="middle" fill="#996A00" font-size="12" font-weight="900">程序直接分支</text>
+            <text x="772" y="221" text-anchor="middle" fill="#996A00" font-size="10.5">按校准概率卡阈值</text>
+          </svg>
+          <figcaption>图 1 · 传统自回归 LLM 逐字吐 JSON vs. System One 一次编码并行读出概率</figcaption>
+        </figure>
+
+        <h4>横向定位：System One vs 传统分类器 vs 传统 LLM</h4>
+        <div class="table-wrap">
+          <table class="duo-table">
+            <thead>
+              <tr><th>对比维度</th><th>传统分类器 (BERT / XGBoost)</th><th>System One 决策模型 (Jev / Kev / Laya)</th><th>传统生成式 LLM</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>标签灵活性</strong></td><td>1 模型绑定固定标签，加类需重训</td><td><strong>运行时动态传 Schema</strong>，同一模型通吃多任务</td><td>完全开放，任意指令</td></tr>
+              <tr><td><strong>输出形式</strong></td><td>固定类别 ID</td><td><strong>类型安全结构化值 + 概率分布</strong>（0% 解析失败）</td><td>自由字符串（需解析校验）</td></tr>
+              <tr><td><strong>延迟与成本</strong></td><td>极快（微秒～几十 ms）</td><td><strong>快（几十～几百 ms）</strong>，输入极便宜、输出免费</td><td>慢（秒级～百秒），输入输出双计费</td></tr>
+              <tr><td><strong>多任务并发</strong></td><td>多模型或多固定头</td><td><strong>1 份 State 并行 Fan-out 几十题</strong></td><td>拼大 JSON 易串味、越长越慢</td></tr>
+              <tr><td><strong>最适合场景</strong></td><td>标签长期不变、样本海量、极致吞吐</td><td><strong>冷启动、标签常变、语义路由/风控/Agent 门控</strong></td><td>写作、写代码、开放问答、长链推理</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- CHAPTER 2 -->
+      <article class="chapter-card" id="ch-2">
+        <div class="ch-head">
+          <div>
+            <span class="ch-num">第 2 章 · 10 XP</span>
+            <h3>三大核心决策原语与 Fan-out 协议契约</h3>
+          </div>
+          <button class="ch-check-btn" data-done="2" type="button">○ 标记已学</button>
+        </div>
+
+        <p>
+          System One 协议的入口统一为 <code>POST /v1/systemone</code>，调用方提交一份共享上下文 <code>state</code> 和一组相互独立的检查项 <code>questions</code>。模型围绕同一份状态把问题<strong>扇出（Fan-out）并行评估</strong>，再由业务代码组合结果。
+        </p>
+
+        <div class="grid-3">
+          <div class="mini-card" style="border-top:4px solid var(--blue);">
+            <h5>1. Noul（是非判断）</h5>
+            <p>命名源自伯努利分布（Bernoulli）。判断二元命题是否成立，直接返回 <code>0 ~ 1</code> 的为真概率 <code>P(true)</code>，<strong>不另带 confidence 字段</strong>。</p>
+          </div>
+          <div class="mini-card" style="border-top:4px solid var(--green);">
+            <h5>2. Choice（互斥多选）</h5>
+            <p>从 1～255 个预设互斥类别中挑 1 个，返回胜出项 <code>choice</code>、全候选概率分布 <code>probabilities</code> 及派生 <code>confidence</code>。<strong>必须留 <code>other/none</code> 兜底项！</strong></p>
+          </div>
+          <div class="mini-card" style="border-top:4px solid var(--purple);">
+            <h5>3. Score（有序分档）</h5>
+            <p>沿自定义有序标准（如 0～4 级）评估强弱，返回各档位概率分布、加权期望分 <code>∑ k·p_k</code>、等级说明 <code>legend</code> 与 <code>confidence</code>。</p>
+          </div>
+        </div>
+
+        <!-- FIGURE 2: Fan-out Protocol & Confidence Trap -->
+        <figure class="diagram">
+          <svg viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left: Input State -->
+            <rect x="18" y="34" width="218" height="178" rx="14" fill="#DDF4FF" stroke="#1CB0F6" stroke-width="2.2"/>
+            <text x="127" y="60" text-anchor="middle" fill="#0F76B0" font-size="13" font-weight="900">共享上下文 State</text>
+            <rect x="32" y="74" width="190" height="82" rx="9" fill="#FFFFFF" stroke="#1899D6" stroke-width="1.5"/>
+            <text x="42" y="96" fill="#1F2933" font-size="11.5" font-weight="700">“订单被重复扣款，</text>
+            <text x="42" y="114" fill="#1F2933" font-size="11.5" font-weight="700">昨天反馈一直没回复，</text>
+            <text x="42" y="132" fill="#1F2933" font-size="11.5" font-weight="700">请今天给我处理结果！”</text>
+            <text x="127" y="182" text-anchor="middle" fill="#0F76B0" font-size="11" font-weight="800">支持文本 / JSON / 消息数组</text>
+            <text x="127" y="199" text-anchor="middle" fill="#0F76B0" font-size="10.5">只编码 1 次，全题共享</text>
+
+            <!-- Fan-out lines -->
+            <path d="M238 123 C276 123, 274 52, 312 52" fill="none" stroke="#58CC02" stroke-width="2.6"/>
+            <path d="M238 123 L312 123" fill="none" stroke="#1CB0F6" stroke-width="2.6"/>
+            <path d="M238 123 C276 123, 274 194, 312 194" fill="none" stroke="#CE82FF" stroke-width="2.6"/>
+
+            <!-- Middle: 3 Independent Questions -->
+            <rect x="316" y="22" width="268" height="60" rx="12" fill="#D7FFB8" stroke="#58A700" stroke-width="2"/>
+            <text x="330" y="44" fill="#3F8700" font-size="12" font-weight="900">Q1 (Choice) · 负责团队？</text>
+            <text x="330" y="64" fill="#1F2933" font-size="11" font-family="monospace">{billing:0.97, ship:0.00, other:0.03}</text>
+
+            <rect x="316" y="93" width="268" height="60" rx="12" fill="#DDF4FF" stroke="#1899D6" stroke-width="2"/>
+            <text x="330" y="115" fill="#0F76B0" font-size="12" font-weight="900">Q2 (Noul) · 是否要求今日处理？</text>
+            <text x="330" y="135" fill="#1F2933" font-size="11" font-family="monospace">noul = 0.98 (无独立 confidence)</text>
+
+            <rect x="316" y="164" width="268" height="60" rx="12" fill="#F4E8FF" stroke="#A568CC" stroke-width="2"/>
+            <text x="330" y="186" fill="#7B3FA0" font-size="12" font-weight="900">Q3 (Score) · 紧急程度 [0..2]？</text>
+            <text x="330" y="206" fill="#1F2933" font-size="11" font-family="monospace">probs=[0.0, 0.1, 0.9] → score=1.9</text>
+
+            <!-- Convergence into deterministic Business Code -->
+            <path d="M586 52 C622 52, 620 123, 654 123" fill="none" stroke="#58A700" stroke-width="2.4"/>
+            <path d="M586 123 L654 123" fill="none" stroke="#1899D6" stroke-width="2.4"/>
+            <path d="M586 194 C622 194, 620 123, 654 123" fill="none" stroke="#A568CC" stroke-width="2.4"/>
+
+            <rect x="658" y="42" width="184" height="162" rx="14" fill="#FFF8D6" stroke="#E5A400" stroke-width="2.2"/>
+            <text x="750" y="68" text-anchor="middle" fill="#996A00" font-size="13" font-weight="900">业务确定性代码</text>
+            <text x="672" y="96" fill="#3C3C3C" font-size="11.5" font-weight="700">if P(billing) ≥ 0.85:</text>
+            <text x="684" y="114" fill="#3F8700" font-size="11.5" font-weight="800">→ 派发支付队列</text>
+            <text x="672" y="138" fill="#3C3C3C" font-size="11.5" font-weight="700">if P(today) ≥ 0.80:</text>
+            <text x="684" y="156" fill="#B36200" font-size="11.5" font-weight="800">→ 加「当日加急」标</text>
+            <text x="672" y="182" fill="#B81D1D" font-size="11" font-weight="800">else → 降级转人工复核</text>
+          </svg>
+          <figcaption>图 2 · 1 State + N Questions 并行扇出协议：模型只负责语义概率估计，确定性规则与动作留给代码</figcaption>
+        </figure>
+
+        <div class="duo-tip warn">
+          <span class="tip-ico">⚠️</span>
+          <div class="tip-body">
+            <strong>两大新手必避坑：</strong><br/>
+            1. <strong>同批问题互相隔离</strong>：Q2 看不到 Q1 的答案！如果 Q2 依赖 Q1 的结论（例如先路由队列、再按该队列细则打分），必须拆成两轮请求。<br/>
+            2. <strong>Confidence 公式不统一，阈值绝不能跨模型搬运！</strong>官方 Jev 适配器用 <code>c = (K·p_max - 1)/(K - 1)</code>，而 Laya / openjev-sglang 用归一化香农熵 <code>1 - H(p)/log(K)</code>——同一个分布算出的数差很远。生产环境应优先直接卡<strong>单标签校准概率</strong>（如 <code>P(allow)</code>）或<strong>尾部风险概率</strong>（如 <code>P(level ≥ 3)</code>）。
+          </div>
+        </div>
+      </article>
+
+      <!-- QUIZ 1 -->
+      <div class="quiz-card" data-quiz="q1" data-ans="2">
+        <div class="quiz-head">
+          <span class="quiz-badge">🏆 第一篇闯关测验 · +50 XP</span>
+          <span style="font-size:12.5px; color:var(--muted); font-weight:700;">点击选项即时检验理解</span>
+        </div>
+        <div class="quiz-q">如果一条客服消息可能<strong>同时</strong>命中「支付问题」「催办」「投诉」三个标签，最合理的 System One 问题设计是？</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" data-idx="0" type="button">A. 写一道 Choice 题，把三个标签放进同一个 criteria 里选最高分</button>
+          <button class="quiz-opt" data-idx="1" type="button">B. 写一道 Score 题，0=支付、1=催办、2=投诉，按期望分判断</button>
+          <button class="quiz-opt" data-idx="2" type="button">C. 在同一次请求里并行提交 3 道独立的 Noul（是非）题，各自用验证过的阈值独立打标</button>
+          <button class="quiz-opt" data-idx="3" type="button">D. 让 Q2 在 instructions 里直接引用 Q1 的 Choice 输出结果做联合判断</button>
+        </div>
+        <div class="quiz-fb"></div>
+      </div>
+    </section>
+
+    <!-- ==================== UNIT 2: SOURCE-LEVEL ARCHITECTURES ==================== -->
+    <section class="theme-blue">
+      <div class="unit-banner">
+        <div>
+          <div class="u-kicker">UNIT 2 · 底层机制与五大开源源码全解</div>
+          <h2>第二篇：开源 Jev 家族到底是怎么实现的？</h2>
+          <p>深入真实代码：拆解共享前缀掩码、Kev、Laya、Decider、openjev-sglang 与 Nimble 的架构拓扑与推理全流程。</p>
+        </div>
+        <span style="font-size:2rem;">⚙️</span>
+      </div>
+
+      <!-- CHAPTER 3 -->
+      <article class="chapter-card" id="ch-3">
+        <div class="ch-head">
+          <div>
+            <span class="ch-num">第 3 章 · 10 XP</span>
+            <h3>共享前缀 + 隔离后缀：为什么不是“把 State 压成一个向量”？</h3>
+          </div>
+          <button class="ch-check-btn" data-done="3" type="button">○ 标记已学</button>
+        </div>
+
+        <p>
+          初学 System One 时，最常见的误解是：“模型先用多层 Transformer 把 <code>state</code> 压缩成 1 个句向量，再送进另一套网络拼问题”。
+          <strong>这其实不对</strong>：压缩成单向量会丢失细粒度上下文、数字指代与跨句对比关系。
+        </p>
+        <p>
+          真正高效的做法是<strong>同一套 Transformer 层 + 共享前缀序列（KV Cache）+ 隔离问题后缀</strong>：
+          <code>State</code> 序列在每一层的 Key/Value 只算一次；每个问题后缀在<strong>每一层</strong>都能直接对完整的 <code>State</code> 序列做注意力，但问题与问题之间被掩码彻底隔离。
+        </p>
+
+        <div class="math-block">
+          <div class="math-row">
+            <span><i>s̃</i><sub><i>ij</i></sub> = <i>s</i><sub><i>ij</i></sub> + <i>M</i><sub><i>ij</i></sub> ,</span>
+            <span style="margin-left:10px;"><i>M</i><sub><i>ij</i></sub> ∈ { 0 (可见), −∞ (屏蔽) } ,</span>
+            <span style="margin-left:10px;"><i>α</i><sub><i>ij</i></sub> = </span>
+            <span class="frac"><span class="n">exp(<i>s̃</i><sub><i>ij</i></sub>)</span><span class="d">∑<sub><i>j</i>′</sub> exp(<i>s̃</i><sub><i>ij</i>′</sub>)</span></span>
+          </div>
+          <div class="math-cap">
+            <strong>为什么必须“先加 −∞ 再 Softmax”而不是“Softmax 后置 0”？</strong> 因为 exp(−∞) = 0 既让屏蔽位置权重精确归零、不挤占分母概率质量，又能保证剩余可见位置权重之和天然等于 1，且反向传播时屏蔽位置梯度精确为 0（工程上通常填 <code>torch.finfo(dtype).min</code> 防止全 Pad 行产生 NaN）。
+          </div>
+        </div>
+
+        <!-- FIGURE 3: Block-Causal + Option-Isolation Mask & RoPE Reset -->
+        <figure class="diagram">
+          <svg viewBox="0 0 860 295" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left: 8x8 Block-Causal + Option-Isolation Mask -->
+            <text x="20" y="24" fill="#0F76B0" font-size="13" font-weight="900">A. 8×8 块对角 + 选项隔离掩码矩阵（Query 行 \ Key 列）</text>
+            <g transform="translate(56, 48)" font-family="monospace" font-size="10.5" font-weight="800">
+              <!-- Column headers -->
+              <text x="14" y="-8" text-anchor="middle" fill="#0F76B0">S0</text>
+              <text x="42" y="-8" text-anchor="middle" fill="#0F76B0">S1</text>
+              <text x="70" y="-8" text-anchor="middle" fill="#3F8700">Q1</text>
+              <text x="98" y="-8" text-anchor="middle" fill="#3F8700">o1a</text>
+              <text x="126" y="-8" text-anchor="middle" fill="#3F8700">o1b</text>
+              <text x="154" y="-8" text-anchor="middle" fill="#B36200">d1</text>
+              <text x="182" y="-8" text-anchor="middle" fill="#7B3FA0">Q2</text>
+              <text x="210" y="-8" text-anchor="middle" fill="#7B3FA0">d2</text>
+              <!-- Row labels -->
+              <text x="-8" y="18" text-anchor="end" fill="#0F76B0">S0</text>
+              <text x="-8" y="46" text-anchor="end" fill="#0F76B0">S1</text>
+              <text x="-8" y="74" text-anchor="end" fill="#3F8700">Q1</text>
+              <text x="-8" y="102" text-anchor="end" fill="#3F8700">o1a</text>
+              <text x="-8" y="130" text-anchor="end" fill="#3F8700">o1b</text>
+              <text x="-8" y="158" text-anchor="end" fill="#B36200">d1</text>
+              <text x="-8" y="186" text-anchor="end" fill="#7B3FA0">Q2</text>
+              <text x="-8" y="214" text-anchor="end" fill="#7B3FA0">d2</text>
+              <!-- Row 0: S0 -->
+              <rect x="2" y="2" width="24" height="24" rx="4" fill="#1CB0F6"/><text x="14" y="18" text-anchor="middle" fill="#fff">0</text>
+              <!-- Row 1: S1 -->
+              <rect x="2" y="30" width="24" height="24" rx="4" fill="#1CB0F6"/><rect x="30" y="30" width="24" height="24" rx="4" fill="#1CB0F6"/>
+              <!-- Row 2: Q1 -->
+              <rect x="2" y="58" width="24" height="24" rx="4" fill="#DDF4FF" stroke="#1CB0F6"/><rect x="30" y="58" width="24" height="24" rx="4" fill="#DDF4FF" stroke="#1CB0F6"/>
+              <rect x="58" y="58" width="24" height="24" rx="4" fill="#58CC02"/>
+              <!-- Row 3: o1a -->
+              <rect x="2" y="86" width="24" height="24" rx="4" fill="#DDF4FF" stroke="#1CB0F6"/><rect x="30" y="86" width="24" height="24" rx="4" fill="#DDF4FF" stroke="#1CB0F6"/>
+              <rect x="58" y="86" width="24" height="24" rx="4" fill="#58CC02"/><rect x="86" y="86" width="24" height="24" rx="4" fill="#58CC02"/>
+              <!-- Row 4: o1b (o1a is MASKED! Option isolation!) -->
+              <rect x="2" y="114" width="24" height="24" rx="4" fill="#DDF4FF" stroke="#1CB0F6"/><rect x="30" y="114" width="24" height="24" rx="4" fill="#DDF4FF" stroke="#1CB0F6"/>
+              <rect x="58" y="114" width="24" height="24" rx="4" fill="#58CC02"/>
+              <rect x="86" y="114" width="24" height="24" rx="4" fill="#FFDFE0" stroke="#FF4B4B" stroke-width="1.5"/><text x="98" y="130" text-anchor="middle" fill="#B81D1D">-∞</text>
+              <rect x="114" y="114" width="24" height="24" rx="4" fill="#58CC02"/>
+              <!-- Row 5: d1 (<decide> sees State + Q1 + o1a + o1b) -->
+              <rect x="2" y="142" width="24" height="24" rx="4" fill="#DDF4FF" stroke="#1CB0F6"/><rect x="30" y="142" width="24" height="24" rx="4" fill="#DDF4FF" stroke="#1CB0F6"/>
+              <rect x="58" y="142" width="24" height="24" rx="4" fill="#58CC02"/><rect x="86" y="142" width="24" height="24" rx="4" fill="#58CC02"/>
+              <rect x="114" y="142" width="24" height="24" rx="4" fill="#58CC02"/><rect x="142" y="142" width="24" height="24" rx="4" fill="#FFC800"/>
+              <!-- Row 6: Q2 (Q1..d1 ALL MASKED!) -->
+              <rect x="2" y="170" width="24" height="24" rx="4" fill="#DDF4FF" stroke="#1CB0F6"/><rect x="30" y="170" width="24" height="24" rx="4" fill="#DDF4FF" stroke="#1CB0F6"/>
+              <rect x="58" y="170" width="108" height="24" rx="4" fill="#FFDFE0" stroke="#FF4B4B"/><text x="112" y="186" text-anchor="middle" fill="#B81D1D">全部 -∞ (隔离 Q1)</text>
+              <rect x="170" y="170" width="24" height="24" rx="4" fill="#CE82FF"/>
+              <!-- Row 7: d2 -->
+              <rect x="2" y="198" width="24" height="24" rx="4" fill="#DDF4FF" stroke="#1CB0F6"/><rect x="30" y="198" width="24" height="24" rx="4" fill="#DDF4FF" stroke="#1CB0F6"/>
+              <rect x="58" y="198" width="108" height="24" rx="4" fill="#FFDFE0" stroke="#FF4B4B"/><text x="112" y="214" text-anchor="middle" fill="#B81D1D">全部 -∞ (隔离 Q1)</text>
+              <rect x="170" y="198" width="24" height="24" rx="4" fill="#CE82FF"/><rect x="198" y="198" width="24" height="24" rx="4" fill="#CE82FF"/>
+            </g>
+
+            <!-- Right: Two Equivalent Implementations -->
+            <text x="330" y="24" fill="#0F76B0" font-size="13" font-weight="900">B. 数学等价的两条工程实现路径</text>
+            <rect x="330" y="42" width="512" height="106" rx="14" fill="#DDF4FF" stroke="#1CB0F6" stroke-width="2"/>
+            <text x="348" y="66" fill="#0F76B0" font-size="12.5" font-weight="900">路径 1 · 纯 Attention 底座：Packed 单序列 + 4D 掩码 + RoPE 重置</text>
+            <text x="348" y="88" fill="#1F2933" font-size="11.5">• Q1、Q2 的 position_ids 全部从 State 末尾 L 重新编号，空间上都“紧贴 State”。</text>
+            <text x="348" y="108" fill="#1F2933" font-size="11.5">• 开启选项隔离后，o1a 与 o1b 共享相同 position_ids 且互盲，严格消除顺序偏差！</text>
+            <text x="348" y="128" fill="#0F76B0" font-size="11" font-weight="800">• 局限：总序列过长时 L×L 掩码显存暴涨；且无法用于含 RNN/DeltaNet 的混合模型。</text>
+
+            <rect x="330" y="164" width="512" height="110" rx="14" fill="#F4E8FF" stroke="#CE82FF" stroke-width="2"/>
+            <text x="348" y="188" fill="#7B3FA0" font-size="12.5" font-weight="900">路径 2 · 混合底座（Qwen3.5 Gated DeltaNet）：1× State 缓存 + 复制分支</text>
+            <text x="348" y="210" fill="#1F2933" font-size="11.5">• DeltaNet 是递推状态，扫过 Q1 就会把 Q1 写入隐状态，无法靠 2D Mask 擦除。</text>
+            <text x="348" y="230" fill="#1F2933" font-size="11.5">• 做法：先跑 1 次 State Prefill 存下 [Attention KV + DeltaNet 卷积/递推状态]，</text>
+            <text x="348" y="250" fill="#1F2933" font-size="11.5">  再浅拷贝/广播给 Q1、Q2、Q3 作为独立行并行续跑——跨请求还能 LRU 复用！</text>
+          </svg>
+          <figcaption>图 3 · 块对角 + 选项隔离注意力掩码矩阵，以及纯 Attention 与混合 DeltaNet 底座的等价实现</figcaption>
+        </figure>
+      </article>
+
+      <!-- CHAPTER 4: KEV -->
+      <article class="chapter-card" id="ch-4">
+        <div class="ch-head">
+          <div>
+            <span class="ch-num">第 4 章 · 10 XP</span>
+            <h3>Kev（jaredpalmer/kev）：锯掉词表头 + Option Pointer Head</h3>
+          </div>
+          <button class="ch-check-btn" data-done="4" type="button">○ 标记已学</button>
+        </div>
+
+        <p>
+          <strong>Kev</strong> 是目前最完整、最适合作为自研参考的开源 Jev-style 实现（Apache-2.0，基于 Qwen3.5 0.8B/4B/9B 与 Qwen3.8 27B）。
+          一句话理解它：<strong>把 Qwen “写作文的嘴”（15 万词表 <code>lm_head</code>）直接锯掉，只留“读书的大脑”，后面接一个双线性“选项匹配打分器（Pointer Head）”。</strong>
+        </p>
+
+        <h4>五步走完 Kev 的真实推理流程（核验自 <code>kev/model.py</code> &amp; <code>kev/serve.py</code>）</h4>
+        <ol>
+          <li><strong>借用 5 个低频特殊 Token 统一编码 + 防边界伪造</strong>：不扩展词表，直接复用 Qwen 现成的 <code>&lt;|fim_prefix|&gt;</code>、<code>&lt;|fim_middle|&gt;</code>、<code>&lt;|box_start|&gt;</code>、<code>&lt;|box_end|&gt;</code>、<code>&lt;|fim_suffix|&gt;</code> 当作 <code>&lt;state&gt;</code>、<code>&lt;q&gt;</code>、<code>&lt;opt&gt;</code>、<code>&lt;/opt&gt;</code>、<code>&lt;decide&gt;</code>。<code>user_tokens()</code> 还会把外部输入里的 <code>&lt;|...|&gt;</code> 重写成 <code>&lt;¦...¦&gt;</code>，防止用户伪造选项边界。</li>
+          <li><strong>1 次 State Prefill + 跨请求 LRU 缓存（<code>PrefixCache</code>）</strong>：<code>prefix()</code> 仅编码 <code>State</code>，用 <code>DynamicCache(config)</code> 同时存下 Attention KV 和 DeltaNet 的 <code>conv_states</code> / <code>recurrent_states</code>（最多存 4 个 State / 65,536 tokens）。下次请求若 State 相同直接命中跳过；若缓存触发 OOM，服务端自动清空缓存重试一次。</li>
+          <li><strong>按底座自动走「状态复制分支」或「Packed 块对角」</strong>：混合 Qwen3.5 在 <code>_rows_hidden()</code> 中按 <code>budget=16384</code> 分块浅拷贝 DeltaNet 状态 + <code>reorder_cache</code> 并行续跑；纯 Attention 底座直接跑 4D 掩码并在算完后 <code>crop(-(L-Ls))</code> 裁回 State 前缀。</li>
+          <li><strong>Pointer Head 双线性匹配（核心！）</strong>：只抽出两类隐状态——每个选项末尾 <code>&lt;/opt&gt;</code> 的“语义名片” <code>H_opt [N, D]</code>，和整道题最后 <code>&lt;decide&gt;</code> 的“理想答案画像” <code>h_dec [D]</code>。用两个小线性层投影到 <code>dp=256</code> 维算点积（Kev-4B 为 <code>D=2560 → 256</code>）：
+            <code>logits = (H_opt · W_Kᵀ) · (h_dec · W_Qᵀ) / √256</code>。<strong>选项数 N 不进入参数维度</strong>，今天 2 选 1、明天临时传 80 个新类别，同一把“尺子”直接打分！</li>
+          <li><strong>温度校准 + 异步攒批 CUDA Graph</strong>：推理时将 logit 除以 <code>head.pt</code> 里在验证集拟合的全局温度 <code>T</code>（如 Kev-4B 为 <code>2.41</code>），在 <code>PointerHead.many()</code> 中把整批变长问题一次算完，仅触发 <strong>1 次 GPU→CPU 同步</strong>，返回标准 JSON。</li>
+        </ol>
+
+        <!-- FIGURE 4: Kev Architecture & PointerHead Tensor Flow -->
+        <figure class="diagram">
+          <svg viewBox="0 0 860 280" xmlns="http://www.w3.org/2000/svg">
+            <!-- Top Token Strip -->
+            <rect x="16" y="12" width="828" height="52" rx="10" fill="#FFFFFF" stroke="#CECECE" stroke-width="1.8"/>
+            <text x="28" y="31" fill="#0F76B0" font-size="11" font-weight="900">kev/model.py::encode()</text>
+            <g font-family="monospace" font-size="10.5" font-weight="800">
+              <rect x="172" y="20" width="112" height="34" rx="6" fill="#DDF4FF" stroke="#1CB0F6"/><text x="228" y="41" text-anchor="middle" fill="#0F76B0">&lt;state&gt; S...</text>
+              <rect x="290" y="20" width="90" height="34" rx="6" fill="#FFF1D6" stroke="#FF9600"/><text x="335" y="41" text-anchor="middle" fill="#B36200">&lt;q&gt; ins</text>
+              <rect x="386" y="20" width="118" height="34" rx="6" fill="#D7FFB8" stroke="#58A700"/><text x="445" y="41" text-anchor="middle" fill="#3F8700">&lt;opt&gt; o0 &lt;/opt&gt;</text>
+              <rect x="510" y="20" width="118" height="34" rx="6" fill="#D7FFB8" stroke="#58A700"/><text x="569" y="41" text-anchor="middle" fill="#3F8700">&lt;opt&gt; o1 &lt;/opt&gt;</text>
+              <rect x="634" y="20" width="96" height="34" rx="6" fill="#FFF8D6" stroke="#E5A400" stroke-width="2"/><text x="682" y="41" text-anchor="middle" fill="#996A00">&lt;decide&gt;</text>
+              <text x="742" y="41" fill="#777" font-size="10">无 lm_head!</text>
+            </g>
+
+            <!-- Col 1: PrefixCache -->
+            <rect x="16" y="84" width="214" height="178" rx="14" fill="#DDF4FF" stroke="#1CB0F6" stroke-width="2"/>
+            <text x="123" y="108" text-anchor="middle" fill="#0F76B0" font-size="12.5" font-weight="900">1. PrefixCache (LRU)</text>
+            <rect x="28" y="120" width="190" height="52" rx="8" fill="#fff" stroke="#1899D6"/>
+            <text x="38" y="140" fill="#0F76B0" font-size="11" font-weight="800">Attention KV Cache</text>
+            <text x="38" y="158" fill="#777" font-size="10" font-family="monospace">[1, kv_heads, Ls, d_h]</text>
+            <rect x="28" y="180" width="190" height="68" rx="8" fill="#F4E8FF" stroke="#A568CC"/>
+            <text x="38" y="200" fill="#7B3FA0" font-size="11" font-weight="800">DeltaNet 混合状态</text>
+            <text x="38" y="217" fill="#3C3C3C" font-size="10" font-family="monospace">• conv_states (短卷积)</text>
+            <text x="38" y="233" fill="#3C3C3C" font-size="10" font-family="monospace">• recurrent_states</text>
+
+            <path d="M234 173 L266 173" stroke="#1CB0F6" stroke-width="2.5"/>
+
+            <!-- Col 2: Branch Cloning -->
+            <rect x="270" y="84" width="210" height="178" rx="14" fill="#F4E8FF" stroke="#CE82FF" stroke-width="2"/>
+            <text x="375" y="108" text-anchor="middle" fill="#7B3FA0" font-size="12.5" font-weight="900">2. 状态复制 / 分支续跑</text>
+            <text x="375" y="128" text-anchor="middle" fill="#777" font-size="10" font-family="monospace">reorder_cache(zeros(chunk))</text>
+            <rect x="284" y="140" width="182" height="32" rx="7" fill="#D7FFB8" stroke="#58A700"/><text x="375" y="160" text-anchor="middle" fill="#3F8700" font-size="11" font-weight="800">Row 0: State → Q1 (Choice)</text>
+            <rect x="284" y="180" width="182" height="32" rx="7" fill="#DDF4FF" stroke="#1899D6"/><text x="375" y="200" text-anchor="middle" fill="#0F76B0" font-size="11" font-weight="800">Row 1: State → Q2 (Noul)</text>
+            <rect x="284" y="220" width="182" height="32" rx="7" fill="#FFF1D6" stroke="#D97E00"/><text x="375" y="240" text-anchor="middle" fill="#B36200" font-size="11" font-weight="800">Row 2: State → Q3 (Score)</text>
+
+            <path d="M484 173 L516 173" stroke="#CE82FF" stroke-width="2.5"/>
+
+            <!-- Col 3: PointerHead -->
+            <rect x="520" y="84" width="324" height="178" rx="14" fill="#FFF8D6" stroke="#FFC800" stroke-width="2.2"/>
+            <text x="682" y="108" text-anchor="middle" fill="#996A00" font-size="12.5" font-weight="900">3. Option Pointer Head (dp=256)</text>
+            <rect x="534" y="120" width="138" height="44" rx="8" fill="#D7FFB8" stroke="#58A700"/>
+            <text x="603" y="139" text-anchor="middle" fill="#3F8700" font-size="11" font-weight="800">H_opt (&lt;/opt&gt;)</text>
+            <text x="603" y="155" text-anchor="middle" fill="#3F8700" font-size="10" font-family="monospace">[ΣK, 2560]→W_K→[ΣK, 256]</text>
+            <rect x="690" y="120" width="138" height="44" rx="8" fill="#FFFFFF" stroke="#E5A400"/>
+            <text x="759" y="139" text-anchor="middle" fill="#996A00" font-size="11" font-weight="800">h_dec (&lt;decide&gt;)</text>
+            <text x="759" y="155" text-anchor="middle" fill="#996A00" font-size="10" font-family="monospace">[Q, 2560]→W_Q→[Q, 256]</text>
+
+            <path d="M603 166 L660 186" stroke="#58A700" stroke-width="2"/>
+            <path d="M759 166 L704 186" stroke="#E5A400" stroke-width="2"/>
+            <rect x="546" y="186" width="272" height="62" rx="10" fill="#58CC02" stroke="#58A700" stroke-width="2"/>
+            <text x="682" y="210" text-anchor="middle" fill="#fff" font-size="12" font-family="monospace" font-weight="900">z = (k · q).sum(-1) / √256 / T</text>
+            <text x="682" y="232" text-anchor="middle" fill="#D7FFB8" font-size="10.5" font-weight="800">一次 index_put_ + Softmax + 单次 CPU 同步 → JSON</text>
+          </svg>
+          <figcaption>图 4 · Kev 源码级架构：PrefixCache 存 KV+DeltaNet 状态 → 分支复制续跑 → PointerHead 动态点积打分</figcaption>
+        </figure>
+      </article>
+
+      <!-- CHAPTER 5: LAYA -->
+      <article class="chapter-card" id="ch-5">
+        <div class="ch-head">
+          <div>
+            <span class="ch-num">第 5 章 · 10 XP</span>
+            <h3>Laya（NandhaKishorM/laya）：轻量双向 Encoder + 隐藏“双头”设计</h3>
+          </div>
+          <button class="ch-check-btn" data-done="5" type="button">○ 标记已学</button>
+        </div>
+
+        <p>
+          如果说 Kev 是把大语言模型改造成决策器，那 <strong>Laya</strong>（Apache-2.0）就是彻底走了另一条极致轻量路线：<strong>干脆不用几十亿参数的 Decoder，改用 3～4 亿参数的双向编码器（ModernBERT-large 421M / mmBERT-base 322M）</strong>，单张老旧的 T4 显卡就能跑到 <strong>7.2ms/题</strong>！
+        </p>
+
+        <h4>通俗拆解 Laya 的五步工作流（核验自 <code>laya/common.py</code>）</h4>
+        <ol>
+          <li><strong>&lt;0.5ms 文字体系路由器</strong>：进门先扫一眼输入字符集——纯拉丁文走英文专家 <code>ModernBERT-large (421M)</code>，包含中文/日韩/非拉丁文自动切到多语专家 <code>mmBERT-base (322M)</code>。</li>
+          <li><strong>罕见的“问题 Head 在前、State 在后”拼装</strong>：与 Decoder 相反，Laya 拼出的序列是 <code>[CLS] choice question: 指令 [SEP] [MASK] 选项0 [MASK] 选项1 ... [SEP] State [SEP]</code>。每个选项前面故意插一个 <code>[MASK]</code> 当“打分锚点”。<strong>特别注意</strong>：Head 最多占 <code>192</code> token，剩下的 <code>room = max_len - len(head) - 1</code> 才留给 State——所以选项一多，State 尾部就可能被静默截断（超长文档需走 <code>predict_long()</code> 50% 重叠滑窗）。</li>
+          <li><strong>Parallel 选项去偏布局（<code>parallel_layout</code>）</strong>：作者在测试中发现，普通顺序拼法会让 5 个完全一模一样的选项产生高达 <code>3.59</code> 的 logit 偏差！于是设计了 <code>parallel_layout</code>：让所有 <code>[MASK] + opt</code> 共享同一起始 <code>position_ids</code>，并构造 <code>full_attention</code>（跨选项互盲）与按 <code>position_ids</code> 算距的 <code>sliding_attention</code> 双掩码。</li>
+          <li><strong>双向编码 → 注入题型向量 → 2 层独立 Transformer 决策头</strong>：双向编码器让 State 和每个选项“一眼互看全部上下文”，输出 <code>h</code> 后加上 <code>type_emb(qtype)</code>（区分 Choice/Score/Noul），再穿过 2 层额外的 <code>TransformerEncoder</code>，最后用 <code>torch.gather</code> 抓出所有 <code>[MASK]</code> 锚点送入 2 层 MLP <code>scorer</code> 吐出各选项分数。</li>
+          <li><strong>源码里的隐藏彩蛋：第二决策头 <code>act_head</code></strong>：Laya 不仅算出选项概率，还把 <code>[CLS]</code> 全局向量拼上 4 个不确定性特征 <code>[top1, top1-top2, 归一化熵, K/255]</code>，喂给第二个头 <code>act_head</code>，专门预测“这道题该自动执行还是弃权转人工”！</li>
+        </ol>
+
+        <!-- FIGURE 5: Laya Bidirectional Dual-Head Architecture -->
+        <figure class="diagram">
+          <svg viewBox="0 0 860 280" xmlns="http://www.w3.org/2000/svg">
+            <!-- Top Token Strip: Head BEFORE State -->
+            <rect x="16" y="12" width="828" height="54" rx="10" fill="#FFFFFF" stroke="#CECECE" stroke-width="1.8"/>
+            <text x="28" y="30" fill="#3F8700" font-size="11" font-weight="900">Head 在前 · State 在后</text>
+            <g font-family="monospace" font-size="10" font-weight="800">
+              <rect x="164" y="19" width="46" height="36" rx="6" fill="#FFF8D6" stroke="#E5A400"/><text x="187" y="41" text-anchor="middle" fill="#996A00">[CLS]</text>
+              <rect x="216" y="19" width="104" height="36" rx="6" fill="#DDF4FF" stroke="#1CB0F6"/><text x="268" y="41" text-anchor="middle" fill="#0F76B0">type: ins [SEP]</text>
+              <rect x="326" y="19" width="112" height="36" rx="6" fill="#D7FFB8" stroke="#58A700" stroke-width="1.8"/><text x="382" y="36" text-anchor="middle" fill="#3F8700">[MASK] opt0</text><text x="382" y="50" text-anchor="middle" fill="#B36200" font-size="9">pos=start</text>
+              <rect x="444" y="19" width="112" height="36" rx="6" fill="#D7FFB8" stroke="#58A700" stroke-width="1.8"/><text x="500" y="36" text-anchor="middle" fill="#3F8700">[MASK] opt1</text><text x="500" y="50" text-anchor="middle" fill="#B36200" font-size="9">pos=start (去偏)</text>
+              <rect x="562" y="19" width="44" height="36" rx="6" fill="#F2F5F7" stroke="#999"/><text x="584" y="41" text-anchor="middle" fill="#555">[SEP]</text>
+              <rect x="612" y="19" width="166" height="36" rx="6" fill="#FFF1D6" stroke="#FF9600"/><text x="695" y="41" text-anchor="middle" fill="#B36200">State[:room] [SEP]</text>
+              <text x="786" y="41" fill="#B81D1D" font-size="9.5">超长截断!</text>
+            </g>
+
+            <!-- Col 1: Script Router + Bi-Encoder -->
+            <rect x="16" y="84" width="222" height="180" rx="14" fill="#D7FFB8" stroke="#58CC02" stroke-width="2"/>
+            <text x="127" y="108" text-anchor="middle" fill="#3F8700" font-size="12.5" font-weight="900">1. 文字路由 + 双向编码</text>
+            <rect x="28" y="120" width="198" height="32" rx="8" fill="#FFF8D6" stroke="#E5A400"/><text x="127" y="140" text-anchor="middle" fill="#996A00" font-size="11" font-weight="800">&lt;0.5ms 字符集检测分流</text>
+            <rect x="28" y="160" width="95" height="44" rx="8" fill="#fff" stroke="#1899D6"/>
+            <text x="75" y="179" text-anchor="middle" fill="#0F76B0" font-size="10.5" font-weight="900">ModernBERT</text>
+            <text x="75" y="195" text-anchor="middle" fill="#777" font-size="9.5">421M · 英文</text>
+            <rect x="131" y="160" width="95" height="44" rx="8" fill="#fff" stroke="#58A700"/>
+            <text x="178" y="179" text-anchor="middle" fill="#3F8700" font-size="10.5" font-weight="900">mmBERT</text>
+            <text x="178" y="195" text-anchor="middle" fill="#777" font-size="9.5">322M · 多语</text>
+            <text x="127" y="226" text-anchor="middle" fill="#3F8700" font-size="10.5" font-weight="800">双向 Full + Sliding 双掩码</text>
+            <text x="127" y="246" text-anchor="middle" fill="#555" font-size="10">T4 单题 ~33ms · 批均 7.2ms</text>
+
+            <path d="M242 174 L274 174" stroke="#58CC02" stroke-width="2.5"/>
+
+            <!-- Col 2: type_emb + 2L Head -->
+            <rect x="278" y="84" width="222" height="180" rx="14" fill="#DDF4FF" stroke="#1CB0F6" stroke-width="2"/>
+            <text x="389" y="108" text-anchor="middle" fill="#0F76B0" font-size="12.5" font-weight="900">2. 题型嵌入 + 2 层 Head</text>
+            <rect x="292" y="122" width="194" height="40" rx="8" fill="#fff" stroke="#1899D6"/>
+            <text x="389" y="140" text-anchor="middle" fill="#0F76B0" font-size="11" font-family="monospace" font-weight="800">h += type_emb(qtype)</text>
+            <text x="389" y="154" text-anchor="middle" fill="#777" font-size="9.5">choice=0 / score=1 / noul=2</text>
+            <path d="M389 164 L389 180" stroke="#1899D6" stroke-width="2"/>
+            <rect x="292" y="182" width="194" height="66" rx="8" fill="#F4E8FF" stroke="#A568CC"/>
+            <text x="389" y="203" text-anchor="middle" fill="#7B3FA0" font-size="11.5" font-weight="900">2× TransformerEncoder</text>
+            <text x="389" y="221" text-anchor="middle" fill="#555" font-size="10">CPU 末层优化：只对 [CLS]</text>
+            <text x="389" y="236" text-anchor="middle" fill="#555" font-size="10">和 [MASK] 锚点计算 Query!</text>
+
+            <!-- Dual output split -->
+            <path d="M504 146 L542 134" stroke="#58CC02" stroke-width="2.4"/>
+            <path d="M504 202 L542 214" stroke="#FF9600" stroke-width="2.4"/>
+
+            <!-- Col 3 Top: Scorer Head -->
+            <rect x="546" y="84" width="298" height="84" rx="12" fill="#D7FFB8" stroke="#58A700" stroke-width="2"/>
+            <text x="560" y="106" fill="#3F8700" font-size="12" font-weight="900">头 1 · Scorer MLP（选项打分）</text>
+            <text x="560" y="126" fill="#1F2933" font-size="10.5" font-family="monospace">gather([MASK]) → LN→Linear→GELU→1</text>
+            <text x="560" y="146" fill="#3F8700" font-size="10.5" font-weight="800">÷ clamp(T_bucket, [0.5, 5.0]) → 概率分布</text>
+
+            <!-- Col 3 Bottom: Action Head -->
+            <rect x="546" y="180" width="298" height="84" rx="12" fill="#FFF1D6" stroke="#FF9600" stroke-width="2"/>
+            <text x="560" y="202" fill="#B36200" font-size="12" font-weight="900">头 2 · act_head（弃权/升级判定）</text>
+            <text x="560" y="222" fill="#1F2933" font-size="10.5" font-family="monospace">[CLS](d) ⊕ [top1, top1-top2, ent, K/255]</text>
+            <text x="560" y="242" fill="#B36200" font-size="10.5" font-weight="800">Linear(d+4, 256)→GELU→n_act (自动/转人)</text>
+          </svg>
+          <figcaption>图 5 · Laya 源码级架构：Head 前置布局 + Parallel 位置去偏 + 2 层决策头 + 隐藏的 act_head 行动头</figcaption>
+        </figure>
+      </article>
+
+      <!-- CHAPTER 6: DECIDER, OPENJEV-SGLANG, NIMBLE -->
+      <article class="chapter-card" id="ch-6">
+        <div class="ch-head">
+          <div>
+            <span class="ch-num">第 6 章 · 10 XP</span>
+            <h3>词表切片三剑客：Decider、openjev-sglang 与 Nimble 源码全解</h3>
+          </div>
+          <button class="ch-check-btn" data-done="6" type="button">○ 标记已学</button>
+        </div>
+
+        <p>
+          与 Kev（新建 Pointer Head）和 Laya（双向 Encoder）不同，<strong>Decider、openjev-sglang、Nimble</strong> 走的是第三条路：<strong>直接复用 Decoder 模型原有的 <code>lm_head</code>，但在读出时只截取那几个合法答案字母（如 <code>A/B/C/D</code>）对应的行向量做受限 Softmax</strong>。但它们在缓存布局和推理引擎上玩出了截然不同的花样：
+        </p>
+
+        <h4>① Decider（<code>Mapika/decider</code>）：不填答案单次多槽位 + Schema-First 缓存 + 形状分桶 CUDA Graph</h4>
+        <ul>
+          <li><strong>极简零特殊 Token 巧思</strong>：它把问题和选项直接写成自然文本，每题末尾留一个 <code>Answer k: (</code> 槽位，但<strong>绝不把任何答案字母插回序列里</strong>——所以一次标准因果前向就能把 N 个槽位全读出来，且槽位 k 永远看不到前面题目的答案！</li>
+          <li><strong>Schema-First 反向缓存绝活</strong>：当业务用<strong>同一套固定审核/打标规则扫一百万条文档</strong>时，把固定问题模板置顶放前缀、动态文档放后缀，Prefix Cache 命中率直接拉满 100%！</li>
+          <li><strong>榨干 GPU 的极客引擎（<code>decider/engine.py</code>）</strong>：
+            ① 初始化时把 151,936 行的 <code>lm_head</code> 预切片成仅 <strong>255 行单 Token 字母矩阵 <code>W [255, H]</code></strong>（缩小 600 倍）；
+            ② 右填充 + 因果层天生不需要传 <code>attention_mask</code>，直接把 <code>(B, T)</code> 归入固定桶捕获静态 <strong>CUDA Graph</strong>（图内算全序列 <code>[B, T, 255]</code>，图外 <code>read_slots()</code> 一次 Gather + 槽位温度缩放）；
+            ③ 替换慢速 cuDNN depthwise conv 为可融合的 <code>fused_causal_conv1d_fn</code>（省 ~11% 耗时），并主动关闭 Blackwell 显卡上有静默计算 bug 的 cuDNN SDPA。在公开基准 Decision Index 上拿到 <strong>ECE = 3.1</strong> 的超强校准成绩。</li>
+        </ul>
+
+        <!-- FIGURE 6: Decider Schema-First + Static CUDA Graph -->
+        <figure class="diagram">
+          <svg viewBox="0 0 860 225" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="16" width="236" height="192" rx="14" fill="#FFF8D6" stroke="#FFC800" stroke-width="2"/>
+            <text x="134" y="40" text-anchor="middle" fill="#996A00" font-size="12.5" font-weight="900">1. Schema-First 前缀布局</text>
+            <rect x="28" y="52" width="212" height="54" rx="8" fill="#58CC02" stroke="#58A700"/>
+            <text x="134" y="73" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">固定 Q1 + Q2 + 选项模板</text>
+            <text x="134" y="92" text-anchor="middle" fill="#D7FFB8" font-size="10">★ 置顶缓存 KV+DeltaNet 百万次复用</text>
+            <rect x="28" y="114" width="212" height="36" rx="8" fill="#DDF4FF" stroke="#1CB0F6"/>
+            <text x="134" y="136" text-anchor="middle" fill="#0F76B0" font-size="11" font-weight="800">Context: &lt;动态业务样本&gt;</text>
+            <rect x="28" y="158" width="212" height="38" rx="8" fill="#F4E8FF" stroke="#A568CC"/>
+            <text x="134" y="176" text-anchor="middle" fill="#7B3FA0" font-size="10.5" font-family="monospace" font-weight="800">Answer 1: (  \nAnswer 2: (</text>
+            <text x="134" y="191" text-anchor="middle" fill="#777" font-size="9.5">绝不填入前题答案 · 右填充无 Mask</text>
+
+            <path d="M256 112 L288 112" stroke="#FFC800" stroke-width="2.5"/>
+
+            <rect x="292" y="16" width="276" height="192" rx="14" fill="#DDF4FF" stroke="#1CB0F6" stroke-width="2"/>
+            <text x="430" y="40" text-anchor="middle" fill="#0F76B0" font-size="12.5" font-weight="900">2. 静态形状分桶 CUDA Graph</text>
+            <text x="430" y="59" text-anchor="middle" fill="#777" font-size="10" font-family="monospace">B∈{1..64} × T∈{64..2048} · torch.compile</text>
+            <rect x="306" y="72" width="248" height="46" rx="8" fill="#fff" stroke="#1899D6"/>
+            <text x="430" y="92" text-anchor="middle" fill="#1F2933" font-size="11" font-weight="800">Qwen3.5/MoE + fused_causal_conv1d</text>
+            <text x="430" y="109" text-anchor="middle" fill="#B81D1D" font-size="9.5">禁用 cuDNN SDPA (防 Blackwell 静默算错)</text>
+            <path d="M430 120 L430 136" stroke="#1899D6" stroke-width="2"/>
+            <rect x="306" y="138" width="248" height="56" rx="8" fill="#FFF1D6" stroke="#FF9600"/>
+            <text x="430" y="159" text-anchor="middle" fill="#B36200" font-size="11.5" font-family="monospace" font-weight="900">W = lm_head[letters]  [255, H]</text>
+            <text x="430" y="179" text-anchor="middle" fill="#555" font-size="10">F.linear(h, W) + softcap → [B, T, 255]</text>
+
+            <path d="M572 112 L604 112" stroke="#1CB0F6" stroke-width="2.5"/>
+
+            <rect x="608" y="16" width="236" height="192" rx="14" fill="#D7FFB8" stroke="#58CC02" stroke-width="2"/>
+            <text x="726" y="40" text-anchor="middle" fill="#3F8700" font-size="12.5" font-weight="900">3. 图外 read_slots() 校准</text>
+            <rect x="622" y="58" width="208" height="44" rx="8" fill="#fff" stroke="#58A700"/>
+            <text x="726" y="77" text-anchor="middle" fill="#1F2933" font-size="11" font-family="monospace" font-weight="800">lg = out[rows, slots]</text>
+            <text x="726" y="94" text-anchor="middle" fill="#777" font-size="9.5">单次 Gather 全部问题槽位</text>
+            <rect x="622" y="112" width="208" height="82" rx="8" fill="#58CC02" stroke="#58A700"/>
+            <text x="726" y="134" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="900">无效槽填 -inf → 温度缩放</text>
+            <text x="726" y="154" text-anchor="middle" fill="#D7FFB8" font-size="10.5" font-family="monospace">scaled_softmax(lg, slot_T)</text>
+            <text x="726" y="176" text-anchor="middle" fill="#FFF8D6" font-size="11" font-weight="900">Decision Index ECE 仅 3.1!</text>
+          </svg>
+          <figcaption>图 6 · Decider 架构：Schema-First 前缀缓存 + 静态 CUDA Graph 内 255 行字母投影 + 图外槽位校准</figcaption>
+        </figure>
+
+        <h4>② openjev-sglang（<code>ekzhang/openjev-sglang</code>）：零训练的“1 + N 预热并发”代理层</h4>
+        <p>
+          它<strong>一行模型权重都不训练</strong>，直接拿现成强模型（如 B200 上的 <code>Qwen3.6-35B-A3B-NVFP4</code>）配合 SGLang 0.5.19 Rust 前端实现 <code>/v1/systemone</code>（现已被 SGLang 原生合入官方 Decision Models API）：
+        </p>
+        <ul>
+          <li><strong>Call 0（先预热）</strong>：FastAPI 渲染原生 Chat Template（关思考），切出公共 <code>State</code> 前缀，先发 <strong>1 次 <code>max_new_tokens=1</code></strong> 写入 SGLang 的 <strong>RadixAttention 前缀树</strong>（并且特意附带 1 个无用 token 的 logprob 绕开 SGLang #34719 合批崩溃 bug），丢弃生成的字符。</li>
+          <li><strong>Calls 1..N（再并发）</strong>：紧接着并发发出 N 个 <code>prefix + suffix_i + "Answer:\n"</code> 请求，同样 <code>max_new_tokens=1</code>，配 <code>token_ids_logprob=[64 个单 Token 字母]</code> 与 <code>logprob_start_len=-1</code>（跳过 prompt logprob 重算），机会性命中 Radix 树缓存，拿到精确 logprob 后做稳定 Softmax。</li>
+        </ul>
+
+        <h4>③ Nimble（<code>bespokelabsai/nimble</code>）：Candidate CE LoRA，但 MLX 与 CUDA 藏着天壤之别！</h4>
+        <p>
+          Nimble 用对比合成数据对 Qwen3.5-9B 做 <strong>rank-16 LoRA Candidate CE</strong> 微调，离线 <code>merge_and_unload</code> 合并权重并用 <code>READY.json</code> SHA-256 自动绑定温度（如 v2 的 <code>T=2.179</code>）。它的读出极其干净——永远不跑 151K 全词表头，而是用 <code>candidate_projection</code> 只对候选几行做 FP32 矩阵乘（关闭 TF32）。
+          但翻开源码会发现<strong>两个后端差异巨大</strong>：
+        </p>
+        <ul>
+          <li><strong>Apple Silicon MLX（<code>parallel_scorer.py</code>）</strong>：先跑 1 次 State Prefill，再用 <code>broadcast_cache()</code> 把 Attention 的 <code>KVCache</code> 和 Qwen3.5 混合层的 <code>ArraysCache</code> 同步广播给所有问题后缀，最后把批内所有候选 token ID 取并集 <code>union</code> 一次投影！</li>
+          <li><strong>NVIDIA CUDA（<code>cuda_scorer.py</code>）</strong>：源码显式只支持 <code>independent</code> 模式，用 <code>for</code> 循环把每个字段带着完整 <code>State</code> 从头 <code>use_cache=False</code> 算一遍（不过支持 Accelerate CPU Offload 时通过 <code>physical_weight()</code> 直读权重切片）。</li>
+        </ul>
+
+        <!-- FIGURE 7: openjev-sglang vs Nimble Side-by-Side -->
+        <figure class="diagram">
+          <svg viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left: openjev-sglang -->
+            <rect x="14" y="14" width="408" height="222" rx="14" fill="#F4E8FF" stroke="#CE82FF" stroke-width="2"/>
+            <text x="218" y="38" text-anchor="middle" fill="#7B3FA0" font-size="13" font-weight="900">openjev-sglang（零训练 1 + N Radix Tree）</text>
+            <rect x="30" y="52" width="376" height="40" rx="8" fill="#fff" stroke="#A568CC"/>
+            <text x="218" y="70" text-anchor="middle" fill="#7B3FA0" font-size="11" font-weight="900">Call 0 Warmup: State Prefix (max_new_tokens=1 + 1 dummy lp)</text>
+            <text x="218" y="85" text-anchor="middle" fill="#777" font-size="9.5">种进 SGLang RadixAttention Tree + --mamba-radix-cache-strategy extra_buffer</text>
+
+            <path d="M218 94 L102 118" stroke="#A568CC" stroke-width="2"/>
+            <path d="M218 94 L218 118" stroke="#A568CC" stroke-width="2"/>
+            <path d="M218 94 L334 118" stroke="#A568CC" stroke-width="2"/>
+
+            <rect x="30" y="120" width="114" height="44" rx="8" fill="#DDF4FF" stroke="#1899D6"/><text x="87" y="139" text-anchor="middle" fill="#0F76B0" font-size="10.5" font-weight="800">Call 1 (并发)</text><text x="87" y="155" text-anchor="middle" fill="#555" font-size="9.5">Q1 · 1-tok lp</text>
+            <rect x="161" y="120" width="114" height="44" rx="8" fill="#DDF4FF" stroke="#1899D6"/><text x="218" y="139" text-anchor="middle" fill="#0F76B0" font-size="10.5" font-weight="800">Call 2 (并发)</text><text x="218" y="155" text-anchor="middle" fill="#555" font-size="9.5">Q2 · 1-tok lp</text>
+            <rect x="292" y="120" width="114" height="44" rx="8" fill="#DDF4FF" stroke="#1899D6"/><text x="349" y="139" text-anchor="middle" fill="#0F76B0" font-size="10.5" font-weight="800">Call N (并发)</text><text x="349" y="155" text-anchor="middle" fill="#555" font-size="9.5">QN · 1-tok lp</text>
+
+            <rect x="30" y="178" width="376" height="44" rx="8" fill="#D7FFB8" stroke="#58A700"/>
+            <text x="218" y="197" text-anchor="middle" fill="#3F8700" font-size="11" font-weight="900">丢弃采样文本 · 仅取 token_ids_logprob 做 Softmax</text>
+            <text x="218" y="213" text-anchor="middle" fill="#555" font-size="9.5">注意：Radix 是机会性缓存（高并发可能驱逐）；无内置 RLCD 校准</text>
+
+            <!-- Right: Nimble Dual Backend -->
+            <rect x="438" y="14" width="408" height="222" rx="14" fill="#FFF1D6" stroke="#FF9600" stroke-width="2"/>
+            <text x="642" y="38" text-anchor="middle" fill="#B36200" font-size="13" font-weight="900">Nimble（LoRA 合并 · MLX vs CUDA 双后端分叉）</text>
+
+            <rect x="454" y="52" width="376" height="74" rx="10" fill="#D7FFB8" stroke="#58A700" stroke-width="1.8"/>
+            <text x="466" y="72" fill="#3F8700" font-size="11.5" font-weight="900">✓ Apple Silicon MLX (parallel_scorer.py)</text>
+            <text x="466" y="91" fill="#1F2933" font-size="10.5">1× State Prefill → broadcast_cache(KVCache + ArraysCache)</text>
+            <text x="466" y="110" fill="#3F8700" font-size="10.5" font-weight="800">→ Batched Suffix → 候选 ID 并集 union 一次 FP32 投影</text>
+
+            <rect x="454" y="138" width="376" height="84" rx="10" fill="#FFDFE0" stroke="#EA2B2B" stroke-width="1.8"/>
+            <text x="466" y="158" fill="#B81D1D" font-size="11.5" font-weight="900">⚠️ NVIDIA CUDA (cuda_scorer.py)</text>
+            <text x="466" y="177" fill="#1F2933" font-size="10.5">仅支持 independent 模式：for 循环每题完整重算 State (use_cache=False)</text>
+            <text x="466" y="196" fill="#B81D1D" font-size="10.5" font-weight="800">亮点：allow_tf32=False + physical_weight() 兼容 Offload</text>
+            <text x="466" y="212" fill="#555" font-size="9.5">v2 通过 READY.json SHA-256 自动加载 T=2.179</text>
+          </svg>
+          <figcaption>图 7 · openjev-sglang 的 1+N Radix Cache 代理 vs. Nimble 的 MLX 广播与 CUDA 独立重算差异</figcaption>
+        </figure>
+
+        <!-- FIGURE 8: 5-Project GPU Execution Timeline -->
+        <figure class="diagram">
+          <svg viewBox="0 0 860 265" xmlns="http://www.w3.org/2000/svg">
+            <text x="20" y="24" fill="#1F2933" font-size="13" font-weight="900">同一请求（1 份 1K State + 4 道并行题）在五大项目里的真实 GPU 计算排布对比 →</text>
+            <g font-family="monospace" font-size="11" font-weight="800">
+              <!-- Row 1: Kev -->
+              <text x="20" y="58" fill="#B36200">Kev (Hybrid)</text>
+              <rect x="152" y="40" width="180" height="26" rx="6" fill="#DDF4FF" stroke="#1899D6" stroke-width="1.6"/><text x="242" y="57" text-anchor="middle" fill="#0F76B0">1× prefix(State) [LRU可免]</text>
+              <rect x="338" y="40" width="150" height="26" rx="6" fill="#FFF8D6" stroke="#E5A400" stroke-width="1.6"/><text x="413" y="57" text-anchor="middle" fill="#996A00">4×Branch + Pointer</text>
+
+              <!-- Row 2: Laya -->
+              <text x="20" y="96" fill="#3F8700">Laya (0.4B)</text>
+              <rect x="152" y="78" width="26" height="26" rx="6" fill="#FFF8D6" stroke="#E5A400"/><text x="165" y="95" text-anchor="middle" fill="#996A00">R</text>
+              <rect x="184" y="78" width="128" height="26" rx="6" fill="#D7FFB8" stroke="#58A700" stroke-width="1.6"/><text x="248" y="95" text-anchor="middle" fill="#3F8700">Bi-Enc Batch(4)</text>
+              <rect x="318" y="78" width="66" height="26" rx="6" fill="#F4E8FF" stroke="#A568CC"/><text x="351" y="95" text-anchor="middle" fill="#7B3FA0">2L+act</text>
+
+              <!-- Row 3: Decider -->
+              <text x="20" y="134" fill="#0F76B0">Decider</text>
+              <rect x="152" y="116" width="236" height="26" rx="6" fill="#DDF4FF" stroke="#1899D6" stroke-width="1.6"/><text x="270" y="133" text-anchor="middle" fill="#0F76B0">1× 静态 CUDA Graph (State+4槽 W[255])</text>
+              <rect x="394" y="116" width="84" height="26" rx="6" fill="#D7FFB8" stroke="#58A700"/><text x="436" y="133" text-anchor="middle" fill="#3F8700">read_slots</text>
+
+              <!-- Row 4: openjev-sglang -->
+              <text x="20" y="172" fill="#7B3FA0">openjev-sglang</text>
+              <rect x="152" y="154" width="186" height="26" rx="6" fill="#DDF4FF" stroke="#1899D6"/><text x="245" y="171" text-anchor="middle" fill="#0F76B0">Call 0 Warmup → Radix</text>
+              <rect x="344" y="154" width="182" height="26" rx="6" fill="#F4E8FF" stroke="#A568CC" stroke-width="1.6"/><text x="435" y="171" text-anchor="middle" fill="#7B3FA0">4× 并发 1-tok HTTP</text>
+
+              <!-- Row 5: Nimble MLX -->
+              <text x="20" y="210" fill="#0F76B0">Nimble (MLX)</text>
+              <rect x="152" y="192" width="180" height="26" rx="6" fill="#DDF4FF" stroke="#1899D6"/><text x="242" y="209" text-anchor="middle" fill="#0F76B0">1× State Prefill</text>
+              <rect x="338" y="192" width="36" height="26" rx="6" fill="#D7FFB8" stroke="#58A700"/><text x="356" y="209" text-anchor="middle" fill="#3F8700">BC</text>
+              <rect x="380" y="192" width="144" height="26" rx="6" fill="#FFF1D6" stroke="#D97E00"/><text x="452" y="209" text-anchor="middle" fill="#B36200">4×Suffix+Union FP32</text>
+
+              <!-- Row 6: Nimble CUDA -->
+              <text x="20" y="248" fill="#B81D1D">Nimble (CUDA)</text>
+              <rect x="152" y="230" width="162" height="26" rx="6" fill="#FFDFE0" stroke="#EA2B2B"/><text x="233" y="247" text-anchor="middle" fill="#B81D1D">Full State+Q1</text>
+              <rect x="320" y="230" width="162" height="26" rx="6" fill="#FFDFE0" stroke="#EA2B2B"/><text x="401" y="247" text-anchor="middle" fill="#B81D1D">Full State+Q2</text>
+              <rect x="488" y="230" width="162" height="26" rx="6" fill="#FFDFE0" stroke="#EA2B2B"/><text x="569" y="247" text-anchor="middle" fill="#B81D1D">Full State+Q3</text>
+              <rect x="656" y="230" width="162" height="26" rx="6" fill="#FFDFE0" stroke="#EA2B2B"/><text x="737" y="247" text-anchor="middle" fill="#B81D1D">Full State+Q4</text>
+            </g>
+          </svg>
+          <figcaption>图 8 · 同一条 1K State + 4 题请求在五大开源项目 6 条后端路径上的真实 GPU 执行时间轴对比</figcaption>
+        </figure>
+      </article>
+
+      <!-- QUIZ 2 -->
+      <div class="quiz-card" data-quiz="q2" data-ans="1">
+        <div class="quiz-head">
+          <span class="quiz-badge">🏆 第二篇闯关测验 · +50 XP</span>
+          <span style="font-size:12.5px; color:var(--muted); font-weight:700;">检验五大架构源码差异</span>
+        </div>
+        <div class="quiz-q">关于 Kev、Laya、Decider、openjev-sglang 与 Nimble 的源码实现，以下哪一项描述是<strong>准确</strong>的？</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" data-idx="0" type="button">A. Kev 内部依赖 vLLM 托管，通过给 Qwen3.5 的 Gated DeltaNet 层传 4D 块对角 Mask 实现单次多题并行</button>
+          <button class="quiz-opt" data-idx="1" type="button">B. Laya 把问题和选项 Head 放在 State 前面，且除了选项打分头外还藏有一个拼接 4 维分布特征的 act_head</button>
+          <button class="quiz-opt" data-idx="2" type="button">C. Nimble 的 CUDA 后端与 MLX 后端一样，通过 broadcast_cache 复用一次 State Prefill</button>
+          <button class="quiz-opt" data-idx="3" type="button">D. Decider 在单次前向中每算完一道题就把预测出的字母插入序列，以便下一题参考前面题目的结论</button>
+        </div>
+        <div class="quiz-fb"></div>
+      </div>
+    </section>
+
+    <!-- ==================== UNIT 3: TRAINING, SCORE LOSS & RLCD ==================== -->
+    <section class="theme-purple">
+      <div class="unit-banner">
+        <div>
+          <div class="u-kicker">UNIT 3 · 训练方法、Score Loss 与 RLCD 校准</div>
+          <h2>第三篇：如何训练出既判得准、又“诚实”的决策模型？</h2>
+          <p>彻底抛弃 Next-Token Prediction 与 RLHF：掌握 Candidate CE、有序 Score 组合 Loss、防捷径数据工程与 RLCD 校准强化学习。</p>
+        </div>
+        <span style="font-size:2rem;">🧠</span>
+      </div>
+
+      <!-- CHAPTER 7: SFT & SCORE LOSS -->
+      <article class="chapter-card" id="ch-7">
+        <div class="ch-head">
+          <div>
+            <span class="ch-num">第 7 章 · 10 XP</span>
+            <h3>判别式多任务 SFT：Score 组合 Loss 推导与防捷径数据工程</h3>
+          </div>
+          <button class="ch-check-btn" data-done="7" type="button">○ 标记已学</button>
+        </div>
+
+        <p>
+          训练决策模型时，<strong>不再包含传统的 Next-Token Prediction（文本续写）损失</strong>，而是直接在候选项概率分布上做判别式优化。
+          其中 <code>Choice</code> 用候选项交叉熵，<code>Noul</code> 用二元交叉熵（BCE），而最有讲究的是 <strong><code>Score</code>（有序评分）</strong> 的 Loss 设计。
+        </p>
+
+        <h4>为什么 Score 不能只用普通分类 CE，也不能只用回归 MSE？</h4>
+        <ul>
+          <li><strong>只用普通多分类 CE（<code>-log p(y*)</code>）→ 盲视“距离”</strong>：假设 5 个风险等级 `0..4`，真实标签为 <code>y* = 3</code>。预测 A（猜错在相邻 Lv.2：<code>[0, 0, 0.8, 0.2, 0]</code>）与预测 B（错猜到安全 Lv.0：<code>[0.8, 0, 0, 0.2, 0]</code>）的 <strong><code>L_CE</code> 完全相同（都是 <code>1.609</code>）</strong>！CE 根本不知道 Lv.0 比 Lv.2 离谱得多。</li>
+          <li><strong>只用标量回归（MSE/L1）→ 丢失分布与尾部风险</strong>：只预测一个均分 `2.0`，业务根本分不清它是“100% 是 Lv.2”还是“50% Lv.0 + 50% Lv.4（高危！）”。</li>
+        </ul>
+
+        <h4>解法：离散分布 + 三项组合 Loss（以 Qwen-Audio-Jev 论文配方为例）</h4>
+        <div class="math-block">
+          <div class="math-row">
+            <span><strong><i>L</i><sub>score</sub></strong> = <i>L</i><sub>CE</sub> + 0.25 · <i>L</i><sub>CDF</sub> + 0.10 · <i>L</i><sub>mean</sub></span>
+          </div>
+          <div class="math-row" style="margin-top:6px; font-size:0.96rem;">
+            <span><i>L</i><sub>CDF</sub> = ∑<sub><i>m</i>=0</sub><sup><i>K</i>−2</sup> (<i>F</i><sub>pred</sub>(<i>m</i>) − <i>F</i><sub>true</sub>(<i>m</i>))² ,</span>
+            <span style="margin-left:10px;"><i>L</i><sub>mean</sub> = SmoothL1(∑<sub><i>k</i></sub> <i>k</i>·<i>p</i><sub><i>k</i></sub> − <i>y</i>*)</span>
+          </div>
+          <div class="math-cap">
+            • <strong>L_CE (1.0)</strong>：强力把概率聚拢到真实档位（支持硬标签或多人标注软分布）。<br/>
+            • <strong>L_CDF / RPS (0.25)</strong>：把预测和真实概率做前缀累加得累计分布函数 <code>F(m)</code> 再求平方差——跨过几道等级门槛，错误概率就被惩罚几次！且它本身是<strong>严格恰当评分规则</strong>，同时推动校准。<br/>
+            • <strong>L_mean (0.10)</strong>：用 SmoothL1 对齐最终返回的连续期望分（权重必须小，防止用双峰分布投机凑均值）。
+          </div>
+        </div>
+
+        <!-- FIGURE 9: Score Loss Worked Example (Predict A vs B) -->
+        <figure class="diagram">
+          <svg viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left: Prediction A (Near miss at Lv.2) -->
+            <rect x="14" y="14" width="406" height="222" rx="14" fill="#DDF4FF" stroke="#1CB0F6" stroke-width="2"/>
+            <text x="30" y="38" fill="#0F76B0" font-size="12.5" font-weight="900">预测 A（近邻微偏：80% 猜 Lv.2，真值 y*=3）</text>
+            <!-- Bars -->
+            <g font-family="monospace" font-size="10.5" font-weight="800">
+              <line x1="42" y1="168" x2="394" y2="168" stroke="#98B0BC" stroke-width="1.5"/>
+              <rect x="54" y="166" width="44" height="2" fill="#1CB0F6"/><text x="76" y="184" text-anchor="middle" fill="#555">Lv.0</text>
+              <rect x="124" y="166" width="44" height="2" fill="#1CB0F6"/><text x="146" y="184" text-anchor="middle" fill="#555">Lv.1</text>
+              <rect x="194" y="80" width="44" height="88" rx="4" fill="#1CB0F6"/><text x="216" y="73" text-anchor="middle" fill="#0F76B0">0.80</text><text x="216" y="184" text-anchor="middle" fill="#0F76B0">Lv.2</text>
+              <rect x="264" y="146" width="44" height="22" rx="4" fill="#58CC02" stroke="#3F8700" stroke-width="2"/><text x="286" y="139" text-anchor="middle" fill="#3F8700">0.20*</text><text x="286" y="184" text-anchor="middle" fill="#3F8700">Lv.3★</text>
+              <rect x="334" y="166" width="44" height="2" fill="#1CB0F6"/><text x="356" y="184" text-anchor="middle" fill="#555">Lv.4</text>
+              <!-- CDF error box (only 1 gap at m=2!) -->
+              <rect x="194" y="54" width="66" height="14" rx="4" fill="#CE82FF"/><text x="227" y="64" text-anchor="middle" fill="#fff" font-size="9">仅跨1道门槛</text>
+            </g>
+            <rect x="28" y="196" width="378" height="28" rx="7" fill="#fff" stroke="#1899D6"/>
+            <text x="217" y="214" text-anchor="middle" fill="#1F2933" font-size="11.5" font-family="monospace" font-weight="900">L_CE = 1.61  |  L_CDF = 0.8² = 0.64 (轻罚)</text>
+
+            <!-- Right: Prediction B (Catastrophic miss at Lv.0) -->
+            <rect x="440" y="14" width="406" height="222" rx="14" fill="#FFDFE0" stroke="#FF4B4B" stroke-width="2"/>
+            <text x="456" y="38" fill="#B81D1D" font-size="12.5" font-weight="900">预测 B（极端漏放：80% 猜 Lv.0，真值 y*=3）</text>
+            <g font-family="monospace" font-size="10.5" font-weight="800">
+              <line x1="468" y1="168" x2="820" y2="168" stroke="#98B0BC" stroke-width="1.5"/>
+              <rect x="480" y="80" width="44" height="88" rx="4" fill="#FF4B4B"/><text x="502" y="73" text-anchor="middle" fill="#B81D1D">0.80</text><text x="502" y="184" text-anchor="middle" fill="#B81D1D">Lv.0</text>
+              <rect x="550" y="166" width="44" height="2" fill="#FF4B4B"/><text x="572" y="184" text-anchor="middle" fill="#555">Lv.1</text>
+              <rect x="620" y="166" width="44" height="2" fill="#FF4B4B"/><text x="642" y="184" text-anchor="middle" fill="#555">Lv.2</text>
+              <rect x="690" y="146" width="44" height="22" rx="4" fill="#58CC02" stroke="#3F8700" stroke-width="2"/><text x="712" y="139" text-anchor="middle" fill="#3F8700">0.20*</text><text x="712" y="184" text-anchor="middle" fill="#3F8700">Lv.3★</text>
+              <rect x="760" y="166" width="44" height="2" fill="#FF4B4B"/><text x="782" y="184" text-anchor="middle" fill="#555">Lv.4</text>
+              <!-- CDF error spans 3 thresholds! -->
+              <rect x="480" y="54" width="206" height="14" rx="4" fill="#EA2B2B"/><text x="583" y="64" text-anchor="middle" fill="#fff" font-size="9">连跨 3 道门槛 (m=0,1,2) 连续惩罚 3 次!</text>
+            </g>
+            <rect x="454" y="196" width="378" height="28" rx="7" fill="#fff" stroke="#EA2B2B"/>
+            <text x="643" y="214" text-anchor="middle" fill="#B81D1D" font-size="11.5" font-family="monospace" font-weight="900">L_CE = 1.61 (盲视!) | L_CDF = 3×0.8² = 1.92 (3倍重罚!)</text>
+          </svg>
+          <figcaption>图 9 · 手算验证 Score Loss：L_CE 对近邻微偏与极端漏放一视同仁，L_CDF（RPS）按跨越门槛数成倍惩罚</figcaption>
+        </figure>
+
+        <h4>数据工程比模型名更重要：三大防捷径策略</h4>
+        <div class="grid-3">
+          <div class="mini-card">
+            <h5>🔀 选项乱序 + 对称 KL</h5>
+            <p>训练时动态打乱 Choice 选项与真值索引，彻底消除「偏爱第一项」的位置偏差；进阶可加不同排列间的对称 KL 约束。</p>
+          </div>
+          <div class="mini-card">
+            <h5>🧪 反事实最小对照（Kev / Nimble）</h5>
+            <p>Kev 故意删掉正确选项让 <code>None of the above</code> 成为真值，防见 None 就选；Nimble 只改 ≤8 个词翻转焦点事实，并删句验漏。</p>
+          </div>
+          <div class="mini-card">
+            <h5>🔒 Group-level 防泄漏切分</h5>
+            <p>同一原始工单、图片 pHash 近邻或同一 source family 派生的所有样本，必须绑定 <code>group_id</code> 落入同一个 split（Train / Calib / Test）。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 8: RLCD & CALIBRATION -->
+      <article class="chapter-card" id="ch-8">
+        <div class="ch-head">
+          <div>
+            <span class="ch-num">第 8 章 · 10 XP</span>
+            <h3>RLCD（校准决策强化学习）与温度校准：如何逼模型说真话？</h3>
+          </div>
+          <button class="ch-check-btn" data-done="8" type="button">○ 标记已学</button>
+        </div>
+
+        <p>
+          只用交叉熵（CE）或 RLHF 训出来的模型有一个致命通病——<strong>过度自信（Overconfidence）</strong>：因为只要模型答对，CE 梯度就会持续把正确项 logit 推向 <code>+∞</code>，导致模型明明只有 70% 把握，却标出 98% 的概率。如果模型不诚实，代码就无法靠概率阈值区分“自动放行”和“转人工”。
+        </p>
+
+        <h4>1. 为什么 Proper Scoring Rule（严格恰当评分规则）能逼模型说真话？</h4>
+        <p>
+          设一类模糊工单客观上有 <code>p* = 70%</code> 的概率需要人工介入，模型向你汇报概率 <code>q</code>：
+        </p>
+        <ul>
+          <li>如果只奖励「猜对给 +1、猜错给 0」，模型永远会报 <code>q = 1.0</code>（装极度自信）来最大化命中率；</li>
+          <li>如果奖励改用 <strong>负 Brier Score</strong>：<code>𝔼[R(q)] = −[ p*(1−q)² + (1−p*)q² ]</code>，求导令其为 0，<strong>唯一最大值严格落在 <code>q = p* = 0.70</code></strong>！虚报 0.95 反而得分更低！</li>
+        </ul>
+
+        <!-- FIGURE 10: Reliability Diagram + Brier Peak + Contextual Bandit RLCD -->
+        <figure class="diagram">
+          <svg viewBox="0 0 860 275" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left: Reliability Diagram -->
+            <rect x="14" y="14" width="268" height="246" rx="14" fill="#FFFFFF" stroke="#CECECE" stroke-width="1.8"/>
+            <text x="148" y="36" text-anchor="middle" fill="#1F2933" font-size="12" font-weight="900">A. 可靠性曲线 (Reliability Diagram)</text>
+            <g transform="translate(46, 52)">
+              <line x1="0" y1="160" x2="205" y2="160" stroke="#777" stroke-width="1.5"/>
+              <line x1="0" y1="0" x2="0" y2="160" stroke="#777" stroke-width="1.5"/>
+              <!-- Perfect diagonal -->
+              <line x1="0" y1="160" x2="200" y2="0" stroke="#58CC02" stroke-width="2.2" stroke-dasharray="6 4"/>
+              <!-- Overconfident red S-curve below diagonal -->
+              <path d="M0 160 Q70 135, 130 92 T200 28" fill="none" stroke="#FF4B4B" stroke-width="3"/>
+              <!-- Calibrated green curve hugging diagonal -->
+              <path d="M0 160 Q85 95, 140 50 T200 4" fill="none" stroke="#58A700" stroke-width="2.6"/>
+              <text x="108" y="20" fill="#3F8700" font-size="10" font-weight="900">理想/RLCD (y = x)</text>
+              <text x="96" y="138" fill="#B81D1D" font-size="10" font-weight="900">过度自信 SFT/RLHF</text>
+              <text x="102" y="178" text-anchor="middle" fill="#777" font-size="10">汇报概率 →</text>
+              <text x="-8" y="8" text-anchor="end" fill="#777" font-size="9.5">1.0</text>
+              <text x="-8" y="162" text-anchor="end" fill="#777" font-size="9.5">0</text>
+            </g>
+
+            <!-- Middle: Brier Expected Reward Peak at q = p* = 0.70 -->
+            <rect x="296" y="14" width="268" height="246" rx="14" fill="#FFFFFF" stroke="#CECECE" stroke-width="1.8"/>
+            <text x="430" y="36" text-anchor="middle" fill="#1F2933" font-size="12" font-weight="900">B. Brier 期望奖励在 q = p* 取唯一峰值</text>
+            <g transform="translate(328, 52)">
+              <line x1="0" y1="160" x2="205" y2="160" stroke="#777" stroke-width="1.5"/>
+              <line x1="0" y1="0" x2="0" y2="160" stroke="#777" stroke-width="1.5"/>
+              <!-- Parabola peaking at x=140 (0.70), y=32 -->
+              <path d="M0 156 Q70 50, 140 30 Q175 24, 200 56" fill="none" stroke="#1CB0F6" stroke-width="3"/>
+              <line x1="140" y1="30" x2="140" y2="160" stroke="#58CC02" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <circle cx="140" cy="30" r="6" fill="#58CC02"/>
+              <circle cx="190" cy="48" r="5" fill="#FF4B4B"/>
+              <text x="136" y="18" text-anchor="middle" fill="#3F8700" font-size="10.5" font-weight="900">诚实峰值 q=0.70</text>
+              <text x="192" y="72" text-anchor="end" fill="#B81D1D" font-size="9.5" font-weight="800">虚报0.95反而扣分!</text>
+              <text x="102" y="178" text-anchor="middle" fill="#777" font-size="10">模型汇报概率 q →</text>
+            </g>
+
+            <!-- Right: Single-Step Contextual Bandit RLCD (Qwen-Audio-Jev) -->
+            <rect x="578" y="14" width="268" height="246" rx="14" fill="#F4E8FF" stroke="#CE82FF" stroke-width="2"/>
+            <text x="712" y="36" text-anchor="middle" fill="#7B3FA0" font-size="12" font-weight="900">C. 单步 Bandit RLCD (Qwen-Audio-Jev)</text>
+            <rect x="592" y="48" width="240" height="40" rx="8" fill="#fff" stroke="#A568CC"/>
+            <text x="602" y="65" fill="#7B3FA0" font-size="10.5" font-weight="900">1. 1 次前向得 p(a)，混 ε=0.05 探索</text>
+            <text x="602" y="81" fill="#555" font-size="9.5" font-family="monospace">μ(a) = 0.95·p(a) + 0.05/K</text>
+            <rect x="592" y="96" width="240" height="36" rx="8" fill="#fff" stroke="#A568CC"/>
+            <text x="602" y="113" fill="#0F76B0" font-size="10.5" font-weight="900">2. 从 μ(a) 采样 M=32 动作 (零重算!)</text>
+            <text x="602" y="126" fill="#555" font-size="9.5">全部动作共享同一次 Backbone 前向</text>
+            <rect x="592" y="140" width="240" height="44" rx="8" fill="#fff" stroke="#58A700"/>
+            <text x="602" y="158" fill="#3F8700" font-size="10.5" font-weight="900">3. 适当评分奖励 + 留一法基线 (LOO)</text>
+            <text x="602" y="175" fill="#555" font-size="9.5" font-family="monospace">R = -Brier - 0.25·RPS(score)</text>
+            <rect x="592" y="192" width="240" height="54" rx="8" fill="#58CC02" stroke="#58A700"/>
+            <text x="602" y="211" fill="#fff" font-size="10.5" font-weight="900">4. 重要性修正策略梯度 (REINFORCE)</text>
+            <text x="602" y="229" fill="#D7FFB8" font-size="9.5" font-family="monospace">L = -mean(sg[p/μ · A] · log p(a))</text>
+          </svg>
+          <figcaption>图 10 · 概率校准的数学直觉：可靠性曲线、Brier 严格恰当评分峰值与单步 Contextual Bandit RLCD 闭环</figcaption>
+        </figure>
+
+        <div class="duo-tip gold">
+          <span class="tip-ico">💡</span>
+          <div class="tip-body">
+            <strong>工业界四阶段实战配方（不要一上来就盲目复刻闭源 RLCD）：</strong><br/>
+            <code>Stage 0</code> 先测 Zero-shot 候选 logits 基线 →
+            <code>Stage 1</code> 若不达标，做 <strong>Candidate CE + rank-16 LoRA</strong>（重心全投在真实双审数据 + 反事实样本 + 分组防泄漏）→
+            <code>Stage 2</code> 冻结权重，在<strong>独立 Held-out 校准集</strong>上拟合温度 <code>T</code>（如 Kev-4B 拟合出 <code>2.41</code>）→
+            <code>Stage 3</code> 上线 Shadow Mode 回流高置信误判重训并重校准；大规模多任务再上 Bandit RLCD。
+          </div>
+        </div>
+      </article>
+
+      <!-- QUIZ 3 -->
+      <div class="quiz-card" data-quiz="q3" data-ans="0">
+        <div class="quiz-head">
+          <span class="quiz-badge">🏆 第三篇闯关测验 · +50 XP</span>
+          <span style="font-size:12.5px; color:var(--muted); font-weight:700;">检验 Score Loss 与校准核心数学</span>
+        </div>
+        <div class="quiz-q">在训练 Score 模型（等级 0~4，真值 y*=3）时，为什么要额外加上 <code>L_CDF</code>（Ranked Probability Score），并且在推理后做温度校准 <code>softmax(z / T)</code>？</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" data-idx="0" type="button">A. L_CDF 能按跨越的等级门槛数加重远距离错判惩罚；温度 T (&gt;1) 不改变 argmax 排名，却能压低过度自信使概率逼近真实命中率</button>
+          <button class="quiz-opt" data-idx="1" type="button">B. L_CDF 可以把多分类直接变成单标量回归从而省去 Softmax；温度 T 专门用来提升模型的 argmax 准确率</button>
+          <button class="quiz-opt" data-idx="2" type="button">C. L_CDF 只在没有真实标签时使用；温度 T 越小（如 0.1）概率分布越诚实、校准越好</button>
+          <button class="quiz-opt" data-idx="3" type="button">D. 只要用了普通 Cross-Entropy 就天然具备有序感知和完美校准，加 L_CDF 和温度 T 只是为了加快推理</button>
+        </div>
+        <div class="quiz-fb"></div>
+      </div>
+    </section>
+
+    <!-- ==================== UNIT 4: EVALUATION & ENGINEERING ==================== -->
+    <section class="theme-orange">
+      <div class="unit-banner">
+        <div>
+          <div class="u-kicker">UNIT 4 · 评测体系、能力边界与工程落地</div>
+          <h2>第四篇：别盲信宣传——六维评测、真实边界与选型决策树</h2>
+          <p>看懂公开基准 Decision Index，避开六大生产暗坑，并把决策模型安全嵌入你的业务与 Agent 控制环。</p>
+        </div>
+        <span style="font-size:2rem;">🛡️</span>
+      </div>
+
+      <!-- CHAPTER 9: EVALUATION & BOUNDARIES -->
+      <article class="chapter-card" id="ch-9">
+        <div class="ch-head">
+          <div>
+            <span class="ch-num">第 9 章 · 10 XP</span>
+            <h3>六维评测体系与真实能力边界（Decision Index 怎么读？）</h3>
+          </div>
+          <button class="ch-check-btn" data-done="9" type="button">○ 标记已学</button>
+        </div>
+
+        <p>
+          独立公开基准 <strong>Decision Index v0.1</strong> 汇集了 132,422 个请求、37 个静态测试集（19 个核心计入指数，覆盖知识推理、语言理解、检索分类、工具自动化、人文判断五大域）。看懂这张表就能看清“机制能复现 ≠ 质量能复现”：
+        </p>
+
+        <div class="table-wrap">
+          <table class="duo-table">
+            <thead>
+              <tr><th>模型</th><th>Decision Index ↑</th><th>ECE ↓（校准误差）</th><th>Answered 覆盖</th><th>核心解读</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>TypeSafe Jev 1.13</strong></td><td><strong>59.5</strong></td><td>6.5</td><td>100%</td><td>早期综合质量标杆，但并非校准第一</td></tr>
+              <tr><td><strong>Decider 35B-A3B</strong></td><td>54.3</td><td><strong>3.1</strong></td><td>100%</td><td>全链路训练 + 独立温度拟合，校准极强</td></tr>
+              <tr><td><strong>Kev 9B</strong></td><td>50.5</td><td>16.4</td><td>100%</td><td>Pointer Head + 反事实架构参考价值极高</td></tr>
+              <tr><td><strong>Nimble 9B (v1)</strong></td><td>34.2</td><td>20.8</td><td>69.4%</td><td>窄合成 324 题 90% 不可外推（后续 v4.1-max 27B 升至 70.0）</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>必须牢记的六大真实能力边界</h4>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h5>1. 「零类型错误」≠「不会判错」</h5>
+            <p>Schema 锁定只保证输出合法。如果 Choice 忘了放 <code>other / unknown / escalate</code>，模型即使看不懂也会高置信度硬挑一个错项。</p>
+          </div>
+          <div class="mini-card">
+            <h5>2. 明确短板：别拿它做 System Two</h5>
+            <p>官方与实测均表明其弱于<strong>精确算术/计数、日期比较、多重否定、长链多跳推理与强提示词注入</strong>。确定性规则和算术必须留在代码里！</p>
+          </div>
+          <div class="mini-card">
+            <h5>3. 选项顺序敏感 &amp; 逻辑非恒等</h5>
+            <p>重排 Choice 选项可能导致 10%～16% 边界样本翻转；分开问 <code>P(A)</code> 和 <code>P(非A)</code> 不保证相加为 1——互斥命题应放入同一道 Choice。</p>
+          </div>
+          <div class="mini-card">
+            <h5>4. 阈值必须与“底座版本 + 措辞”绑定</h5>
+            <p>模型别名（如 <code>*-latest</code>）静默升级底座，或微调问句措辞后，<strong>旧阈值立刻作废</strong>！生产环境必须固定版本并随底座重跑语料重新冻结阈值。</p>
+          </div>
+        </div>
+
+        <p style="margin-top:12px;">
+          因此，上线评测绝不能只报一个 Accuracy，而必须覆盖<strong>六维指标</strong>：
+          ① <strong>质量</strong>（Macro-F1 / AUROC / 混淆矩阵）；
+          ② <strong>校准</strong>（ECE / Brier / <code>P≥0.95</code> 高置信错误率）；
+          ③ <strong>覆盖</strong>（超长/空输出/OOS 拒答率，严禁静默过滤）；
+          ④ <strong>鲁棒性</strong>（选项打乱一致性 / 同义改写 / 重复运行方差）；
+          ⑤ <strong>业务代价</strong>（误杀 vs 漏放期望损失、人工升级率）；
+          ⑥ <strong>性能</strong>（冷/热 Prefix Cache 下的 P50/P95 与每千次成本）。
+        </p>
+      </article>
+
+      <!-- CHAPTER 10: PATTERNS & DECISION TREE -->
+      <article class="chapter-card" id="ch-10">
+        <div class="ch-head">
+          <div>
+            <span class="ch-num">第 10 章 · 10 XP</span>
+            <h3>五大高频工程模式与上线门禁决策树</h3>
+          </div>
+          <button class="ch-check-btn" data-done="10" type="button">○ 标记已学</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="mini-card">
+            <h5>🔀 1. Agent 权限门控 &amp; 级联模型路由</h5>
+            <p>把工具调用前审批（<code>allow / ask / deny</code>，且 deny 坍缩为 ask 升级给人）与消息难度分级路由（简单走小模型、难走旗舰）交给 System One，延迟砍半、成本降一两个数量级。</p>
+          </div>
+          <div class="mini-card">
+            <h5>🛡️ 2. 内容审核：Router 与严重度 Score 分离</h5>
+            <p>Router（Choice）只负责决定进哪条规则队列；处置/风险打分（Score）独立运行，线上用<strong>尾部风险概率 <code>P(level ≥ 3)</code></strong> 卡三段式阈值（自动放行 / 复核 / 拦截），高危不可逆动作保留人工。</p>
+          </div>
+          <div class="mini-card">
+            <h5>🔍 3. RAG / Agent 记忆候选重排</h5>
+            <p>先用 BM25 或向量召回 Top-50 候选，再用 System One 对每条候选并行打 <code>Noul/Score</code> 相关性分，兼顾毫秒级延迟与细粒度语义判断。</p>
+          </div>
+          <div class="mini-card">
+            <h5>⚡ 4. Cache 友好输入组织法</h5>
+            <p>将固定不变的业务规则、背景与评分标准置顶且保持字段序列化顺序稳定；把时间戳、流水号、动态待评文本后置，最大化命中 Prefix Cache！</p>
+          </div>
+        </div>
+
+        <!-- FIGURE 11: Architecture Selection & Production Launch Gate SVG -->
+        <figure class="diagram">
+          <svg viewBox="0 0 860 280" xmlns="http://www.w3.org/2000/svg">
+            <text x="18" y="24" fill="#B36200" font-size="13" font-weight="900">A. 开源/自研方案快速选型决策树</text>
+            <!-- Root -->
+            <rect x="20" y="42" width="184" height="54" rx="12" fill="#FFF1D6" stroke="#FF9600" stroke-width="2"/>
+            <text x="112" y="65" text-anchor="middle" fill="#B36200" font-size="11.5" font-weight="900">你的核心诉求是什么？</text>
+            <text x="112" y="83" text-anchor="middle" fill="#777" font-size="10">按资源/场景选最短路径</text>
+
+            <path d="M206 69 L250 48" stroke="#CE82FF" stroke-width="2.2"/>
+            <path d="M206 69 L250 108" stroke="#58CC02" stroke-width="2.2"/>
+            <path d="M206 69 L250 168" stroke="#1CB0F6" stroke-width="2.2"/>
+            <path d="M206 69 L250 228" stroke="#FF9600" stroke-width="2.2"/>
+
+            <rect x="254" y="28" width="290" height="44" rx="10" fill="#F4E8FF" stroke="#A568CC" stroke-width="1.6"/>
+            <text x="266" y="47" fill="#7B3FA0" font-size="11.5" font-weight="900">5 分钟免训练搭零样本基线</text>
+            <text x="266" y="63" fill="#555" font-size="10">→ openjev-sglang / SGLang 原生 Decision API</text>
+
+            <rect x="254" y="86" width="290" height="44" rx="10" fill="#D7FFB8" stroke="#58A700" stroke-width="1.6"/>
+            <text x="266" y="105" fill="#3F8700" font-size="11.5" font-weight="900">极致便宜 / 小卡 (T4) / 短文本极速</text>
+            <text x="266" y="121" fill="#555" font-size="10">→ Laya (ModernBERT / mmBERT, ~7.2ms 批均)</text>
+
+            <rect x="254" y="144" width="290" height="44" rx="10" fill="#DDF4FF" stroke="#1899D6" stroke-width="1.6"/>
+            <text x="266" y="163" fill="#0F76B0" font-size="11.5" font-weight="900">固定 Schema 扫海量文档 + 强概率校准</text>
+            <text x="266" y="179" fill="#555" font-size="10">→ Decider (Schema-First 缓存 · ECE 3.1)</text>
+
+            <rect x="254" y="202" width="290" height="44" rx="10" fill="#FFF8D6" stroke="#E5A400" stroke-width="1.6"/>
+            <text x="266" y="221" fill="#996A00" font-size="11.5" font-weight="900">动态开放选项 + 长 State 共享 + 完整自研</text>
+            <text x="266" y="237" fill="#555" font-size="10">→ Kev (Qwen3.5 + PointerHead + LRU PrefixCache)</text>
+
+            <!-- Right: 4-Step Production Launch Gate -->
+            <rect x="568" y="14" width="276" height="252" rx="14" fill="#FFFFFF" stroke="#58CC02" stroke-width="2.2"/>
+            <text x="706" y="38" text-anchor="middle" fill="#3F8700" font-size="12.5" font-weight="900">B. 生产上线四道安全门禁</text>
+
+            <rect x="584" y="52" width="244" height="40" rx="8" fill="#DDF4FF" stroke="#1899D6"/>
+            <text x="596" y="70" fill="#0F76B0" font-size="11" font-weight="900">1. Shadow Mode 影子跑分</text>
+            <text x="596" y="84" fill="#555" font-size="9.5">只记概率与人工结论，不干预线上动作</text>
+
+            <rect x="584" y="102" width="244" height="40" rx="8" fill="#FFF8D6" stroke="#E5A400"/>
+            <text x="596" y="120" fill="#996A00" font-size="11" font-weight="900">2. 按代价曲线冻结阈值 (Pin 版本)</text>
+            <text x="596" y="134" fill="#555" font-size="9.5">严禁直接照搬 0.5/0.8 或跨底座复用</text>
+
+            <rect x="584" y="152" width="244" height="40" rx="8" fill="#D7FFB8" stroke="#58A700"/>
+            <text x="596" y="170" fill="#3F8700" font-size="11" font-weight="900">3. 先放低风险可逆动作 + Fail-open/Escalate</text>
+            <text x="596" y="184" fill="#555" font-size="9.5">高危/不可逆动作永久保留人工确认</text>
+
+            <rect x="584" y="202" width="244" height="48" rx="8" fill="#F4E8FF" stroke="#A568CC"/>
+            <text x="596" y="220" fill="#7B3FA0" font-size="11" font-weight="900">4. 持续监控漂移与回流飞轮</text>
+            <text x="596" y="236" fill="#555" font-size="9.5">采集高置信误判/申诉翻案 → 重训 + 重校准</text>
+          </svg>
+          <figcaption>图 11 · 开源决策模型选型决策树与四道生产安全上线门禁</figcaption>
+        </figure>
+
+        <h4>可追溯公开参考资料</h4>
+        <ul>
+          <li>TypeSafe AI 官方博客与文档：<a href="https://typesafe.ai/blog/introducing-system-one-models-and-jev" target="_blank" rel="noopener">Introducing System One Models &amp; Jev</a> · <a href="https://docs.typesafe.ai/" target="_blank" rel="noopener">docs.typesafe.ai</a></li>
+          <li>开源项目源码：<a href="https://github.com/jaredpalmer/kev" target="_blank" rel="noopener">jaredpalmer/kev</a> · <a href="https://github.com/NandhaKishorM/laya" target="_blank" rel="noopener">NandhaKishorM/laya</a> · <a href="https://github.com/Mapika/decider" target="_blank" rel="noopener">Mapika/decider</a> · <a href="https://github.com/ekzhang/openjev-sglang" target="_blank" rel="noopener">ekzhang/openjev-sglang</a> · <a href="https://github.com/bespokelabsai/nimble" target="_blank" rel="noopener">bespokelabsai/nimble</a></li>
+          <li>学术与独立评测：<a href="https://arxiv.org/abs/2610.21614" target="_blank" rel="noopener">Qwen-Audio-Jev (arXiv:2610.21614)</a> · <a href="https://archerhume.com/posts/jevs-architecture-unmasked" target="_blank" rel="noopener">Archer Hume: Jev’s Architecture Unmasked</a> · <a href="https://simonwillison.net/2026/Sep/21/jev/" target="_blank" rel="noopener">Simon Willison on Decision Models</a> · <a href="https://github.com/apolinario/decision-index" target="_blank" rel="noopener">Decision Index</a></li>
+        </ul>
+      </article>
+
+      <!-- QUIZ 4 -->
+      <div class="quiz-card" data-quiz="q4" data-ans="3">
+        <div class="quiz-head">
+          <span class="quiz-badge">🏆 终极闯关测验 · +50 XP</span>
+          <span style="font-size:12.5px; color:var(--muted); font-weight:700;">生产落地排雷</span>
+        </div>
+        <div class="quiz-q">将 System One 模型上线内容审核或 Agent 权限控制时，以下哪项做法最安全、最符合工程最佳实践？</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" data-idx="0" type="button">A. 因为官方宣传「零幻觉」，直接把 confidence ≥ 0.80 作为全自动删帖/放行命令的固定阈值</button>
+          <button class="quiz-opt" data-idx="1" type="button">B. 线上绑定浮动别名 *-latest 享受自动升级，同时沿用旧版本冻结好的阈值不变</button>
+          <button class="quiz-opt" data-idx="2" type="button">C. 把动态时间戳与请求 ID 放在 state 开头，把固定审核规则放进每道题的末尾</button>
+          <button class="quiz-opt" data-idx="3" type="button">D. 固定模型版本、分离 Router 与严重度 Score、用尾部概率 P(level≥L*) 结合 Shadow Mode 代价曲线定阈值，高危动作保留人工确认</button>
+        </div>
+        <div class="quiz-fb"></div>
+      </div>
+    </section>
+
+    <footer class="duo-footer">
+      <p>Decision Quest · System One &amp; Jev 决策模型全景学习笔记 · 离线纯原生 HTML / SVG</p>
+      <p style="margin-top:6px;"><a href="/blog/">← 返回 Clearer Notes 首页</a></p>
+    </footer>
+  </main>
+</div>
+
+<script>
+(() => {
+  const STORE_KEY = 'duo_decision_models_v1';
+  const TOTAL_CH = 10;
+  const EXPLANATIONS = {
+    q1: '答对了！Choice 强制在互斥项中单选，会把多标签信息压缩成一条；并行的 3 道 Noul 共享同一份 State 前缀编码，各自输出独立概率，既快又保留全部信号。',
+    q2: '答对了！翻开 laya/common.py 源码可以看到 build_sequence 把 Head 放在 State 之前，且 DecisionModel 同时有 scorer 和拼接 4 维分布特征的 act_head！Kev 不用 vLLM、Nimble CUDA 逐题重算、Decider 绝不填入前题答案。',
+    q3: '答对了！普通 CE 对猜错 Lv.2 和猜错 Lv.0 一视同仁，L_CDF（RPS）会按跨越的门槛数加倍惩罚；而温度缩放 T>1 保持 argmax 不变，把过度自信拉回诚实概率。',
+    q4: '完美通关！生产落地必须固定底座版本、解耦路由与处置、用业务验证集 + Shadow Mode 按尾部概率与误杀/漏放代价冻结阈值，并让静态规则置顶以复用 Prefix Cache。'
+  };
+
+  let saved = { done: [], quizzes: {}, theme: 'light' };
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) saved = Object.assign(saved, JSON.parse(raw));
+  } catch (_) {}
+
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (_) {}
+  }
+
+  // Theme toggle
+  const btnTheme = document.getElementById('btnTheme');
+  function applyTheme(th) {
+    document.documentElement.setAttribute('data-theme', th);
+    btnTheme.textContent = th === 'dark' ? '☀️ 浅色' : '🌙 深色';
+  }
+  applyTheme(saved.theme || 'light');
+  btnTheme.addEventListener('click', () => {
+    saved.theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(saved.theme);
+    persist();
+  });
+
+  // Mobile sidebar
+  const sidebar = document.getElementById('duoSidebar');
+  document.getElementById('btnMobileNav').addEventListener('click', () => sidebar.classList.toggle('open'));
+  sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+
+  // Progress & XP UI
+  function updateProgress() {
+    const doneSet = new Set(saved.done);
+    const doneCount = doneSet.size;
+    const quizXp = Object.values(saved.quizzes).filter(Boolean).length * 50;
+    const totalXp = doneCount * 10 + quizXp;
+    document.getElementById('progText').textContent = `${doneCount} / ${TOTAL_CH} 章`;
+    document.getElementById('progFill').style.width = `${Math.round((doneCount / TOTAL_CH) * 100)}%`;
+    document.getElementById('xpVal').textContent = totalXp;
+
+    document.querySelectorAll('.ch-check-btn').forEach(btn => {
+      const id = Number(btn.dataset.done);
+      const isDone = doneSet.has(id);
+      btn.classList.toggle('done', isDone);
+      btn.textContent = isDone ? '✓ 已掌握 (+10 XP)' : '○ 标记已学';
+    });
+    document.querySelectorAll('.side-link').forEach(link => {
+      const id = Number(link.dataset.ch);
+      const isDone = doneSet.has(id);
+      link.classList.toggle('done', isDone);
+      const dot = link.querySelector('.side-dot');
+      if (dot) dot.textContent = isDone ? '✓' : String(id);
+    });
+  }
+
+  document.querySelectorAll('.ch-check-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.done);
+      const set = new Set(saved.done);
+      if (set.has(id)) set.delete(id); else set.add(id);
+      saved.done = Array.from(set);
+      persist();
+      updateProgress();
+    });
+  });
+
+  // Quizzes
+  document.querySelectorAll('.quiz-card').forEach(card => {
+    const qid = card.dataset.quiz;
+    const ans = Number(card.dataset.ans);
+    const fb = card.querySelector('.quiz-fb');
+    const opts = card.querySelectorAll('.quiz-opt');
+
+    function renderSolved(chosenIdx) {
+      opts.forEach(o => {
+        const i = Number(o.dataset.idx);
+        o.classList.remove('correct', 'wrong');
+        if (i === ans) o.classList.add('correct');
+        else if (i === chosenIdx) o.classList.add('wrong');
+      });
+      const ok = chosenIdx === ans;
+      fb.className = 'quiz-fb show ' + (ok ? 'ok' : 'no');
+      fb.textContent = (ok ? '🎉 +50 XP！' : '💡 再想想，正确答案已标绿：') + EXPLANATIONS[qid];
+    }
+
+    if (saved.quizzes[qid]) renderSolved(ans);
+
+    opts.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        if (idx === ans) {
+          saved.quizzes[qid] = true;
+          persist();
+          updateProgress();
+        }
+        renderSolved(idx);
+      });
+    });
+  });
+
+  // Scrollspy
+  const chEls = Array.from(document.querySelectorAll('article.chapter-card'));
+  const sideLinks = Array.from(document.querySelectorAll('.side-link'));
+  window.addEventListener('scroll', () => {
+    let curId = chEls[0] ? chEls[0].id : '';
+    for (const el of chEls) {
+      if (el.getBoundingClientRect().top <= 150) curId = el.id;
+    }
+    sideLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + curId));
+  }, { passive: true });
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>
