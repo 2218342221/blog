@@ -1,0 +1,485 @@
+% 中文阅读版；原论文：EMNLP 2025 Main (2025.emnlp-main.1318) / arXiv:2506.06326v1，CC BY 4.0。
+% 编译：在包含 figures/ 目录的路径下运行 xelatex memoryos-zh.tex（两遍，无需 BibTeX）。
+\documentclass[UTF8,fontset=fandol,a4paper,11pt]{ctexart}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx,booktabs,multirow,tabularx}
+\usepackage{xcolor,pifont}
+\usepackage{mdframed}
+\usepackage[normalem]{ulem}
+\usepackage[authoryear,round]{natbib}
+\usepackage{caption}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\hypersetup{
+  pdftitle={MemoryOS：面向 AI 智能体的记忆操作系统},
+  pdfauthor={Jiazheng Kang et al.；中文阅读译稿}
+}
+
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.38em}
+\captionsetup{font=small,labelfont=bf}
+\mdfsetup{
+  linewidth=0.5pt,
+  linecolor=black!25,
+  backgroundcolor=black!2,
+  skipabove=8pt,
+  skipbelow=8pt,
+  innerleftmargin=10pt,
+  innerrightmargin=10pt
+}
+
+\title{\textbf{MemoryOS：面向 AI 智能体的记忆操作系统}\\[5pt]\large Memory OS of AI Agent}
+\author{
+  Jiazheng Kang\thanks{北京邮电大学（Beijing University of Posts and Telecommunications）；\texttt{kjz@bupt.edu.cn}} \quad
+  Mingming Ji\thanks{腾讯 AI Lab（Tencent AI Lab）；\texttt{matthhewj@tencent.com}} \quad
+  Zhe Zhao\thanks{腾讯 AI Lab（Tencent AI Lab）；\texttt{nlpzhezhao@tencent.com}} \quad
+  Ting Bai\thanks{通讯作者，北京邮电大学（Beijing University of Posts and Telecommunications）；\texttt{baiting@bupt.edu.cn}}
+}
+\date{\small 原论文：EMNLP 2025 Main（pp.\ 25961--25970）\;/\; arXiv:2506.06326v1（2025-05-30）\\中文阅读译稿：2026 年 12 月 3 日}
+
+\begin{document}
+\maketitle
+
+\begin{mdframed}
+\small\textbf{译稿说明。}本文为原论文 \emph{Memory OS of AI Agent}（EMNLP 2025 Main 正式版，对照 arXiv:2506.06326v1 LaTeX 源码补全正式版新增的“局限性”“致谢”及修订细节）的完整简体中文阅读译稿，由 Clearer Notes 整理排版，\textbf{非原作者审定译本}。正文、公式、表格与图注均已翻译；四幅原图保留来自 arXiv v1 源码包的原始矢量 PDF（图内英文标签未改动）；作者姓名、参考文献题名、模型与数据集标识及实验数值均保留原文。原论文正式发表于 EMNLP 2025（ACL Anthology），采用 \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0} 许可，本译稿沿用相同许可。正式发表版：\href{https://aclanthology.org/2025.emnlp-main.1318/}{2025.emnlp-main.1318}；arXiv 预印本：\href{https://arxiv.org/abs/2506.06326v1}{arXiv:2506.06326v1}。
+\end{mdframed}
+
+\begin{abstract}
+大语言模型（LLMs）面临固定上下文窗口和记忆管理不足的关键挑战，导致在与 AI 智能体交互时长期记忆能力严重匮乏、个性化体验受限。为克服这一挑战，我们创新性地提出了一种记忆操作系统（Memory Operating System），即 \textbf{MemoryOS}，以实现面向 AI 智能体的全面、高效记忆管理。受操作系统内存管理原则的启发，MemoryOS 设计了分层存储架构，由四个核心模块组成：\textbf{记忆存储（Memory Storage）}、\textbf{记忆更新（Updating）}、\textbf{记忆检索（Retrieval）}与\textbf{响应生成（Generation）}。具体而言，该架构包含三级存储单元：短期记忆（short-term memory）、中期记忆（mid-term memory）与长期个人记忆（long-term personal memory）。MemoryOS 中的关键操作包括存储单元之间的动态更新：短期到中期的更新遵循基于对话链（dialogue-chain）的先进先出（FIFO）原则，而中期到长期的更新采用段页式（segmented page）组织策略。我们开创性的 MemoryOS 实现了分层记忆整合与动态更新。在 LoCoMo 基准上的大量实验表明，以 GPT-4o-mini 为基座模型时，MemoryOS 相比基线在 F1 上平均提升 49.11\%\footnote{译注：ACL Anthology 页面摘要已将该数字更新为 48.36\%，对应表~\ref{tab:LoCoMo_results} 中四类任务 F1 相对增幅 $(32.35+23.83+118.80+18.47)/4=48.36\%$；EMNLP 2025 正式版 PDF 与 arXiv v1 正文仍印刷为 49.11\%。}、在 BLEU-1 上平均提升 46.18\%，展现出长对话中的上下文连贯性与个性化记忆保持能力。实现代码已开源于 \url{https://github.com/BAI-LAB/MemoryOS}。
+\end{abstract}
+
+\section{引言（Introduction）}
+
+大语言模型（LLMs）在文本理解与生成方面展现出卓越的能力，但由于依赖固定长度的上下文窗口来管理记忆，其在维持对话连贯性方面存在固有局限。这种定长设计本质上难以在存在显著时间间隔的对话中保持连续性，往往导致记忆断裂，表现为事实不一致与个性化程度下降。长期记忆连贯性在需要持续用户适应、跨会话知识保持或超长交互中维持稳定画像（persona）的场景下尤为关键；在这些场景中，默认 LLM 的定长记忆管理局限尤为突出，构成了该领域一项重要的开放挑战。
+
+为应对这一挑战，当前面向默认 LLM 的记忆机制大致可分为三类方法：
+（1）\emph{知识组织（Knowledge-organization）}方法~\citep{xu2025mem,liu2023think,zhang2024a}，例如 A-Mem 将记忆组织为互联的语义网络或笔记，以实现自适应管理和灵活检索；
+（2）\emph{检索机制导向（Retrieval mechanism-oriented）}方法~\citep{emotional,zhong2024memorybank,li2024hello,chen2024kg}，例如 MemoryBank 将语义检索与记忆遗忘曲线机制结合，实现长期记忆更新；
+（3）\emph{架构驱动（Architecture-driven）}方法~\citep{packer2023memgpt,chhikara2025mem0,zhang2024b}，例如 MemGPT 采用分层结构配合显式读写操作以动态管理上下文。
+尽管这些策略各有侧重，但它们往往孤立运作——各自仅关注存储结构、检索机制或更新策略等单一维度，尚未出现一个统一的操作系统来为 AI 智能体提供系统化、全面的记忆管理。
+
+受操作系统内存管理原则启发，我们率先提出了一种全面的记忆操作系统，称为 \textbf{MemoryOS}。如图~\ref{fig:overview} 所示，MemoryOS 由四个核心功能模块组成：记忆\emph{存储（Storage）}、\emph{更新（Updating）}、\emph{检索（Retrieval）}与\emph{生成（Generation）}。通过四者的协同合作，系统建立了涵盖分层存储、动态更新、自适应检索与上下文生成的统一记忆管理框架。具体来说，\emph{记忆存储}将信息组织为短期、中期与长期三级存储单元；\emph{记忆更新}依托段页式架构，基于对话链与热度机制动态刷新记忆；\emph{记忆检索}利用语义分段查询各层级存储；随后\emph{响应生成}整合检索得到的记忆信息，生成连贯且个性化的回复。这一协同流程实现了对长期对话记忆的整体管理，在长对话中保障了上下文连贯性与个性化回忆。
+
+本文的主要贡献总结如下：
+\begin{itemize}
+\item 我们首次尝试引入面向记忆管理的系统化操作系统 MemoryOS，赋予 AI 智能体在长对话交互中的长期对话连贯性与用户画像持久性。
+\item MemoryOS 引入了开创性的三层分级记忆存储架构，并整合四个核心功能模块（存储、更新、检索与生成），能够在持续对话中动态捕捉并演化用户偏好。
+\item 在多个基准数据集上的全面实验验证了 MemoryOS 在维持回答正确性与连贯性方面的有效性与高效性，证明其具备处理长对话交互的能力。
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/mem_pipline.pdf}
+    \caption{MemoryOS 整体架构概览，包含记忆存储（Store）、更新（Updating）、检索（Retrieval）与响应生成（Response）四个模块。}
+    \label{fig:overview}
+\end{figure}
+
+\section{相关工作（Related Work）}
+
+\subsection{面向 LLM 智能体的记忆机制}
+
+现有大语言模型在处理需要长期连贯性的复杂场景时面临根本性挑战。这些挑战源于定长上下文设计的固有局限：当对话存在显著时间跨度时，难以维持上下文连续性，导致记忆碎片化，并表现为事实矛盾与个性化能力退化。为解决这一问题，LLM 记忆系统的研究进展可大致归为三类：知识组织型、检索机制导向型与架构驱动型框架~\citep{zhang2024survey,wu2025human,du2025rethinking}。
+
+\emph{知识组织型}方法着重捕获并结构化大语言模型的中间推理状态。例如，Think-in-Memory（TiM）~\citep{liu2023think} 保存持续演化的思维链，通过不断更新保持一致性；A-Mem~\citep{xu2025mem} 将知识组织为跨会话互联的笔记网络；Grounded Memory~\citep{ocker2025ground} 结合视觉语言模型进行感知，并以知识图谱构建结构化记忆表征，使智能个人助手具备上下文感知推理能力。
+
+\emph{检索机制导向型}方法通过外部记忆库增强模型能力。MemoryBank~\citep{zhong2024memorybank} 将对话、事件与用户特征记录于向量数据库，并依据遗忘曲线日程刷新记忆；AI-town（Generative Agents）~\citep{aitown2024} 以自然语言保存记忆，并加入反思循环以进行相关性过滤；EmotionalRAG~\citep{emotional} 则采用混合策略，结合语义相似度与智能体当前情绪状态检索记忆条目。
+
+\emph{架构驱动型}设计改变核心控制流以显式管理上下文。例如，MemGPT~\citep{packer2023memgpt} 采用类操作系统的层级结构与专用的 \texttt{read}/\texttt{write} 调用；Self-Controlled Memory（SCM）~\citep{wang2025scmenhancinglargelanguage} 引入双缓冲区与记忆控制器以门控选择性回忆。
+
+\subsection{操作系统中的内存管理}
+
+现代操作系统（OS）采用段页结合（segment-page）的内存管理方式，以平衡逻辑结构化与高效物理内存利用。经典系统如 Multics~\citep{bensoussan1972multics} 将内存划分为若干段（segment），每个段再细分为页（page），从而支持高效的管理、保护与共享。段元数据（大小、访问权限）有助于避免外部碎片~\citep{bensoussan1972multics}，而分页则减少内部碎片~\citep{denning1970virtual}。先进操作系统进一步采用基于优先级的页面淘汰算法（如 LRU、工作集模型）来保留热点数据~\citep{denning1970virtual}；\citet{zheng2020segmentpage} 亦表明，在众核处理器上将粗粒度分段与细粒度分页相结合可显著降低管理开销。
+
+受操作系统内存管理的启发，我们的 MemoryOS 将这些原则迁移至智能体记忆管理：将记忆组织为逻辑段（对应对话主题），并细分为页面（对话页）；同时利用基于热度的优先级机制保留相关内容，高效淘汰或归档低频访问信息，从而增强上下文管理与个性化表现。
+
+\section{MemoryOS 架构与方法}
+
+MemoryOS 是一套面向 AI 智能体的综合记忆管理系统，能够动态更新记忆并检索语义相关的上下文，从而在长对话中保证连贯且个性化的交互体验。
+
+\subsection{总体架构}
+
+MemoryOS 的整体架构如图~\ref{fig:overview} 所示，由四个模块构成：记忆存储、记忆更新、记忆检索与响应生成。
+
+\paragraph{记忆存储（Memory Storage）：}负责通过三层分级结构组织和存储记忆信息：短期记忆（STM）保存实时对话，中期记忆（MTM）保存反复出现的主题摘要及其详细页面，长期个人记忆（LPM）保存用户与智能体的偏好特征，从而确保记忆完整性与高效利用。
+
+\paragraph{记忆更新（Memory Updating）：}负责动态刷新记忆，包括从 STM 到 MTM 的基于对话链的 FIFO 更新，以及从 MTM 到 LPM 的段页式组织与热度驱动替换更新。
+
+\paragraph{记忆检索（Memory Retrieval）：}根据特定查询检索相关记忆。在 MTM 中采用两阶段检索：先依据语义与关键词相关性定位候选段，再检索最相关的对话页；随后综合来自 LPM 的画像属性与来自 STM 的上下文信息，整合所有相关记忆供生成阶段使用。
+
+\paragraph{响应生成（Response Generation）：}处理检索数据并生成恰当回复。该模块将来自 STM、MTM 与 LPM 的检索结果整合为连贯的提示词，生成上下文一致且个性化的回答。
+
+\subsection{记忆存储模块（Memory Storage Module）}
+
+记忆存储模块采用分层结构实现，包含三类存储单元：短期记忆（STM）、中期记忆（MTM）与长期个人记忆（LPM）。
+
+\paragraph{短期记忆（Short-Term Memory, STM）：}
+以\emph{对话页（dialogue page）}为单位存储实时对话数据。每个对话页包含用户查询 $Q$、模型响应 $R$ 与时间戳 $T$，记作 $\text{page}_i = \{Q_i, R_i, T_i\}$。为保证上下文连贯性，系统为每个页面构建对话链（dialogue chain），以在短期连续对话中维持上下文信息并实现一致的语境追踪。带链元信息的\textbf{对话页}定义为：
+\begin{equation}
+\text{page}^{\text{chain}}_i = \{Q_i, R_i, T_i, \text{meta}^{\text{chain}}_i\},
+\label{eq:page}
+\end{equation}
+其中元信息 $\text{meta}^{\text{chain}}_i$ 由 LLM 分两步生成：首先评估新页面与先前页面的上下文相关性，以决定是否链接到现有对话链，若语义不连续则以当前页面重置链条；其次将整条链上的所有页面汇总为 $\text{meta}^{\text{chain}}_i$。
+
+\paragraph{中期记忆（Mid-Term Memory, MTM）：}
+受操作系统内存管理原则启发，MTM 采用\emph{段页式（Segmented Paging）}存储架构。主题相同的对话页被归入同一个\textbf{段（segment）}，每个段包含围绕某一特定主题的多个对话页。MTM 中的段定义为：
+\begin{equation}
+\text{segment}_i = \{\text{page}_j \mid \mathcal{F}_{\text{score}}(\text{page}_j, \text{segment}_i) > \theta\},
+\label{eq:insert}
+\end{equation}
+其中段的内容摘要由 LLM 基于相关对话页归纳生成。$\mathcal{F}_{\text{score}}$ 综合语义相似度与关键词相似度衡量对话页与段之间的匹配程度，定义为：
+\begin{equation}
+\mathcal{F}_{\text{score}} = \cos(\mathbf{e}_s, \mathbf{e}_p) + \mathcal{F}_{\text{Jaccard}}(K_s, K_p),
+\label{eq:sim}
+\end{equation}
+其中 $\mathbf{e}_s$ 与 $\mathbf{e}_p$ 分别表示段与对话页的向量嵌入（embedding），$K_s$ 与 $K_p$ 分别表示 LLM 为段和页面提取的关键词集合。$\mathcal{F}_{\text{Jaccard}}$ 为 Jaccard 相似度，定义为 $\mathcal{F}_{\text{Jaccard}} = \frac{|K_s \cap K_p|}{|K_s \cup K_p|}$。与某段相似度超过阈值 $\theta$ 的页面会被合并到该段中，以保证段内的主题连贯性与语义一致性。
+
+\paragraph{长期个人记忆（Long-term Persona Memory, LPM）：}
+该模块确保用户与助手双方都能持久记住重要的个人细节与特征，在长期交互中保持一致性与个性化。LPM 包含两个组成部分：用户画像（User Persona）与 AI 智能体画像（Agent Persona）。
+\begin{itemize}
+\item \textbf{用户画像（User Persona）}：包含静态的\textbf{用户档案（User Profile）}，记录固定属性（如性别、姓名、出生年份）；动态的\textbf{用户知识库（User KB）}，从历史交互中持续抽取并增量更新私密事实信息；以及动态的\textbf{用户特质（User Traits）}，刻画用户随时间演化的兴趣、习惯与偏好。
+\item \textbf{智能体画像（Agent Persona）}：包含静态的\textbf{智能体档案（Agent Profile）}，记录固定设定（如 AI 助手扮演的角色与性格特质），提供一致的自我描述；以及动态的\textbf{智能体特质（Agent Traits）}，在与用户的交互中逐步形成，包括用户新增的设定或历史互动记录（例如曾经推荐过的物品）。
+\end{itemize}
+
+\subsection{记忆更新模块（Memory Update Module）}
+
+核心更新操作涵盖各存储单元内部更新，以及从 STM 到 MTM、从 MTM 到 LPM 的跨层级迁移机制。
+
+\paragraph{STM 到 MTM 的更新：}
+STM 以固定长度的队列保存对话页，采用先进先出（FIFO）策略向中期记忆（MTM）迁移信息。新产生的对话页追加到队列尾部；当 STM 队列达到最大容量时，最旧的对话页依据 FIFO 原则从 STM 移出并转移至 MTM。
+
+\paragraph{MTM 到 LPM 的更新与淘汰：}
+MTM 的更新包含两项操作：段删除（淘汰）以及段向 LPM 的迁移更新，两者均基于段的热度得分（Heat），定义为：
+\begin{equation}
+\text{Heat} = \alpha \cdot N_{\text{visit}} + \beta \cdot L_{\text{interaction}} + \gamma \cdot R_{\text{recency}},
+\label{eq:heat_formula}
+\end{equation}
+其中系数 $\alpha$、$\beta$、$\gamma$ 控制各因子的相对权重；$N_{\text{visit}}$ 为该段被检索访问的次数；$L_{\text{interaction}}$ 表示该段内包含的对话页总数；$R_{\text{recency}}$ 为时间衰减系数，反映距上次检索该段所经过的时长，按指数衰减计算：
+\[
+R_{\text{recency}} = \exp\left(-\frac{\Delta t}{\mu}\right),
+\]
+其中 $\Delta t$ 为自上次访问以来经过的时间（以秒为单位），$\mu$ 为可配置的时间常数（论文取 $1\text{e+7}$）。
+
+检索次数（$N_{\text{visit}}$）、对话页总数（$L_{\text{interaction}}$）与时间衰减系数（$R_{\text{recency}}$）分别对应高频访问、深度互动与近期活跃，共同构成段热度的核心指标。当 MTM 中的段数量超过最大容量时，热度最低的段将被淘汰。该机制保证 MTM 能够在长对话中保留用户高频讨论的主题，并通过段页结构维持这些主题下的详细对话内容。
+
+\paragraph{LPM 更新：}
+当某个段的热度超过阈值 $\tau$（论文取 5）时，该段将被传递至 LPM，段及其对话页用于更新用户特质（User Traits）、用户知识库（User KB）与智能体特质（Agent Traits）。参考 \citet{mayipersona} 中的用户偏好体系，我们从三个大类构建了包含 90 个维度的个性化用户特质：基础需求与人格模型、AI 对齐维度以及内容平台兴趣标签；随后由 LLM 从段与对话页中自主抽取并演化这些维度。同时，与用户及助手相关的事实信息被分别抽取并写入 User KB 与 Agent Traits。User KB 与 Agent Traits 各自维护一个固定容量（100 条）的队列，采用先进先出（FIFO）策略管理。完成记忆迁移后，式~\eqref{eq:heat_formula} 中的页面计数 $L_{\text{interaction}}$ 重置为零，使该段热度回落，从而在避免冗余重复分析的同时支持画像的持续演化。
+
+\subsection{记忆检索模块（Memory Retrieval Module）}
+
+记忆检索模块从三部分并行获取信息：STM 提供近期语境，MTM 执行段级与页级两阶段检索，LPM 提供个性化背景知识。给定用户查询 $Q$，检索过程记为：
+\begin{equation}
+\mathcal{F}_{\text{Retrieval}}(\text{STM}, \text{MTM}, \text{LPM} \mid Q),
+\label{eq:retrieval}
+\end{equation}
+其中 $\mathcal{F}_{\text{Retrieval}}$ 表示应用于三层记忆存储单元的检索策略。
+
+\paragraph{STM 检索：}由于 STM 保存当前对话最近的上下文记忆，因此取回队列中的全部对话页。
+
+\paragraph{MTM 检索：}受心理学记忆回忆机制启发~\citep{yuan-etal-2024-generative}，采用两阶段检索流程：第一阶段利用匹配得分（式~\eqref{eq:sim}）选出 top-$m$ 个候选段；第二阶段在候选段内部基于语义相似度选出最相关的 top-$k$ 个对话页。检索完成后，更新命中段的访问计数 $N_{\text{visit}}$ 与近期度因子 $R_{\text{recency}}$。
+
+\paragraph{LPM 检索：}在 User KB 与 Agent Traits 中分别按与查询向量的语义相关性检索 top-10 条目作为背景知识；同时完整利用 User Profile、Agent Profile 与 User Traits 中的全部信息，以保留用户偏好、智能体特征及用户特质信息。
+
+\subsection{响应生成模块（Response Generation Module）}
+
+给定用户查询，响应生成模块将来自 STM、MTM 与 LPM 的三类检索内容连同用户当前查询一并拼接，构造最终提示词输入 LLM 以生成回复。其中，近期对话（STM）确保回复与当下语境衔接自然，相关历史对话页及链摘要（MTM）提供历史细节与深度，画像信息（LPM）保证回复与用户及助手身份保持一致，三者协同实现连贯、准确且个性化的 AI 智能体交互体验。
+
+\section{实验（Experiments）}
+
+\subsection{实验设置}
+
+\paragraph{数据集。}
+我们在 GVD~\citep{zhong2024memorybank} 与 LoCoMo 基准~\citep{maharana-etal-2024-evaluating} 两个数据集上开展实验。GVD 数据集模拟了 15 位虚拟用户与助手在 10 天内的多轮对话，每天至少涵盖两个主题。LoCoMo 基准专为评估长期对话记忆能力而设计，包含平均每段 300 轮、约 9K token 的超长对话；论文评估了其中的四类问题——单跳（Single-hop）、多跳（Multi-hop）、时序（Temporal）与开放域（Open-domain）——以系统评测 LLM 的记忆能力。
+
+\paragraph{评估指标。}
+在 GVD 数据集上采用三项指标：记忆检索准确率（Memory Retrieval Accuracy, Acc.）、回答正确性（Response Correctness, Corr.）与上下文连贯性（Contextual Coherence, Cohe.）。其中 Acc.\ 为二值指标（0 或 1），Corr.\ 与 Cohe.\ 为三档评分（0、0.5 或 1）；GVD 上的所有评估均由 DeepSeek-R1~\citep{deepseekai2025deepseekr1incentivizingreasoningcapability} 自动打分。在 LoCoMo 基准上，采用标准的 F1 与 BLEU-1~\citep{papineni2002bleu} 衡量模型性能。
+
+\paragraph{对比方法。}
+我们将 MemoryOS 与代表性记忆管理方法进行对比：
+\begin{itemize}
+\item \textbf{TiM（Think-in-Memory）}~\citep{liu2023think}：模仿人类记忆，存储推理结论而非原始对话；生成回复前通过局部敏感哈希（LSH）检索相关内容，并通过事后反思（post-hoc reflection）结合插入、遗忘与合并操作更新记忆。
+\item \textbf{MemoryBank}~\citep{zhong2024memorybank}：基于艾宾浩斯遗忘曲线动态调整记忆强度以保留重要内容，并通过持续交互分析构建用户画像。
+\item \textbf{MemGPT}~\citep{packer2023memgpt}：引入双层记忆（快速访问的主上下文与长期外部存储），以突破 LLM 固定上下文窗口限制。
+\item \textbf{A-Mem（Agentic Memory）}~\citep{xu2025mem}：动态生成结构化笔记并将其链接成互联知识网络，实现记忆的持续演化与自适应管理。
+\item \textbf{MemoryOS（本文方法）}：通过记忆存储、更新、检索与生成四大模块的协同，在长对话中实现上下文连贯与用户画像持久化。
+\end{itemize}
+
+\paragraph{实现细节。}
+实验在配备 8 张 H20 GPU 的硬件环境上运行。STM 对话页队列固定长度为 7；MTM 最大段容量在 EMNLP 2025 正式版中设为 2000（arXiv v1 写作 200）；User KB 与 Agent Traits 最大容量均为 100 条。控制 MTM 向 LPM 迁移的预设热度阈值 $\tau$ 设为 5；式~\eqref{eq:heat_formula} 中的系数 $\alpha$、$\beta$、$\gamma$ 均设为 1。检索阶段，候选段数量 top-$m$ 设为 5，检索对话页数 top-$k$ 在 GVD 与 LoCoMo 上分别设为 5 与 10。式~\eqref{eq:insert} 中的合并相似度阈值 $\theta$ 为 0.6，时间衰减常数 $\mu$ 为 $1\text{e+7}$。
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{GVD 数据集上的对比结果（由 DeepSeek-R1 自动评分）。}
+\label{tab:gvd_results}
+\begin{tabular}{llccc}
+\toprule
+\textbf{底模（Model）} & \textbf{方法（Method）} & \textbf{Acc. $\uparrow$} & \textbf{Corr. $\uparrow$} & \textbf{Cohe. $\uparrow$}\\
+\midrule
+\multirow{5}{*}{GPT-4o-mini}
+& TiM          & 84.5 & 78.8 & 90.8\\
+& MemoryBank   & 78.4 & 73.3 & 91.2\\
+& MemGPT       & 87.9 & 83.2 & 89.6\\
+& A-Mem        & \underline{90.4} & \underline{86.5} & \underline{91.4}\\
+& \textbf{Ours}& \textbf{93.3} & \textbf{91.2} & \textbf{92.3}\\
+\midrule
+\multicolumn{2}{c}{相对提升（Improvement, \%）} & 3.2\%$\uparrow$ & 5.4\%$\uparrow$ & 1.0\%$\uparrow$\\
+\midrule
+\multirow{5}{*}{Qwen2.5-7B}
+& TiM          & 82.2 & 73.2 & 85.5\\
+& MemoryBank   & 76.3 & 70.3 & 82.7\\
+& MemGPT       & 85.1 & 80.2 & 86.9\\
+& A-Mem        & \underline{87.2} & \underline{79.5}\footnotemark & \underline{87.8}\\
+& \textbf{Ours}& \textbf{91.8} & \textbf{82.3} & \textbf{90.5}\\
+\midrule
+\multicolumn{2}{c}{相对提升（Improvement, \%）} & 5.3\%$\uparrow$ & 3.5\%$\uparrow$ & 3.1\%$\uparrow$\\
+\bottomrule
+\end{tabular}
+\end{table}
+\footnotetext{译注：原文表~\ref{tab:gvd_results} 在 Qwen2.5-7B 的 Corr.\ 列下划线标注了 A-Mem 的 79.5 并按此计算 $+3.5\%$，而同列 MemGPT 的 80.2 实际更高（按 80.2 计算相对提升约 $+2.6\%$）。本译表保留原文数值与下划线。}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\caption{LoCoMo 基准四类任务得分与平均排名对比。A-Mem 为原论文报告值；A-Mem* 为作者在与 MemoryOS 相同实验环境下复现的结果。}
+\label{tab:LoCoMo_results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ll|cc|cc|cc|cc|c|c}
+\toprule
+\multirow{2}*{\textbf{底模}} & \multirow{2}*{\textbf{方法}}
+& \multicolumn{2}{c|}{Single Hop}
+& \multicolumn{2}{c|}{Multi Hop}
+& \multicolumn{2}{c|}{Temporal}
+& \multicolumn{2}{c|}{Open Domain}
+& \textbf{平均排名 $\downarrow$} & \textbf{平均排名 $\downarrow$}\\
+& & F1 $\uparrow$ & BLEU-1 $\uparrow$ & F1 $\uparrow$& BLEU-1 $\uparrow$& F1 $\uparrow$& BLEU-1 $\uparrow$ & F1 $\uparrow$& BLEU-1 $\uparrow$
+& (F1) & (BLEU-1)\\
+\midrule
+\multirow{6}{*}{GPT-4o-mini}
+& TiM          & 16.25 & 13.12 & 18.43 & 17.35 &  8.35 &  7.32 & 23.74 & 22.05 & 3.8 & 4.0\\
+& MemoryBank   &  5.00 &  4.77 &  9.68 &  6.99 &  5.56 &  5.94 &  6.61 &  5.16 & 5.0 & 5.0\\
+& MemGPT       & \underline{26.65} & \underline{17.72} & 25.52 & 19.44 &  \underline{9.15} &  7.44 & \underline{41.04} & \underline{34.34} & 2.2 & 2.5\\
+& A-Mem        & 27.02 & 20.09 & 45.85 & 36.67 & 12.14 & 12.00 & 44.65 & 37.06 & --  & -- \\
+& A-Mem*       & 22.61 & 15.25 & \underline{33.23} & \underline{29.11} &  8.04 &  \underline{7.81} & 34.13 & 27.73 & 3.0 & 2.5\\
+& \textbf{Ours}& \textbf{35.27} & \textbf{25.22} & \textbf{41.15} & \textbf{30.76} & \textbf{20.02} & \textbf{16.52} & \textbf{48.62} & \textbf{42.99} & \textbf{1.0} & \textbf{1.0}\\
+\midrule
+\multicolumn{2}{c|}{相对提升（\%）} & 32.35\%$\uparrow$ & 42.33\%$\uparrow$ & 23.83\%$\uparrow$ &  5.67\%$\uparrow$ & 118.80\%$\uparrow$ & 111.52\%$\uparrow$ & 18.47\%$\uparrow$ & 25.19\%$\uparrow$ & -- & -- \\
+\midrule
+\multirow{6}{*}{Qwen2.5-3B}
+& TiM          &  4.37 &  5.01 &  2.54 &  3.21 &  6.20 &  5.37 &  6.35 &  7.34 & 4.3 & 3.5\\
+& MemoryBank   &  3.60 &  3.39 &  1.72 &  1.97 &  6.63 &  6.58 &  4.11 &  3.32 & 4.8 & 4.8\\
+& MemGPT       &  5.07 &  4.31 &  2.94 &  2.95 &  7.04 &  7.10 &  7.26 &  5.52 & 2.8 & 3.8\\
+& A-Mem        & 12.57 &  9.01 & 27.59 & 25.07 &  7.12 &  7.28 & 17.23 & 13.12 & --  & -- \\
+& A-Mem*       & \underline{10.31} &  \underline{8.76} & \underline{16.31} & \underline{11.07} &  \underline{6.94} &  \underline{7.31} & \underline{12.34} & \underline{10.62} & 2.3 & 2.0\\
+& \textbf{Ours}& \textbf{23.26} & \textbf{15.39} & \textbf{21.44} & \textbf{14.95} & \textbf{10.18} &  \textbf{8.18} & \textbf{26.23} & \textbf{22.39} & \textbf{1.0} & \textbf{1.0}\\
+\midrule
+\multicolumn{2}{c|}{相对提升（\%）} & 125.61\%$\uparrow$ & 75.68\%$\uparrow$ & 31.45\%$\uparrow$ & 35.05\%$\uparrow$ & 46.69\%$\uparrow$ & 11.90\%$\uparrow$ & 112.56\%$\uparrow$ & 110.83\%$\uparrow$ & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{LoCoMo 基准上的效率分析（以每次回复的召回 token 数、平均 LLM 调用次数与平均 F1 量化）。}
+\label{tab:consumption_analysis}
+\begin{tabular}{lccc}
+\toprule
+\textbf{方法（Method）} & \textbf{Tokens} & \textbf{Avg. Calls} & \textbf{Avg. F1} \\
+\midrule
+MemoryBank & 432 & 3.0 & 6.84 \\
+TiM & 1,274 & 2.6 & 18.01 \\
+MemGPT & 16,977 & 4.3 & 29.13 \\
+A-Mem* & 2,712 & 13.0 & 26.55 \\
+\textbf{Ours} & \textbf{3,874} & \textbf{4.9} & \textbf{36.23} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{主要实验结果}
+
+GVD 与 LoCoMo 两个基准数据集的实验结果分别见表~\ref{tab:gvd_results} 与表~\ref{tab:LoCoMo_results}，主要观察如下：
+
+（1）在所有记忆方法中，MemoryBank 表现最差，表明仅施加记忆衰减机制不足以有效管理对话记忆。TiM 通过保存“思考结论”而非原始对话缓解了重复推理，优于 MemoryBank，但其单阶段哈希检索难以保持跨主题依赖。
+
+（2）A-Mem 与 MemGPT 在长对话中表现出较强性能，但两者均缺乏系统化的记忆管理机制，从而引发特定问题：MemGPT 虽通过类 OS 分页扩展了上下文，但其扁平 FIFO 队列在对话变长时容易造成主题混杂；A-Mem 将记忆组织为语义图以丰富语义关联，但繁重的多步链接生成放大了延迟与误差累积。相比之下，MemoryOS 通过段页式分层 STM/MTM/LPM 架构、热度驱动淘汰与画像模块，确保主题对齐的内容保持可访问，同时维持用户特定偏好的一致性。
+
+（3）MemoryOS 凭借分层存储设计、语义检索能力以及画像驱动的动态更新，在全部基准数据集上取得领先表现。在更具挑战性的记忆管理任务上，其优势尤为显著：例如在 LoCoMo 基准配合 GPT-4o-mini 时，F1 与 BLEU-1 平均分别提升 49.11\% 与 46.18\%；而在各方法基线准确率本已较高的较简单 GVD 数据集上，MemoryOS 仍以 3.2\% 的准确率增幅超过强基线 A-Mem，证明其处理复杂长上下文语义一致性任务的鲁棒性。
+
+（4）为评估模型效率，我们统计了每次响应消耗的 token 数与平均 LLM 调用次数。如表~\ref{tab:consumption_analysis} 所示，MemoryOS 在两项指标上相对于 Top-2 基线（MemGPT 与 A-Mem）取得了良好平衡：其平均 LLM 调用次数远低于 A-Mem*（4.9 次对比 13.0 次），token 消耗远低于 MemGPT（3,874 对比 16,977）。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/abla.pdf}
+    \caption{GVD 与 LoCoMo 基准数据集上的消融实验（底模：GPT-4o-mini）。}
+    \label{fig:ablation}
+\end{figure}
+
+\subsection{消融实验（Ablation Study）}
+
+为评估框架中各核心组件的贡献，我们分别移除中期记忆（-MTM）、长期个人记忆（-LPM）、对话页链（-Chain）以及整个记忆系统（-MemoryOS）进行消融实验，结果如图~\ref{fig:ablation} 所示。可以看到，记忆系统对长对话回复质量具有决定性作用：去掉整个 MemoryOS 后模型性能急剧下滑。在 MemoryOS 内部，中期记忆（MTM）影响最大，其次是长期个人记忆（LPM），而对话链（Chain）的单独影响最小。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figures/topk.pdf}
+    \caption{超参数 $k$（从 MTM 检索的对话页数量）在 LoCoMo 基准上的性能影响。}
+    \label{fig:mem_topk}
+\end{figure}
+
+\subsection{超参数分析（Hyperparameter Analysis）}
+
+我们分析了从中期记忆（MTM）中检索的对话页数量 top-$k$ 对模型性能的影响。如图~\ref{fig:mem_topk} 所示，在 LoCoMo 基准上将 $k$ 依次设为 $\{5, 10, 20, 30, 40\}$ 时，模型性能随 $k$ 增大而提升，但超过一定阈值后收益递减。检索更多页面有助于补充上下文，但过多内容会引入噪声并对性能产生负面影响。综合效果与计算开销，本文在 LoCoMo 上将默认 $k$ 设为 10。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/mem_case.pdf}
+    \caption{案例研究：对比默认 LLM（左）与接入 MemoryOS 的 LLM（右）在跨数周长对话中的回忆与个性化表现。}
+    \label{fig:mem_case}
+\end{figure}
+
+\subsection{案例研究（Case Study）}
+
+为直观展示记忆系统如何通过维护用户长期记忆来提升对话一致性，图~\ref{fig:mem_case} 给出了对比案例，展示了相同对话历史下默认 LLM 与接入 MemoryOS 的 LLM 的回复差异。可以看到，MemoryOS 在回忆用户长期对话与偏好方面表现出色：例如，对于数周前提及的“我去湿地公园……”这一经历，MemoryOS 借助中期记忆的段页式存储与对话页链的协同，成功召回了“欣赏风景、跑步以及在湿地公园看到松鼠”等完整细节。此外，由于集成了个性化模块，系统记住了用户“想健身变瘦”的目标，并在用户之后表示想吃汉堡时主动提醒：“别忘了你正在健身减脂（Don't forget you're hitting the gym）”，体现了记忆模块在增强对话连贯性与用户体验方面的关键作用。
+
+\section{结论（Conclusion）}
+
+受操作系统内存管理机制启发，我们提出了一种面向 AI 智能体的新型记忆管理系统 MemoryOS。通过三层分级记忆存储架构，MemoryOS 有效应对了长对话中的固定上下文窗口限制。借助类操作系统的段页式对话历史存储、基于热度的动态淘汰与跨层更新，MemoryOS 实现了高效的记忆存储、更新与语义检索；集成的个人记忆模块通过个性化特质抽取捕捉不断演化的用户偏好，使回复与长对话上下文保持一致。通过将操作系统原理与 AI 记忆管理相结合，MemoryOS 赋能大语言模型在超长交互中维持连贯且个性化的对话体验，推动了现实场景中的拟人化交互能力。
+
+\section{局限性（Limitation）}
+
+尽管 MemoryOS 在基于 LLM 的智能体记忆管理上取得了显著进展，仍需承认若干关键局限。首先，当前设计中关键记忆容量参数（如短期记忆窗口大小与中期记忆段数量上限）依赖经验设定，尚未建立于人类认知模型的理论基础之上；未来工作将探索结合人类记忆机制推导更具原则性的容量配置。其次，当前记忆段的主题划分依赖 LLM 自身的信息抽取能力，缺乏动态合并机制来消除重叠或演化主题带来的冗余；未来研究可着力设计自适应段合并策略，以进一步优化段组织结构并提升记忆效率。尽管存在上述局限，我们相信 MemoryOS 为 AI 智能体的记忆管理奠定了基础，有助于应对长对话连贯性与个性化挑战，推动更智能、更具适应性的未来记忆系统发展。
+
+\section*{致谢（Acknowledgments）}
+
+本工作受 CCF-腾讯犀牛鸟基金（CCF-Tencent RAGR20240108）、国家自然科学基金（Grant No.\ 62236003）以及腾讯基础平台技术犀牛鸟专项研究计划资助。
+
+\FloatBarrier
+\begin{thebibliography}{24}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Bensoussan et~al.(1972)Bensoussan, Clingen, and Daley}]{bensoussan1972multics}
+Andr{\'e} Bensoussan, C.~T. Clingen, and R.~C. Daley. 1972.
+\newblock The multics virtual memory: Concepts and design.
+\newblock \emph{Communications of the ACM}, 15(5):308--318.
+
+\bibitem[{Chen et~al.(2024)Chen, Bai, Su, Luan, Liu, and Shi}]{chen2024kg}
+Weijie Chen, Ting Bai, Jinbo Su, Jian Luan, Wei Liu, and Chuan Shi. 2024.
+\newblock Kg-retriever: Efficient knowledge indexing for retrieval-augmented large language models.
+\newblock \emph{arXiv preprint arXiv:2412.05547}.
+
+\bibitem[{Chhikara et~al.(2025)Chhikara, Khant, Aryan, Singh, and Yadav}]{chhikara2025mem0}
+Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet Singh, and Deshraj Yadav. 2025.
+\newblock Mem0: Building production-ready ai agents with scalable long-term memory.
+\newblock \emph{arXiv preprint arXiv:2504.19413}.
+
+\bibitem[{Denning(1970)}]{denning1970virtual}
+Peter~J. Denning. 1970.
+\newblock Virtual memory.
+\newblock \emph{ACM Computing Surveys}, 2(3):153--189.
+
+\bibitem[{Du et~al.(2025)Du, Huang, Zheng, Wang, Montella, Lapata, Wong, and Pan}]{du2025rethinking}
+Yiming Du, Wenyu Huang, Danna Zheng, Zhaowei Wang, Sebastien Montella, Mirella Lapata, Kam-Fai Wong, and Jeff~Z Pan. 2025.
+\newblock Rethinking memory in ai: Taxonomy, operations, topics, and future directions.
+\newblock \emph{arXiv preprint arXiv:2505.00675}.
+
+\bibitem[{Guo et~al.(2025)Guo, Yang, Zhang, Song, Zhang, Xu, Zhu, Ma, Wang, Bi, and others}]{deepseekai2025deepseekr1incentivizingreasoningcapability}
+Daya Guo, Dejian Yang, Haowei Zhang, Junxiao Song, Ruoyu Zhang, Runxin Xu, Qihao Zhu, Shirong Ma, Peiyi Wang, Xiao Bi, et~al. 2025.
+\newblock \href{https://arxiv.org/abs/2501.12948}{Deepseek-r1: Incentivizing reasoning capability in llms via reinforcement learning}.
+\newblock \emph{arXiv preprint arXiv:2501.12948}.
+
+\bibitem[{Huang et~al.(2024)Huang, Lan, Sun, Shi, and Bai}]{emotional}
+Le~Huang, Hengzhi Lan, Zijun Sun, Chuan Shi, and Ting Bai. 2024.
+\newblock \href{https://doi.org/10.1109/ICKG63256.2024.00023}{Emotional rag: Enhancing role-playing agents through emotional retrieval}.
+\newblock In \emph{2024 IEEE International Conference on Knowledge Graph (ICKG)}, pages 120--127.
+
+\bibitem[{Li et~al.(2024)Li, Yang, Zhang, Deng, Wang, and Chua}]{li2024hello}
+Hao Li, Chenghao Yang, An~Zhang, Yang Deng, Xiang Wang, and Tat-Seng Chua. 2024.
+\newblock Hello again! llm-powered personalized agent for long-term dialogue.
+\newblock \emph{arXiv preprint arXiv:2406.05925}.
+
+\bibitem[{Li et~al.(2025)Li, Guan, Wu, Wu, and Yan}]{mayipersona}
+Jia-Nan Li, Jian Guan, Songhao Wu, Wei Wu, and Rui Yan. 2025.
+\newblock \href{https://arxiv.org/abs/2503.15463}{From 1,000,000 users to every user: Scaling up personalized preference for user-level alignment}.
+\newblock \emph{Preprint}, arXiv:2503.15463.
+
+\bibitem[{Liu et~al.(2023)Liu, Yang, Shen, Hu, Zhang, Gu, and Zhang}]{liu2023think}
+Lei Liu, Xiaoyan Yang, Yue Shen, Binbin Hu, Zhiqiang Zhang, Jinjie Gu, and Guannan Zhang. 2023.
+\newblock Think-in-memory: Recalling and post-thinking enable llms with long-term memory.
+\newblock \emph{arXiv preprint arXiv:2311.08719}.
+
+\bibitem[{Maharana et~al.(2024)Maharana, Lee, Tulyakov, Bansal, Barbieri, and Fang}]{maharana-etal-2024-evaluating}
+Adyasha Maharana, Dong-Ho Lee, Sergey Tulyakov, Mohit Bansal, Francesco Barbieri, and Yuwei Fang. 2024.
+\newblock \href{https://doi.org/10.18653/v1/2024.acl-long.747}{Evaluating very long-term conversational memory of {LLM} agents}.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)}, pages 13851--13870, Bangkok, Thailand. Association for Computational Linguistics.
+
+\bibitem[{Ocker et~al.(2025)Ocker, Deigm{\"o}ller, Smirnov, and Eggert}]{ocker2025ground}
+Felix Ocker, J{\"o}rg Deigm{\"o}ller, Pavel Smirnov, and Julian Eggert. 2025.
+\newblock \href{https://arxiv.org/abs/2505.06328}{A grounded memory system for smart personal assistants}.
+\newblock \emph{Preprint}, arXiv:2505.06328.
+
+\bibitem[{Packer et~al.(2023)Packer, Fang, Patil, Lin, Wooders, and Gonzalez}]{packer2023memgpt}
+Charles Packer, Vivian Fang, Shishir~G. Patil, Kevin Lin, Sarah Wooders, and Joseph~E. Gonzalez. 2023.
+\newblock Memgpt: Towards llms as operating systems.
+\newblock \emph{arXiv preprint arXiv:2310.08560}.
+
+\bibitem[{Papineni et~al.(2002)Papineni, Roukos, Ward, and Zhu}]{papineni2002bleu}
+Kishore Papineni, Salim Roukos, Todd Ward, and Wei-Jing Zhu. 2002.
+\newblock Bleu: a method for automatic evaluation of machine translation.
+\newblock In \emph{Proceedings of the 40th Annual Meeting of the Association for Computational Linguistics}, pages 311--318.
+
+\bibitem[{Park et~al.(2023)Park, O'Brien, Cai, Morris, Liang, and Bernstein}]{aitown2024}
+Joon~Sung Park, Joseph O'Brien, Carrie~Jun Cai, Meredith~Ringel Morris, Percy Liang, and Michael~S. Bernstein. 2023.
+\newblock Generative agents: Interactive simulacra of human behavior.
+\newblock In \emph{Proceedings of the 36th Annual ACM Symposium on User Interface Software and Technology}, pages 1--22.
+
+\bibitem[{Wang et~al.(2025)Wang, Liang, Yang, Huang, Wu, Wu, Lu, Ma, and Li}]{wang2025scmenhancinglargelanguage}
+Bing Wang, Xinnian Liang, Jian Yang, Hui Huang, Shuangzhi Wu, Peihao Wu, Lu~Lu, Zejun Ma, and Zhoujun Li. 2025.
+\newblock \href{https://arxiv.org/abs/2304.13343}{Scm: Enhancing large language model with self-controlled memory framework}.
+\newblock \emph{Preprint}, arXiv:2304.13343.
+
+\bibitem[{Wu et~al.(2025)Wu, Liang, Zhang, Wang, Zhang, Guo, Tang, and Liu}]{wu2025human}
+Yaxiong Wu, Sheng Liang, Chen Zhang, Yichao Wang, Yongyue Zhang, Huifeng Guo, Ruiming Tang, and Yong Liu. 2025.
+\newblock From human memory to ai memory: A survey on memory mechanisms in the era of llms.
+\newblock \emph{arXiv preprint arXiv:2504.15965}.
+
+\bibitem[{Xu et~al.(2025)Xu, Liang, Mei, Gao, Tan, and Zhang}]{xu2025mem}
+Wujiang Xu, Zujie Liang, Kai Mei, Hang Gao, Juntao Tan, and Yongfeng Zhang. 2025.
+\newblock A-mem: Agentic memory for llm agents.
+\newblock \emph{arXiv preprint arXiv:2502.12110}.
+
+\bibitem[{Yuan et~al.(2024)Yuan, Wang, Feng, Pan, Li, Wang, Miao, and Li}]{yuan-etal-2024-generative}
+Peiwen Yuan, Xinglin Wang, Shaoxiong Feng, Boyuan Pan, Yiwei Li, Heda Wang, Xupeng Miao, and Kan Li. 2024.
+\newblock Generative dense retrieval: Memory can be a burden.
+\newblock In \emph{Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics (Volume 1: Long Papers)}, St.\ Julian's, Malta. Association for Computational Linguistics.
+
+\bibitem[{Zhang et~al.(2024{\natexlab{a}})Zhang, Kang, Zhao, and Liu}]{zhang2024a}
+Kai Zhang, Yangyang Kang, Fubang Zhao, and Xiaozhong Liu. 2024{\natexlab{a}}.
+\newblock LLM-based medical assistant personalization with short- and long-term memory coordination.
+\newblock In \emph{Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)}, pages 2386--2398, Mexico City, Mexico. Association for Computational Linguistics.
+
+\bibitem[{Zhang et~al.(2024{\natexlab{b}})Zhang, Kim, and Liu}]{zhang2024b}
+Kai Zhang, Yejin Kim, and Xiaozhong Liu. 2024{\natexlab{b}}.
+\newblock Personalized llm response generation with parameterized memory injection.
+\newblock \emph{arXiv preprint arXiv:2404.03565}.
+
+\bibitem[{Zhang et~al.(2024{\natexlab{c}})Zhang, Bo, Ma, Li, Chen, Dai, Zhu, Dong, and Wen}]{zhang2024survey}
+Zeyu Zhang, Xiaohe Bo, Chen Ma, Rui Li, Xu~Chen, Quanyu Dai, Jieming Zhu, Zhenhua Dong, and Ji-Rong Wen. 2024{\natexlab{c}}.
+\newblock A survey on the memory mechanism of large language model-based agents.
+\newblock \emph{arXiv preprint arXiv:2404.13501}.
+
+\bibitem[{Zheng et~al.(2020)Zheng, Zou, and Wang}]{zheng2020segmentpage}
+Yan Zheng, Tong Zou, and Xingyan Wang. 2020.
+\newblock Segment-page-combined memory management technology based on a homegrown many-core processor.
+\newblock \emph{CCF Transactions on High Performance Computing}, 2(4):376--381.
+
+\bibitem[{Zhong et~al.(2024)Zhong, Guo, Gao, Ye, and Wang}]{zhong2024memorybank}
+Wanjun Zhong, Lianghong Guo, Qiqi Gao, He~Ye, and Yanlin Wang. 2024.
+\newblock Memorybank: Enhancing large language models with long-term memory.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial Intelligence}, volume~38, pages 19724--19731.
+
+\end{thebibliography}
+
+\end{document}
