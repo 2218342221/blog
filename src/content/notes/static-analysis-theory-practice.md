@@ -16,10 +16,13 @@ draft: false
 - **12 集一一对应全书各章的 3Blue1Brown 风格 1080p 配套视频课程**（总时长 **38 分 02 秒**，每集约 3 分钟、四幕递进推导，ManimGL 纯黑画布串行渲染，附逐字同源单行字幕）
 - **可独立编译并通过 `-race` 单元测试的 Go 1.22 实验工程**（基于 `go/ssa`、`go/analysis`、`go/callgraph/cha`，随源码包一并提供）
 - **122 页工程向姊妹教材 PDF**：《Go 语言代码静态分析技术与应用》（偏重 `go/ast`、`go/analysis` 自定义 Linter、安全与并发检查及 CI/CD 工程落地，现已并入本文一并提供）
+- **两部静态分析经典英文原著的完整中文译本（XeLaTeX 源码 + 编译后 PDF）**：Møller & Schwartzbach《静态程序分析》（_Static Program Analysis_, 2026 版，179 页含全部 286 道习题与 TikZ 矢量图）以及 Smaragdakis & Balatsouras《指针分析》（_Pointer Analysis_, FnTPL 2015，47 页含全部 12 组 Datalog 规范图与 74 条参考文献）
 
 **[进入 12 集课程沉浸式视频教室 →](/blog/lab/static-analysis-theory-practice/course/)** · **[在线阅读 216 页完整教材 PDF →](/blog/lab/static-analysis-theory-practice/pdf.html)**
 
 [直接下载教材 PDF（1.7 MB）](/blog/lab/static-analysis-theory-practice/static-analysis-theory-practice.pdf) · [下载 LaTeX 与 Go 源码包（281 KB）](/blog/lab/static-analysis-theory-practice/static-analysis-theory-practice-source.zip) · [Go 工程向姊妹教材 PDF（122 页）](/blog/lab/go-static-analysis/go-static-analysis.pdf)
+
+**经典原著中文译本直达**：[《静态程序分析》（SPA）在线阅读](/blog/lab/static-analysis-theory-practice/spa-zh-pdf.html)（[PDF](/blog/lab/static-analysis-theory-practice/spa-zh.pdf) · [LaTeX](/blog/lab/static-analysis-theory-practice/spa-zh.tex) · [源码包](/blog/lab/static-analysis-theory-practice/spa-zh-source.zip)） · [《指针分析》（Pointer Analysis）在线阅读](/blog/lab/static-analysis-theory-practice/points-to-tutorial15-zh-pdf.html)（[PDF](/blog/lab/static-analysis-theory-practice/points-to-tutorial15-zh.pdf) · [LaTeX](/blog/lab/static-analysis-theory-practice/points-to-tutorial15-zh.tex) · [源码包](/blog/lab/static-analysis-theory-practice/points-to-tutorial15-zh-source.zip)）
 
 ## 12 集 3b1b 风格分章配套教学视频（共 38 分 02 秒）
 
@@ -154,12 +157,39 @@ go test -v -race ./...
 - **直接打开 / 下载 PDF**：[go-static-analysis.pdf](/blog/lab/go-static-analysis/go-static-analysis.pdf)
 - **LaTeX 源码**：[完整源码包](/blog/lab/go-static-analysis/go-static-analysis-source.zip) · [主文件 main.tex](/blog/lab/go-static-analysis/go-static-analysis.tex)
 
+## 经典原著全文中文译本（LaTeX & PDF）
+
+为方便对照研读静态分析领域最具代表性的两部公开经典文献，本文配套提供两份**零删节、逐段逐题逐图完整重排的中文译本**（均基于 XeLaTeX + Noto CJK 零告警编译，同时提供在线阅读、单文件自包含 `.tex` 与分章节模块化 `.zip` 源码包，仅供个人学习与非商业学术交流参考）：
+
+### 1.《静态程序分析》（_Static Program Analysis_, 2026 版）
+
+- **原作者**：Anders Møller & Michael I. Schwartzbach（Aarhus University, October 15, 2026 revision；[英文原版 PDF](https://cs.au.dk/~amoeller/spa/spa.pdf)，CC BY-NC-ND 4.0）
+- **译本内容**：全书 **179 页**（A4），完整覆盖前言、第 1–12 章（TIP 语言与 CFG、类型分析与合一、格论与不动点、单调框架与经典数据流分析、区间分析与拓宽/窄化、路径敏感与关系型分析、过程间分析、IFDS/IDE 可分配框架、λ-演算与控制流分析、指针分析、抽象解释与收集/轨迹语义）、**全部 286 道习题**、全书 TikZ 重绘矢量图（CFG/AST/Hasse 格图/二分图/爆炸超图/Galois 连接图）、**26 条符号索引**与 **57 条参考文献**。
+- **在线阅读**：[PDF 阅读器（179 页）](/blog/lab/static-analysis-theory-practice/spa-zh-pdf.html)
+- **下载译本 PDF**：[spa-zh.pdf（1.2 MB）](/blog/lab/static-analysis-theory-practice/spa-zh.pdf)
+- **LaTeX 源码**：[自包含单文件 spa-zh.tex（534 KB）](/blog/lab/static-analysis-theory-practice/spa-zh.tex) · [分章节模块化源码包 spa-zh-source.zip（179 KB）](/blog/lab/static-analysis-theory-practice/spa-zh-source.zip)
+
+### 2.《指针分析》（_Pointer Analysis_, FnTPL 2015）
+
+- **原作者**：Yannis Smaragdakis & George Balatsouras（University of Athens；_Foundations and Trends in Programming Languages_, Vol. 2, No. 1, pp. 1–69, 2015；[英文原版 PDF](https://yanniss.github.io/points-to-tutorial15.pdf)）
+- **译本内容**：全书 **47 页**（A4），完整覆盖摘要、第 1–6 章（核心 Andersen/Steensgaard 声明式指针分析、数组/异常/反射等真实语言建模、调用点敏感/对象敏感/类型敏感等上下文敏感统一模型、流敏感性与必然指向分析及 CFL-可达性/BDD/复杂度等前沿专题）、**全部 12 组 Datalog 关系域与推理规则规范图**（图 2.1–5.2）、致谢与 **74 条完整参考文献**。
+- **在线阅读**：[PDF 阅读器（47 页）](/blog/lab/static-analysis-theory-practice/points-to-tutorial15-zh-pdf.html)
+- **下载译本 PDF**：[points-to-tutorial15-zh.pdf（489 KB）](/blog/lab/static-analysis-theory-practice/points-to-tutorial15-zh.pdf)
+- **LaTeX 源码**：[自包含单文件 points-to-tutorial15-zh.tex（146 KB）](/blog/lab/static-analysis-theory-practice/points-to-tutorial15-zh.tex) · [分章节模块化源码包 points-to-tutorial15-zh-source.zip（58 KB）](/blog/lab/static-analysis-theory-practice/points-to-tutorial15-zh-source.zip)
+
+本地重新编译任意译本只需使用 XeLaTeX 运行两至三轮（需安装 Noto Serif/Sans CJK SC、TeX Gyre 与 DejaVu Sans Mono 字体）：
+
+```bash
+xelatex spa-zh.tex && xelatex spa-zh.tex
+xelatex points-to-tutorial15-zh.tex && xelatex points-to-tutorial15-zh.tex
+```
+
 ## 参考的一手学术文献
 
 教材理论框架主要综合并致敬了程序分析领域的多部经典公开专著与奠基论文：
 
-- Anders Møller & Michael I. Schwartzbach, [_Static Program Analysis_](https://cs.au.dk/~amoeller/spa/)（Aarhus University, 2026 revision, CC BY-NC-ND 4.0）
-- Yannis Smaragdakis & George Balatsouras, [_Pointer Analysis_](https://yanniss.github.io/points-to-tutorial15.pdf)（_Foundations and Trends in Programming Languages_, 2015）
+- Anders Møller & Michael I. Schwartzbach, [_Static Program Analysis_](https://cs.au.dk/~amoeller/spa/)（Aarhus University, 2026 revision, CC BY-NC-ND 4.0）— [中文译本 PDF](/blog/lab/static-analysis-theory-practice/spa-zh.pdf) · [LaTeX](/blog/lab/static-analysis-theory-practice/spa-zh.tex)
+- Yannis Smaragdakis & George Balatsouras, [_Pointer Analysis_](https://yanniss.github.io/points-to-tutorial15.pdf)（_Foundations and Trends in Programming Languages_, 2015）— [中文译本 PDF](/blog/lab/static-analysis-theory-practice/points-to-tutorial15-zh.pdf) · [LaTeX](/blog/lab/static-analysis-theory-practice/points-to-tutorial15-zh.tex)
 - Thomas Reps, Susan Horwitz & Mooly Sagiv, [_Precise Interprocedural Dataflow Analysis via Graph Reachability_](https://research.cs.wisc.edu/wpis/papers/popl95.pdf)（POPL 1995, IFDS 奠基论文）
 - Ben Livshits et al., [_In Defense of Soundiness: A Manifesto_](https://yanniss.github.io/Soundiness-CACM.pdf)（_Communications of the ACM_, 2015）
 - Patrick & Radhia Cousot（POPL 1977 / 1979）、Nielson, Nielson & Hankin（_Principles of Program Analysis_）、Rival & Yi（_Introduction to Static Analysis: An Abstract Interpretation Perspective_）
