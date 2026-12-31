@@ -15,10 +15,11 @@ draft: false
 - **216 页完整研究生教材 PDF**（四篇十二章 + 符号速查附录 + 参考文献，XeLaTeX 排版，含数十条完整定理证明与 TikZ 矢量图）
 - **可独立编译并通过 `-race` 单元测试的 Go 1.22 实验工程**（基于 `go/ssa`、`go/analysis`、`go/callgraph/cha`，随源码包一并提供）
 - **4 分 40 秒 3Blue1Brown 风格 1080p 配套导学视频**（ManimGL 制作，涵盖 5 个核心理论与 Go 映射章节，附同源单行字幕）
+- **122 页工程向姊妹教材 PDF**：《Go 语言代码静态分析技术与应用》（偏重 `go/ast`、`go/analysis` 自定义 Linter、安全与并发检查及 CI/CD 工程落地，现已并入本文一并提供）
 
 **[在线阅读 216 页完整 PDF →](/blog/lab/static-analysis-theory-practice/pdf.html)**
 
-[直接下载教材 PDF（1.7 MB）](/blog/lab/static-analysis-theory-practice/static-analysis-theory-practice.pdf) · [下载 LaTeX 与 Go 源码包（281 KB）](/blog/lab/static-analysis-theory-practice/static-analysis-theory-practice-source.zip) · [下载 1080p 教学视频 MP4（10.6 MB）](/blog/lab/static-analysis-theory-practice/static-analysis-3b1b.mp4) · [下载 VTT 字幕](/blog/lab/static-analysis-theory-practice/static-analysis-3b1b.vtt) · [下载 SRT 字幕](/blog/lab/static-analysis-theory-practice/static-analysis-3b1b.srt)
+[直接下载教材 PDF（1.7 MB）](/blog/lab/static-analysis-theory-practice/static-analysis-theory-practice.pdf) · [下载 LaTeX 与 Go 源码包（281 KB）](/blog/lab/static-analysis-theory-practice/static-analysis-theory-practice-source.zip) · [下载 1080p 教学视频 MP4（10.6 MB）](/blog/lab/static-analysis-theory-practice/static-analysis-3b1b.mp4) · [下载 VTT 字幕](/blog/lab/static-analysis-theory-practice/static-analysis-3b1b.vtt) · [下载 SRT 字幕](/blog/lab/static-analysis-theory-practice/static-analysis-3b1b.srt) · [Go 工程向姊妹教材 PDF（122 页）](/blog/lab/go-static-analysis/go-static-analysis.pdf)
 
 ## 配套 3b1b 风格教学视频
 
@@ -85,6 +86,14 @@ cd static-analysis-theory-practice/code
 go vet ./...
 go test -v -race ./...
 ```
+
+## 工程向姊妹教材：《Go 语言代码静态分析技术与应用》
+
+此前单独发布的工程向 Go 静态分析教材现已合并归档至本文。两本教材定位互补：上面 216 页的研究生教材侧重**程序分析的形式化理论、数学证明与核心求解器实现**；而这本 122 页的工程向教材侧重**面向真实 Go 研发与工具链团队的上手实践**（涵盖 `go/ast`、`go/types`、`go/ssa`、`go/analysis` 带自动修复的自定义分析器、`go vet` / `staticcheck` / `golangci-lint` 生态配合、安全漏洞与并发缺陷检测以及 CI/CD 增量分析与误报治理）。
+
+- **在线阅读**：[PDF 阅读器（122 页）](/blog/lab/go-static-analysis/pdf.html)
+- **直接打开 / 下载 PDF**：[go-static-analysis.pdf](/blog/lab/go-static-analysis/go-static-analysis.pdf)
+- **LaTeX 源码**：[完整源码包](/blog/lab/go-static-analysis/go-static-analysis-source.zip) · [主文件 main.tex](/blog/lab/go-static-analysis/go-static-analysis.tex)
 
 ## 参考的一手学术文献
 
