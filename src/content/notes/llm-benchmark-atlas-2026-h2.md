@@ -19,8 +19,8 @@ draft: false
 
 每个评测集的介绍动画都包含六个场景：输入格式、工作环境、工具清单、Agent 接入与调用反馈、输出格式、Judge 方法与计分。64 个案例另有具体任务动画，可以播放、暂停、调速或逐步查看；手机端会放大当前步骤。
 
-- [查看 10–12 月新模型发布重点](/blog/lab/llm-benchmark-atlas/#releases)：覆盖 GPT-6.2 / 6.3 Astra 与 GPT-Ada、Claude Fable 5.2 / Opus 5.6 / Sonnet 5.6、Gemini 4 全系与 Helium / Titanium、DeepSeek V4.1 Flash 1214、Kimi K3.1 / K3.2 Flash、Qwen4-Max / 35B-A3B、GLM-5.4、Muse Ember 1.1、MiniMax M4、Step 5 等。
-- [查看模型榜单快照](/blog/lab/llm-benchmark-atlas/#leaderboard)：在 BenchLM 开放多评测方综合榜（153 个 Supported 型号）与 13 项独立单榜间切换，支持按开放权重筛选与导出 CSV。
+- [查看 10–12 月新模型发布重点](/blog/lab/llm-benchmark-atlas/#releases)：覆盖 GPT-6.2 / 6.3 Astra 与 GPT-Ada、Claude Fable 5.2 / Opus 5.6 / Sonnet 5.6、Gemini 4 全系与 Helium / Titanium、DeepSeek V4.1 Flash 1214、Kimi K3.1 / K3.2 Flash、GLM-5.4、Muse Ember 1.1、MiniMax M4、Step 5 等。
+- [查看模型榜单快照](/blog/lab/llm-benchmark-atlas/#leaderboard)：在 BenchLM 开放多评测方综合榜（137 个 Supported 型号）与 13 项独立单榜间切换，支持按开放权重筛选与导出 CSV。
 - [查看 6 大垂直专业独立榜](/blog/lab/llm-benchmark-atlas/#specialists)：覆盖金融分析（Finance Agent v2.1）、法律工作（HLAB-Vals-1.1）、安全审计（CWE-bench v2）、终端工程（Terminal-Bench 4.1）、科研实践（Vals Science Index）与超长程软件工程（FrontierSWE v2）。
 - [从第一个评测动画开始](/blog/lab/llm-benchmark-atlas/#animation-terminal)：看清题目、沙箱文件、工具调用、执行回包和最终验证如何衔接。
 - [查看运行环境与工具](/blog/lab/llm-benchmark-atlas/#runtime)：区分模型能调用的接口、平台预装的软件与独立评分器。
