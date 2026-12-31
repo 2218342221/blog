@@ -1,0 +1,1464 @@
+\documentclass[11pt,a4paper,openany]{book}
+
+% === BEGIN preamble.tex ===
+% ============================================================
+%  preamble.tex —— 《指针分析》（Pointer Analysis, 2015）中文译本
+%  原作者：Yannis Smaragdakis, George Balatsouras
+%  编译引擎：XeLaTeX
+% ============================================================
+
+\usepackage{xeCJK}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{stmaryrd}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{geometry}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage[hidelinks,bookmarksnumbered=true,pdfencoding=auto]{hyperref}
+\usepackage{bookmark}
+
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,
+  calc,fit,backgrounds,decorations.pathreplacing,chains,matrix,trees}
+\tcbuselibrary{skins,breakable}
+
+% ---------- 页面版心 ----------
+\geometry{
+  paper=a4paper,
+  top=2.5cm, bottom=2.5cm,
+  left=2.6cm, right=2.6cm,
+  headheight=23pt,
+  headsep=0.6cm,
+  footskip=1.0cm
+}
+
+% ---------- 学术配色 ----------
+\definecolor{PtNavy}{HTML}{1B2A4A}
+\definecolor{PtBlue}{HTML}{24527A}
+\definecolor{PtTeal}{HTML}{1F6F78}
+\definecolor{PtGray}{HTML}{555E6B}
+\definecolor{PtLight}{HTML}{F4F7FA}
+\definecolor{PtRuleBg}{HTML}{F8FAFC}
+\definecolor{PtBorder}{HTML}{C9D6E3}
+\definecolor{CodeBg}{HTML}{F7F9FB}
+\definecolor{CodeFrame}{HTML}{D3DCE6}
+\definecolor{KwColor}{HTML}{1B4F72}
+\definecolor{ComColor}{HTML}{6C7A89}
+\definecolor{StrColor}{HTML}{1E7145}
+
+% ---------- 中文字体 ----------
+\setCJKmainfont{Noto Serif CJK SC}[
+  BoldFont={Noto Sans CJK SC Bold},
+  ItalicFont={Noto Serif CJK SC}]
+\setCJKsansfont{Noto Sans CJK SC}[
+  BoldFont={Noto Sans CJK SC Bold},
+  ItalicFont={Noto Sans CJK SC}]
+\setCJKmonofont{Noto Sans CJK SC}[
+  BoldFont={Noto Sans CJK SC Bold},
+  ItalicFont={Noto Sans CJK SC}]
+\newCJKfontfamily\heiti{Noto Sans CJK SC}
+\newCJKfontfamily\songti{Noto Serif CJK SC}
+
+% ---------- 西文字体 ----------
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}[Scale=0.92]
+\setmonofont{DejaVuSansMono}[
+  Path=/usr/share/fonts/truetype/dejavu/,
+  Extension=.ttf,
+  UprightFont=*,
+  BoldFont=*-Bold,
+  ItalicFont=*-Oblique,
+  BoldItalicFont=*-BoldOblique,
+  Scale=0.84]
+
+% ---------- 排版参数 ----------
+\linespread{1.28}
+\setlength{\parskip}{0.32em}
+\setlength{\parindent}{2em}
+\renewcommand{\contentsname}{目\quad 录}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\bibname}{参考文献}
+\captionsetup{font={small},labelfont={bf,color=PtNavy}}
+
+% ---------- 章节标题 ----------
+\titleformat{\chapter}[display]
+  {\normalfont\heiti\bfseries\color{PtNavy}}
+  {\fontsize{13}{15}\selectfont 第\,\thechapter\,章}
+  {8pt}
+  {\fontsize{21}{26}\selectfont}
+  [\vspace{4pt}{\color{PtBlue}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{22pt}
+
+\titleformat{\section}
+  {\normalfont\heiti\bfseries\Large\color{PtNavy}}
+  {\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+
+\titleformat{\subsection}
+  {\normalfont\heiti\bfseries\large\color{PtBlue}}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\heiti\bfseries\normalsize\color{PtNavy}}
+  {\thesubsubsection}{0.6em}{}
+
+% ---------- 页眉页脚 ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\color{PtGray}\leftmark}
+\fancyhead[RO]{\small\color{PtGray}\rightmark}
+\fancyfoot[C]{\small\color{PtGray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{PtBorder}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\color{PtGray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+\renewcommand{\chaptermark}[1]{\markboth{第\,\thechapter\,章\quad #1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
+
+% ---------- Datalog 专用排版宏 ----------
+\newcommand{\pred}[1]{\textsc{#1}}
+\newcommand{\dvar}[1]{\mathit{#1}}
+\newcommand{\dom}[1]{\text{\textit{#1}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\darrow}{\leftarrow}
+\newcommand{\hctx}[1]{\mathit{#1}}
+
+% Datalog 规则框（适合图 2.1, 2.2, 3.1-3.6, 4.1, 4.2, 5.1, 5.2）
+\newtcolorbox{datalogbox}[1][]{
+  enhanced,
+  breakable,
+  colback=PtRuleBg,
+  colframe=PtBorder,
+  boxrule=0.6pt,
+  arc=3pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  fontupper=\small,
+  #1
+}
+
+% ---------- 代码列表 ----------
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{CodeFrame},
+  frameround=tttt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  aboveskip=8pt,
+  belowskip=8pt,
+  columns=flexible,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true,
+  keywordstyle=\color{KwColor}\bfseries,
+  commentstyle=\color{ComColor}\itshape,
+  stringstyle=\color{StrColor},
+  literate={->}{{$\to$}}2 {<-}{{$\leftarrow$}}2
+}
+
+\lstdefinestyle{java}{
+  language=Java,
+  morekeywords={var,alloc,null}
+}
+
+% ---------- 列表间距 ----------
+\setlist[itemize]{itemsep=2pt, topsep=4pt, parsep=0pt}
+\setlist[enumerate]{itemsep=2pt, topsep=4pt, parsep=0pt}
+
+% === END preamble.tex ===
+
+
+\begin{document}
+
+\frontmatter
+
+% === BEGIN chapters/frontmatter.tex ===
+% ============================================================
+%  frontmatter.tex —— 封面、版权与译本说明、摘要
+% ============================================================
+
+\begin{titlepage}
+  \centering
+  \vspace*{0.6cm}
+
+  % 顶部原期刊出处条
+  \begin{flushleft}
+    {\small\color{PtGray}%
+      Foundations and Trends\textsuperscript{\textregistered} in Programming Languages\\
+      Vol.~2, No.~1 (2015), pp.~1--69\quad $\cdot$\quad DOI: 10.1561/2500000014}
+  \end{flushleft}
+
+  \vspace{0.3cm}
+  \noindent{\color{PtNavy}\rule{\linewidth}{2.2pt}}\\[-4pt]
+  \noindent{\color{PtTeal}\rule{\linewidth}{0.7pt}}
+
+  \vspace{3.0cm}
+
+  % 中文主书名
+  {\heiti\bfseries\color{PtNavy}\fontsize{36}{44}\selectfont 指\enspace 针\enspace 分\enspace 析\par}
+
+  \vspace{0.9cm}
+
+  % 英文原书名
+  {\normalfont\itshape\color{PtBlue}\fontsize{20}{24}\selectfont Pointer Analysis\par}
+
+  \vspace{1.2cm}
+
+  % 译本标识
+  {\heiti\color{PtTeal}\fontsize{12.5}{16}\selectfont —— 经典综述中文完整学术译本 ——\par}
+
+  \vspace{2.6cm}
+
+  % 原作者信息（两栏对称排布，呼应原版扉页）
+  \begin{minipage}[t]{0.44\linewidth}
+    \centering
+    {\large\bfseries\color{PtNavy} Yannis Smaragdakis}\\[4pt]
+    {\normalsize\color{PtGray} University of Athens}\\[2pt]
+    {\small\ttfamily\color{PtBlue} smaragd@di.uoa.gr}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.44\linewidth}
+    \centering
+    {\large\bfseries\color{PtNavy} George Balatsouras}\\[4pt]
+    {\normalsize\color{PtGray} University of Athens}\\[2pt]
+    {\small\ttfamily\color{PtBlue} gbalats@di.uoa.gr}
+  \end{minipage}
+
+  \vfill
+
+  % 底部出版与译本信息框
+  \begin{tcolorbox}[
+    colback=PtLight,
+    colframe=PtBorder,
+    boxrule=0.6pt,
+    arc=3pt,
+    left=14pt, right=14pt, top=10pt, bottom=10pt
+  ]
+    \small\color{PtGray}
+    \centering
+    原发表于 \textit{Foundations and Trends\textsuperscript{\textregistered} in Programming Languages}\\
+    Vol.~2, No.~1 (2015), pp.~1--69 \quad $\cdot$ \quad DOI: \texttt{10.1561/2500000014}\\
+    \copyright~2015 Y.~Smaragdakis and G.~Balatsouras\\[4pt]
+    本中文译本依据原版全文逐段完整翻译，保留全部逻辑规范、公式、图表与文献引用
+  \end{tcolorbox}
+
+  \vspace*{0.6cm}
+\end{titlepage}
+
+% ---------- 版权与译本说明页 ----------
+\clearpage
+\thispagestyle{empty}
+\vspace*{1.2cm}
+
+\noindent{\heiti\bfseries\Large\color{PtNavy} 版权与译本说明}\\[4pt]
+\noindent{\color{PtBlue}\rule{\linewidth}{0.8pt}}
+
+\vspace{0.8cm}
+
+\noindent{\heiti\bfseries\color{PtNavy} 原著信息}
+\vspace{0.3cm}
+
+\noindent
+\begin{tabularx}{\linewidth}{@{}p{2.4cm}X@{}}
+  \textbf{中文书名} & 指针分析 \\[4pt]
+  \textbf{英文原名} & \textit{Pointer Analysis} \\[4pt]
+  \textbf{原\enspace 作\enspace 者} & Yannis Smaragdakis（雅典大学，University of Athens，\texttt{smaragd@di.uoa.gr}）\\
+                    & George Balatsouras（雅典大学，University of Athens，\texttt{gbalats@di.uoa.gr}） \\[4pt]
+  \textbf{原发表出处} & \textit{Foundations and Trends\textsuperscript{\textregistered} in Programming Languages}, Vol.~2, No.~1 (2015), pp.~1--69, Now Publishers \\[4pt]
+  \textbf{DOI}      & \texttt{10.1561/2500000014} \\[4pt]
+  \textbf{原版版权} & \copyright~2015 Y.~Smaragdakis and G.~Balatsouras \\[4pt]
+  \textbf{原书链接} & \url{https://yanniss.github.io/points-to-tutorial15.pdf} \\
+\end{tabularx}
+
+\vspace{1.2cm}
+
+\noindent{\heiti\bfseries\color{PtNavy} 中文译本说明}
+\vspace{0.3cm}
+
+本译本是对 Yannis Smaragdakis 与 George Balatsouras 经典专著 \textit{Pointer Analysis}（2015）的中文完整学术译本，面向静态程序分析、编译器优化、程序验证与软件工程领域的研究者、教师及学生。
+
+为保证学术严谨性与查阅便利，本译本遵循以下体例：
+\begin{itemize}
+  \item \textbf{全文忠实直译}：严格按照原著结构与段落顺序逐字逐句翻译，不删节、不压缩任何正文、脚注、Datalog 规则、代码示例、图表或参考文献。
+  \item \textbf{术语规范统一}：核心专业术语均采用静态程序分析领域的通用规范译名，重要概念在首次出现时括注英文原词，便于与英文文献对照。
+  \item \textbf{符号与代码保真}：所有程序代码、变量名、Datalog 谓词名（如 \pred{VarPointsTo}）及数学符号均与原著保持一致；正文文献引用沿用原著的“作者-年份”格式。
+\end{itemize}
+
+\vfill
+
+\noindent{\color{PtBorder}\rule{\linewidth}{0.5pt}}\par
+\vspace{6pt}
+\noindent{\small\color{PtGray}%
+原著版权归原作者 Y.~Smaragdakis、G.~Balatsouras 及原出版机构 Now Publishers 所有。本中文译本仅供学术研究与教学交流参考，未经原版权方许可不得用于任何商业用途。\par}
+
+% ---------- 摘要 ----------
+\chapter*{摘\quad 要}
+\addcontentsline{toc}{chapter}{摘要}
+\markboth{摘\quad 要}{摘\quad 要}
+
+指针分析是一种基础性的静态程序分析技术，拥有丰富的学术文献和广泛的应用场景。指针分析的目标是计算一个指针变量或表达式可能引用的程序对象集合的近似。
+
+本文对指针分析技术进行了导论与综述，重点在于提炼常见分析算法的精髓。为此，我们聚焦于指针分析共同核心的声明式表述：将算法建模为可配置而又易于理解的逻辑规范。这些规范构成了对更广泛文献展开讨论的出发点，诸多独立的研究脉络皆由此声明式模型延伸而出。
+
+\vfill
+
+\noindent{\color{PtBorder}\rule{\linewidth}{0.5pt}}\par
+\vspace{6pt}
+\noindent{\small\color{PtGray}%
+Y.~Smaragdakis and G.~Balatsouras. \textit{Pointer Analysis}. Foundations and Trends\textsuperscript{\textregistered} in Programming Languages, vol.~2, no.~1, pp.~1--69, 2015.\\
+DOI: 10.1561/2500000014.\par}
+
+% === END chapters/frontmatter.tex ===
+
+
+\tableofcontents
+\clearpage
+
+\mainmatter
+
+% === BEGIN chapters/ch01-intro.tex ===
+% ============================================================
+%  ch01-intro.tex —— 第 1 章：引言
+% ============================================================
+
+\chapter{引言}\label{ch:1}
+
+\textbf{指针分析}（pointer analysis）或\textbf{指向分析}（points-to analysis）是一种静态程序分析，用于确定指针变量或指针表达式之取值相关的信息。这类信息为程序的堆（heap）提供了一个静态模型。由于堆是存放全局程序数据的主要结构，指针分析构成了绝大多数过程间静态分析的基石。几乎所有人们希望针对程序提出的有意义的问题，最终都需要查询某个指针表达式的可能取值，或其与其他指针表达式之间的关系。此类信息的具体表示形式——即用于建模堆的静态抽象——通常被用来对分析算法进行分类。尽管学术文献在高层术语的使用上并非完全一致，指针分析与\textbf{别名分析}（alias analysis）几乎是同义词。然而，指针/指向分析通常试图对堆对象进行建模，并提出“某个变量可能指向哪些对象？”这一问题；相比之下，别名分析算法则聚焦于与之密切相关的另一个问题：“一对变量或表达式能否互为别名，即指向同一个对象？”[Landi and Ryder, 1992, Emami et al., 1994]。
+
+在本专著中，我们力求综述最常见的现代指针分析方法，并着重兼顾阐述的清晰性与内容的具象性。与指针分析领域的其他综述相比，我们的行文力图更具教程色彩和实践指导意义。若希望全面了解该领域的文献全貌并侧重于覆盖广度，读者可参阅 Hind [2001]、Ryder [2003]、Sridharan et al. [2013] 以及 Kanvar and Khedker [2014]。
+
+本教程将极为详尽地构建一个模块化、可配置的标准指向分析模型。这一分析模型宛如一具骨架，我们将逐步为其增添血肉，以体现近期文献中的若干实用语言特性与分析增强技术。此外，该分析模型还将作为坚实的出发点，引申出对偏离该模型的若干主题的高层探讨，包括别名分析、复杂性理论结果、难以用该形式化模型良好刻画的算法等。
+
+尤为重要的是，我们的分析模型是可执行的：算法规范采用 Datalog 给出，而 Datalog 既是一种逻辑语言，又是一种实用的编程语言。使用 Datalog 使我们能够以近乎数学形式体系的高层次抽象，简洁地表达指针分析在\textbf{精度}方面的特性，同时又无需另行专门讨论如何实现这些算法以使其\textbf{高效}运行。
+
+\textbf{精度}与\textbf{性能/效率}这两个维度刻画了每一种程序推理方法。关于通用（即面向所有输入）程序行为的所有有意义的问题都是不可判定的——专门针对指针分析问题的相关证明可参见 Landi [1992]、Ramalingam [1994] 和 Reps [2000]。因此，每一种技术都需要从两个方面加以评估：一是其精度，即分析结果逼近那个不可计算的数学理想值的程度；二是其性能，即计算的渐近复杂度或实际运行速度。
+
+我们可以借助这两个维度，对程序内存推理技术的整体版图进行更为宏观的鸟瞰，而指针分析只是其中的一部分。沿精度轴继续向前延伸，分布着诸如\textbf{形状分析}（shape analysis）[Sagiv et al., 2002] 和\textbf{分离逻辑}（separation logic）[Reynolds, 2002, O'Hearn et al., 2001] 等多种方法。分离逻辑是一种完备的逻辑体系，通常深处不可判定性的密林之中，其推理过程需要严密的人工指导。形状分析则是一种可计算的自动化程序分析，但其性能复杂度已落入难解问题（intractability）的范畴：最著名的形状分析算法的复杂度界均为超指数级。
+
+相比之下，“指针分析”这一术语通常专指那些性能开销适中、能够扩展到真实规模的自动化全程序分析工作的技术。这种倾向于自动化以及向完整真实程序扩展的取向，也贯穿于我们的全部讨论与分析形式化之中。Datalog（加上序关系这一标准增强）是一种恰好刻画 $\mathcal{PTIME}$ 复杂性类的语言 [Immerman, 1999, Ch.14]：每个 Datalog 程序都在多项式时间内运行，且每个多项式时间算法都可以用 Datalog 编写。
+
+尽管多项式复杂度界远不足以保证实际中的可扩展性，但从宏观的数学视角来看，它仍是一个可靠的区分性特征。事实上，人们很容易将“指针分析”精确地理解为具有多项式复杂度的堆分析算法。在我们对各类分析的形式化描述中，我们也力求守住这一复杂度边界。这体现在我们努力将表述保持在标准 Datalog（带分层否定，stratified negation）的范畴之内，并仅将扩展特性作为语法糖使用。
+
+我们将从必要的基础背景知识以及对若干最著名指针分析算法的示例阐释开始。
+
+% === END chapters/ch01-intro.tex ===
+
+
+% === BEGIN chapters/ch02-core.tex ===
+\chapter{核心指针分析}\label{ch:2}
+
+指针分析的标准表述，是计算程序变量在运行时可能指向的对象集合（即\emph{指向集}，points-to set）。让我们以一个简单的玩具示例来考察这种计算；该示例将在本教程的其余部分中反复用于说明多个要点。
+
+下面的代码片段采用一种类 Java 语言编写，包含两个方法 \code{fun1} 和 \code{fun2}。这两个方法各自分配对象，并将其传递给第三个方法 \code{id}（即恒等函数）。
+
+\begin{lstlisting}[style=java]
+void fun1() {
+  Object a1 = new A1();
+  Object b1 = id(a1);
+}
+void fun2() {
+  Object a2 = new A2();
+  Object b2 = id(a2);
+}
+Object id(Object a) { return a; }
+\end{lstlisting}
+
+首要问题在于：在分析中如何对对象进行静态抽象。在程序运行期间，方法 \code{fun1} 和 \code{fun2} 可能会被调用数百万次，使得 \code{new} 指令分配同样数量的互异对象。由于指针分析是静态进行的，分析所做的近似通常会丢失这种精度。常规做法是将对象表示为\emph{分配点}（allocation sites），即用单个抽象对象来代表同一条指令在运行时分配的每一个对象。\footnote{后文我们将通过引入\emph{上下文敏感堆}（context-sensitive heap）、\emph{堆克隆}（heap cloning）、\emph{近时抽象}（recency abstraction）等概念来细化这一简单抽象。然而，以分配点作为抽象对象标识符的基本思想在所有这些细化方案中都得以保留。我们将要考察的唯一重要替代方案，是在别名分析中使用\emph{访问路径}（access paths）而非分配点。Kanvar and Khedker [2014] 对堆抽象这一主题给出了详尽论述。}因此，在我们的示例中，指令 \code{new A1()} 和 \code{new A2()} 各自关联到一个不同的抽象对象。（由于抽象对象由分配点唯一标识，即便另一处程序位置包含字面上完全相同的指令，例如 \code{new A1()}，它也仍会与上述抽象对象区分开来。为便于说明，我们不展示更详细的指令标识符，而是选择通过在分配点中使用唯一的类型名来确保示例无歧义。）
+
+基于这一堆抽象，我们期望上述程序的指针分析给出怎样的结果？显然，\code{fun1} 中的变量 \code{a1}（此后记作 \code{fun1::a1}）可以指向抽象对象 \code{new A1()}，而 \code{fun2::a2} 与 \code{new A2()} 同理。其余变量则需要过程间推理才能确定其指向集。由于方法 \code{id} 返回传入给它的对象，结果相当直观。对于上述变量与抽象对象，完全精确的指向分析结果如下：
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language={}]
+fun1::a1 -> new A1()
+fun1::b1 -> new A1()
+fun2::a2 -> new A2()
+fun2::b2 -> new A2()
+id::a -> new A1(), new A2()
+\end{lstlisting}
+\end{minipage}
+
+（符号 $\to$ 表示左侧变量可以指向右侧以逗号分隔的每一个元素。）
+
+接下来我们将考察实际的分析算法相对于这一精确结果所计算出的内容。
+
+\section{以声明式方式表达的 Andersen 风格指向分析}\label{sec:2.1}
+
+最为人熟知也最为直接的指针分析算法族，通常归功于 Andersen [1994]。Andersen 风格分析可以很方便地表达为\emph{子集约束}（subset constraints）：不同的程序语句会诱导出形如“指向集 $A$ 是指向集 $B$ 的子集”的推理，或者从计算角度来说，“将指向集 $A$ 中的所有元素加入到指向集 $B$ 中”。
+
+我们将使用 Datalog 语言来表达这类约束与计算。Datalog 一直是许多程序分析实现的基础，既包括底层分析 [Reps, 1994, Whaley et al., 2005, Lam et al., 2005, Whaley and Lam, 2004, Bravenboer and Smaragdakis, 2009a, Smaragdakis et al., 2014, Madsen et al., 2013]，也包括高层分析 [Eichberg et al., 2008, Hajiyev et al., 2006, Naik et al., 2006, 2009]。
+
+Datalog 中的计算由单调逻辑推理组成，这些推理反复应用以产生更多事实，直至达到不动点。一条 Datalog 规则“\pred{C}($\dvar{z}, \dvar{x}$) $\darrow$ \pred{A}($\dvar{x}, \dvar{y}$), \pred{B}($\dvar{y}, \dvar{z}$).”的含义是：如果对于某些值 $\dvar{x}, \dvar{y}, \dvar{z}$，\pred{A}($\dvar{x}, \dvar{y}$) 与 \pred{B}($\dvar{y}, \dvar{z}$) 同时为真，则可以推导出 \pred{C}($\dvar{z}, \dvar{x}$)。在语法上，左箭头符号（$\darrow$）将推导出的事实（即规则的\emph{头部}，head）与先前已确立的事实（即规则的\emph{体部}，body）分隔开来。（纯）Datalog 与 Prolog 渊源颇深，但存在若干重要差异：Datalog 没有构造器（constructors），因而计算域始终是有限的；严格强制单调性；且没有任何计算副作用。\footnote{在后续章节中，我们将使用带有构造器和否定的增强 Datalog 记法。然而，这些特性仅以受控的方式使用，作为可以翻译消除为纯 Datalog 关系的语法糖。}通过这种方式，计算是严格声明式的：子句和规则的求值顺序不会影响最终结果。
+
+为了用 Datalog 表达我们的分析，我们假设待分析程序被表示为若干输入关系（通常实现为数据库表），用于编码程序的各个组成元素。这种预处理是一种相对直接的一对一转换。
+
+我们将在一种简单的中间语言上展示该算法，该语言包含：a）用于分配对象的“alloc”（或“new”）指令；b）用于在局部变量之间复制的“move”指令；c）用于对堆（即对象字段）进行写入与读取的“store”和“load”指令；以及 d）“虚方法调用”（virtual method call）指令，用于调用接收者对象动态类中定义的具有相应签名的方法。这一语言很好地建模了众多编译器和虚拟机中间语言的核心特性。
+
+图~\ref{fig:2.1} 展示了该分析的域（即构成我们计算空间的不同值集合）、输入关系以及计算得到的关系（中间关系与输出关系）。我们在本教程全篇的阐述都将以这一域为基础，并仅通过添加额外关系的方式在输入关系上进行增量扩展。（对于更复杂的分析，计算关系则会有更大幅度的修订。）
+
+\begin{figure}[tbp]
+\begin{datalogbox}[unbreakable]
+\begin{tabularx}{\linewidth}{@{}l@{\quad}X@{}}
+\multicolumn{2}{@{}l}{$V$ 是程序变量的集合} \\
+\multicolumn{2}{@{}l}{$H$ 是堆抽象（即分配点）的集合} \\
+\multicolumn{2}{@{}l}{$M$ 是方法标识符的集合} \\
+\multicolumn{2}{@{}l}{$S$ 是方法签名（包含名称、类型签名）的集合} \\
+\multicolumn{2}{@{}l}{$F$ 是字段的集合} \\
+\multicolumn{2}{@{}l}{$I$ 是指令的集合} \\
+\multicolumn{2}{@{}l}{$T$ 是类类型的集合} \\
+\multicolumn{2}{@{}l}{$\mathbb{N}$ 是自然数集} \\[2pt]
+\midrule
+\pred{Alloc}($\dvar{var} : V,\, \dvar{heap} : H,\, \dvar{inMeth} : M$) & $\#\ \textit{var} = \textit{new}\ \ldots$ \\
+\pred{Move}($\dvar{to} : V,\, \dvar{from} : V$) & $\#\ \textit{to} = \textit{from}$ \\
+\pred{Load}($\dvar{to} : V,\, \dvar{base} : V,\, \dvar{fld} : F$) & $\#\ \textit{to} = \textit{base.fld}$ \\
+\pred{Store}($\dvar{base} : V,\, \dvar{fld} : F,\, \dvar{from} : V$) & $\#\ \textit{base.fld} = \textit{from}$ \\
+\pred{VCall}($\dvar{base} : V,\, \dvar{sig} : S,\, \dvar{invo} : I,\, \dvar{inMeth} : M$) & $\#\ \textit{base.sig}(..)$ \\[8pt]
+\multicolumn{2}{@{}l}{\pred{FormalArg}($\dvar{meth} : M,\, \dvar{n} : \mathbb{N},\, \dvar{arg} : V$)} \\
+\multicolumn{2}{@{}l}{\pred{ActualArg}($\dvar{invo} : I,\, \dvar{n} : \mathbb{N},\, \dvar{arg} : V$)} \\
+\multicolumn{2}{@{}l}{\pred{FormalReturn}($\dvar{meth} : M,\, \dvar{ret} : V$)} \\
+\multicolumn{2}{@{}l}{\pred{ActualReturn}($\dvar{invo} : I,\, \dvar{var} : V$)} \\
+\multicolumn{2}{@{}l}{\pred{ThisVar}($\dvar{meth} : M,\, \dvar{this} : V$)} \\
+\multicolumn{2}{@{}l}{\pred{HeapType}($\dvar{heap} : H,\, \dvar{type} : T$)} \\
+\multicolumn{2}{@{}l}{\pred{LookUp}($\dvar{type} : T,\, \dvar{sig} : S,\, \dvar{meth} : M$)} \\
+\multicolumn{2}{@{}l}{\pred{VarType}($\dvar{var} : V,\, \dvar{type} : T$)} \\
+\multicolumn{2}{@{}l}{\pred{InMethod}($\dvar{instr} : I,\, \dvar{meth} : M$)} \\
+\multicolumn{2}{@{}l}{\pred{Subtype}($\dvar{type} : T,\, \dvar{superT} : T$)} \\[2pt]
+\midrule
+\multicolumn{2}{@{}l}{\pred{VarPointsTo}($\dvar{var} : V,\, \dvar{heap} : H$)} \\
+\multicolumn{2}{@{}l}{\pred{CallGraph}($\dvar{invo} : I,\, \dvar{meth} : M$)} \\
+\multicolumn{2}{@{}l}{\pred{FldPointsTo}($\dvar{baseH} : H,\, \dvar{fld} : F,\, \dvar{heap} : H$)} \\
+\multicolumn{2}{@{}l}{\pred{InterProcAssign}($\dvar{to} : V,\, \dvar{from} : V$)} \\
+\multicolumn{2}{@{}l}{\pred{Reachable}($\dvar{meth} : M$)} \\
+\end{tabularx}
+\end{datalogbox}
+\caption{分析域、输入关系与计算关系（用于上下文不敏感的 Andersen 风格分析）。输入关系分为两类：编码程序指令的关系（注释中给出了指令的形式）以及编码类型系统与其他环境信息的关系。}\label{fig:2.1}
+\end{figure}
+
+\paragraph{输入关系。}
+输入关系对应于我们分析所用的中间语言。它们在逻辑上分为两类：表示指令的关系，以及表示名称与类型信息的关系。例如，\pred{Alloc} 关系表示每一条分配新堆对象 $\dvar{heap}$ 并将其赋值给方法 $\dvar{inMeth}$ 内局部变量 $\dvar{var}$ 的指令。（注意，每个局部变量都在唯一的方法中定义，因此参数 $\dvar{inMeth}$ 实际上也可由 $\dvar{var}$ 唯一确定，但将其显式包含进来可以简化后续规则。）对于所有其他指令类型（\pred{Move}、\pred{Load}、\pred{Store} 和 \pred{VCall}），也都有类似的输入关系。
+
+同样地，还有若干关系用于编码类型系统、符号表以及程序环境信息。它们大都相当直观。例如，\pred{FormalArg} 给出了某给定方法在特定索引处（即第 $n$ 个参数）的形参变量。\pred{LookUp} 将方法签名匹配到某一类型内部的实际方法定义。\pred{HeapType} 将对象匹配到其类型，也就是说它是其第一个参数的函数。（注意，全书中我们将术语“堆对象”（heap object）简称为“堆”（heap），并始终以分配点来表示堆对象。）\pred{ActualReturn} 同样是其第一个参数（方法调用点）的函数，返回调用点处接收该方法调用返回值的局部变量。\pred{VarType} 将变量映射到其类型，\pred{Subtype} 将类型关联到其父类型，而 \pred{InMethod} 则是从指令到其所属方法的函数。（后三个关系要到第~\ref{ch:3}~章才会用到。）
+
+\paragraph{计算关系。}
+共有五个输出或中间计算关系：\pred{VarPointsTo}、$\ldots$、\pred{Reachable}。\footnote{\pred{Reachable} 属于一种较特殊的情况，因为我们假设它同时被用作输入关系：它初始时必须包含始终可达的方法，例如程序的 \code{main} 方法。我们在模型中忽略这一技术细节，以免用一个单独的输入关系使规则变得繁琐。}主要的输出关系是 \pred{VarPointsTo} 和 \pred{CallGraph}，分别编码我们的指向信息与调用图信息——稍后我们将结合分析规范讨论后者的作用。\pred{VarPointsTo} 关系将变量（$\dvar{var}$）关联到堆对象（$\dvar{heap}$）。其他中间关系（\pred{FldPointsTo}、\pred{InterProcAssign}、\pred{Reachable}）对应于标准概念，引入它们是为了简洁性和可读性。
+
+\paragraph{分析逻辑。}
+图~\ref{fig:2.2} 给出了针对我们输入语言的完整 Andersen 风格指向分析。这些规则处理中间语言中各种不同情况的输入语句。例如，第一条规则处理 \pred{Alloc} 语句（即 \code{new} 指令）。该规则表明：如果我们已经计算出某个方法是可达的，且该方法中包含将抽象对象 $\dvar{heap}$ 的分配直接赋值给局部变量 $\dvar{var}$ 的指令，则推导出 $\dvar{var}$ 指向 $\dvar{heap}$。
+
+\begin{figure}[tbp]
+\begin{datalogbox}[unbreakable]
+\pred{VarPointsTo}($\dvar{var}, \dvar{heap}$) $\darrow$ \\
+\hspace*{1em}\pred{Reachable}($\dvar{meth}$), \pred{Alloc}($\dvar{var}, \dvar{heap}, \dvar{meth}$).
+
+\vspace{6pt}
+\pred{VarPointsTo}($\dvar{to}, \dvar{heap}$) $\darrow$ \\
+\hspace*{1em}\pred{Move}($\dvar{to}, \dvar{from}$), \pred{VarPointsTo}($\dvar{from}, \dvar{heap}$).
+
+\vspace{6pt}
+\pred{FldPointsTo}($\dvar{baseH}, \dvar{fld}, \dvar{heap}$) $\darrow$ \\
+\hspace*{1em}\pred{Store}($\dvar{base}, \dvar{fld}, \dvar{from}$), \pred{VarPointsTo}($\dvar{from}, \dvar{heap}$), \\
+\hspace*{1em}\pred{VarPointsTo}($\dvar{base}, \dvar{baseH}$).
+
+\vspace{6pt}
+\pred{VarPointsTo}($\dvar{to}, \dvar{heap}$) $\darrow$ \\
+\hspace*{1em}\pred{Load}($\dvar{to}, \dvar{base}, \dvar{fld}$), \pred{VarPointsTo}($\dvar{base}, \dvar{baseH}$), \\
+\hspace*{1em}\pred{FldPointsTo}($\dvar{baseH}, \dvar{fld}, \dvar{heap}$).
+
+\vspace{14pt}
+\pred{Reachable}($\dvar{toMeth}$), \\
+\pred{VarPointsTo}($\dvar{this}, \dvar{heap}$), \\
+\pred{CallGraph}($\dvar{invo}, \dvar{toMeth}$) $\darrow$ \\
+\hspace*{1em}\pred{VCall}($\dvar{base}, \dvar{sig}, \dvar{invo}, \dvar{inMeth}$), \pred{Reachable}($\dvar{inMeth}$), \\
+\hspace*{1em}\pred{VarPointsTo}($\dvar{base}, \dvar{heap}$), \\
+\hspace*{1em}\pred{HeapType}($\dvar{heap}, \dvar{heapT}$), \pred{Lookup}($\dvar{heapT}, \dvar{sig}, \dvar{toMeth}$), \\
+\hspace*{1em}\pred{ThisVar}($\dvar{toMeth}, \dvar{this}$).
+
+\vspace{6pt}
+\pred{InterProcAssign}($\dvar{to}, \dvar{from}$) $\darrow$ \\
+\hspace*{1em}\pred{CallGraph}($\dvar{invo}, \dvar{meth}$), \\
+\hspace*{1em}\pred{FormalArg}($\dvar{meth}, \dvar{n}, \dvar{to}$), \pred{ActualArg}($\dvar{invo}, \dvar{n}, \dvar{from}$).
+
+\vspace{6pt}
+\pred{InterProcAssign}($\dvar{to}, \dvar{from}$) $\darrow$ \\
+\hspace*{1em}\pred{CallGraph}($\dvar{invo}, \dvar{meth}$), \\
+\hspace*{1em}\pred{FormalReturn}($\dvar{meth}, \dvar{from}$), \pred{ActualReturn}($\dvar{invo}, \dvar{to}$).
+
+\vspace{6pt}
+\pred{VarPointsTo}($\dvar{to}, \dvar{heap}$) $\darrow$ \\
+\hspace*{1em}\pred{InterProcAssign}($\dvar{to}, \dvar{from}$), \\
+\hspace*{1em}\pred{VarPointsTo}($\dvar{from}, \dvar{heap}$).
+\end{datalogbox}
+\caption{Andersen 风格指向分析与调用图构建的 Datalog 规则。}\label{fig:2.2}
+\end{figure}
+
+该分析集成了两项值得专门讨论的特性，因为它们代表了文献中标准的变化维度 [Ryder, 2003]：\emph{字段敏感性}（field sensitivity）与\emph{即时调用图构建}（on-the-fly call-graph construction）。
+
+\begin{itemize}
+\item 字段敏感性是指分析能够区分同一抽象对象的不同字段，而不是将所有字段混为一谈。这一点体现在我们处理 \pred{Store} 和 \pred{Load} 指令的规则中：一条 \pred{Store} 输入事实与先前的 \pred{VarPointsTo} 推导结果相结合，会计算出针对给定堆对象和字段的 \pred{FldPointsTo} 关系事实。随后，如相应规则所示，这些 \pred{FldPointsTo} 事实会被用于处理 \pred{Load} 指令。
+
+另一种替代方案是\emph{字段不敏感}（field-insensitive）分析，它忽略 \pred{Store} 或 \pred{Load} 所使用的是对象的哪个字段。这种处理方式可能以牺牲精度为代价，试图使推导出的事实规模更易于控制。
+
+还有一种选择是\emph{基于字段的}（field-based）分析 [Heintze and Tardieu, 2001a]，它区分不同字段，但仅通过堆对象的类型而非其完整身份来标识 \pred{FldPointsTo} 事实。也就是说，同一类型的不同堆对象的字段会被合并，不过各个字段本身仍保持彼此分离，这与字段不敏感分析不同。
+
+如果不对真实程序进行大量实验，很难预测这类权衡是否划算。性能常常呈现出剧烈的不连续性：精度缺失最终也可能反过来损害性能，因为分析所需处理的指向集可能会变得更大。
+
+\item 即时调用图构建是指指向分析能够同时推导出在每个调用点上会调用哪些方法。在任何高阶语言中，“一个变量可以指向哪些对象？”与“这个调用点可能调用哪个函数？”这两个问题都是紧密交织的。例如，Java 中的调用 \code{obj.fun()} 的目标只有在已知 \code{obj} 的类型后才能解析。一般而言，面向对象语言中的虚调用与函数式语言中的一等函数，都要求调用图计算具备指向信息的模型。即时调用图构建通常会带来显著更为精确的调用图，而这又会反过来提升指向分析的精度。两项分析形成了一种良性循环，彼此协助以获得更高的精度，避免在虚假推理上浪费开销。
+
+即时调用图构建体现在图~\ref{fig:2.2} 中针对 \pred{VCall} 的规则里。这是我们 Andersen 风格算法中最为复杂的一条规则。它表明：如果程序中有一条在局部变量 $\dvar{base}$ 上执行虚方法调用的指令（这是一条输入事实），并且迄今为止的计算已经确立，在某个可达方法中 $\dvar{base}$ 可以指向堆对象 $\dvar{heap}$，那么就在 $\dvar{heap}$ 的类型中按签名查找被调用的方法，并进而推导出若干新事实：查找到的方法是可达的、调用图中存在一条从当前调用点指向该方法的边，以及该方法的 $\dvar{this}$ 变量可以指向 $\dvar{heap}$。
+
+此外，如图~\ref{fig:2.2} 的最后三条规则所示，计算出的调用图信息还用于在方法的实参与形参之间传递指向信息。例如，如果我们已经在调用点 $\dvar{invo}$ 与方法 $\dvar{meth}$ 之间计算出一条调用图边，那么对每一个 $i$，我们都推导出一条从 $\dvar{invo}$ 处第 $i$ 个实参到 $\dvar{meth}$ 第 $i$ 个形参的过程间赋值。最后一条规则对这类过程间赋值的处理方式与局部赋值（\pred{Move} 指令）非常相似。
+
+尽管即时调用图构建通常具有优势，文献中仍存在多种替代方案——例如，可参见 Tip and Palsberg [2000] 的对比性综述。保守的\emph{先验}（a priori）调用图计算具有速度快、且更易于处理复杂语言特性（例如第~\ref{ch:3}~章讨论的反射调用）的优势。\emph{快速类型分析}（Rapid Type Analysis，RTA）[Bacon and Sweeney, 1996] 与\emph{类层次分析}（Class Hierarchy Analysis，CHA）[Dean et al., 1995] 是该领域最常用的技术。这两种技术均仅利用类型信息来确定某一调用点可能调用的所有方法的过近似。
+\end{itemize}
+
+\paragraph{规则求值。}
+我们 Andersen 风格分析的 Datalog 规则是纯的（不含构造器）且单调的。请回忆，这保证了规范的声明式特性：规则的求值顺序或子句的检查顺序不会影响分析结果。
+
+对于本章开头的代码示例，该算法会推导出前文所讨论完全精确结果的一个近似：
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language={}]
+fun1::a1 -> new A1()
+fun1::b1 -> new A1(), new A2()
+fun2::a2 -> new A2()
+fun2::b2 -> new A1(), new A2()
+id::a -> new A1(), new A2()
+\end{lstlisting}
+\end{minipage}
+
+该结果并不完全精确，因为它计算出了额外且虚假的事实：\code{fun1::b1} 可以指向抽象对象 \code{new A2()}（而不只是 \code{new A1()}），并且 \code{fun2::b2} 可以指向抽象对象 \code{new A1()}（而不只是 \code{new A2()}）。让我们来看看这些推导是如何产生的。处理过程间赋值的规则实质上模拟了从方法实参到形参的赋值，以及从（被调过程内部的）形式返回变量到（调用者内部的）实际返回变量的赋值。对于方法 \code{id}，这意味着 \code{id::a} 指向集中的任何元素都会成为 \code{fun1::b1} 与 \code{fun2::b2} 指向集中的元素，因为后两者是 \code{id} 调用的实际返回变量，而 \code{id::a} 是形式返回变量。
+
+相对于理想结果，该分析损失了精度，但这并不令人意外。针对不可判定问题的任何算法都会为了可计算性而牺牲精度。值得注意的是，该算法仍然是\emph{可靠的}（sound），也就是说，只要某条事实在运行时成立，该算法就一定会推导出它。一般而言，指针分析是一种\emph{可能（may）分析}：其推导意在对程序的实际行为做\emph{过近似}。在第~\ref{ch:5}~章中，我们还将看到一种\emph{欠近似}的\emph{必然（must）分析}。
+
+\section{其他方法}\label{sec:2.2}
+
+我们的 Andersen 风格分析模型是一个极佳的阐述载体，也是探索各类技术的良好起点。尽管如此，它并不能完全涵盖指针分析领域中相当可观的多样性。下面我们讨论该模型\emph{无法}很好刻画的主要技术。这种对比有助于阐明不同的分析思路。
+
+\paragraph{Steensgaard 分析。}
+最为人熟知的非 Andersen 指向分析算法族基于 Steensgaard [1996] 的工作。Steensgaard 风格指针分析最恰当的称呼是\emph{基于合一的}（unification-based）分析，它使用\emph{等式约束}（equality constraints），而非 Andersen 方法的子集约束。具体而言，Steensgaard 风格分析将每一条输入程序语句都视为某些指向集应当被合一（即合而为一）的指示。例如，在 Andersen 风格分析中，一条 \pred{Move} 指令“\code{p = q}”会使变量 \code{q} 的指向集成为 \code{p} 的指向集的子集；而在 Steensgaard 风格分析中，同一条 \pred{Move} 语句会使这两个指向集被合并，即被视为相等。
+
+这种逐步合并指向集的方法延伸到了所有语言特性的分析之中。在直接的 Steensgaard 风格分析中，任何抽象对象都不可能同时属于多个指向集：共享同一个对象会导致两个指向集被合一。考察本章开头的代码示例。一个 Steensgaard 风格算法（不附加进一步的精度增强措施）会推导出所有指向集全都相等，因为 \code{fun1::a1} 和 \code{fun2::a2} 被赋值给 \code{id::a}，而后者又被赋值回 \code{fun1::b1} 和 \code{fun2::b2}。其结果相当不精确：\footnote{事实上，人们往往必须人为限制 Steensgaard 风格等式约束的应用范围，否则所有指向集都会变得完全相等。面向对象语言中位于类型层次顶端的类的构造函数就是这样一个典型例子：从概念上讲，所有抽象对象在调用该构造函数时都会作为 \code{this} 变量传入，因此朴素处理会导致所有指向集全部被合并。}
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language={}]
+fun1::a1 -> new A1(), new A2()
+fun1::b1 -> new A1(), new A2()
+fun2::a2 -> new A1(), new A2()
+fun2::b2 -> new A1(), new A2()
+id::a -> new A1(), new A2()
+\end{lstlisting}
+\end{minipage}
+
+Steensgaard 风格分析的语义可以在我们的 Datalog 框架中轻松表达。例如，Andersen 风格下针对 \pred{Move} 指令的规则是：
+
+\begin{datalogbox}[unbreakable, top=5pt, bottom=5pt]
+\pred{VarPointsTo}($\dvar{to}, \dvar{heap}$) $\darrow$ \\
+\hspace*{1em}\pred{Move}($\dvar{to}, \dvar{from}$), \pred{VarPointsTo}($\dvar{from}, \dvar{heap}$).
+\end{datalogbox}
+
+而相应的 Steensgaard 风格分析还会包含一条对称规则：
+
+\begin{datalogbox}[unbreakable, top=5pt, bottom=5pt]
+\pred{VarPointsTo}($\dvar{from}, \dvar{heap}$) $\darrow$ \\
+\hspace*{1em}\pred{Move}($\dvar{to}, \dvar{from}$), \pred{VarPointsTo}($\dvar{to}, \dvar{heap}$).
+\end{datalogbox}
+
+然而，用 Datalog 来表达 Steensgaard 风格指向分析实际上颇具误导性。对于我们在 Datalog 模型中所展示的那些分析而言，其实现非常直接：对 Datalog 程序的标准求值在渐近复杂度上（即便未必在实际效率上）能够与最先进的手工实现相匹配。但 Steensgaard 风格分析却并非如此，因为高性能正是其标志性特征。由于每个抽象对象至多只能出现在一个指向集中，借助并查集树（union-find trees），该分析可以在（相对于输入指令数量的）近乎线性时间内执行完毕。并查集树上的操作具有摊还近常数复杂度，且每条程序语句只诱导出常数次的成员检查与集合合并操作。对上述相应规则进行直接的 Datalog 求值无法达到这种性能，因为它仅仅是把元素从一个指向集复制到另一个指向集，而不是高效地将它们的表示合二为一。
+
+总体而言，由于简洁性与无与伦比的速度，Steensgaard 风格分析曾经非常流行，尤其是在 C 等过程式语言中。然而，在近年的编程语言与现代应用场景中，它们的使用已逐渐减少——在这些场景里，Andersen 风格分析的速度通常已经相当够用了。
+
+\paragraph{别名分析与其他堆抽象。}
+尽管我们以及大多数文献都将“指针分析”、“指向分析”和“别名分析”几乎视作同义词，但有时仍有必要关注它们之间的细微差别。Hind [2001] 依据算法旨在计算别名对还是指向集，分别区分了别名分析与指向分析。（请回忆，指向分析试图回答形如“该变量/表达式可能指向的抽象对象集合是什么？”的问题，而别名分析回答的是“这两个变量/表达式能否指代同一个对象？”）在此视角下，“指针分析”则是“指向分析”与“别名分析”的并集。由此观之，别名分析未必需要堆对象的显式表示（例如以分配点表示的抽象对象），而是可以直接计算互为别名的变量对。某些算法——尤其是处于高速、低精度一端的算法，例如 [Zheng and Rugina, 2008]——正是专门为极其高效地计算这类别名关系而设计的。
+
+更一般地，不仅变量本身，整个表达式或其语法抽象都可以作为分析的根元素。这就省去了显式表示分配点或对象的需要。\emph{访问路径}（access path）抽象方法通过以指针表达式之间的关系来表达关于堆的全部知识，从而推广了别名关系。一条访问路径是由一串字段名限定的变量。访问路径可以在语法上进行静态摘要——例如使用正则表达式，如用 \code{p.f.*} 表示任意以 \code{p.f} 开头的路径——以便刻画运行时无界的字段链。分析既可以在内部使用访问路径，也可以用它来表达计算出的输出。通常，分析会维护访问路径的等价类——例如记录 \code{p.f} 与 \code{q.g.h} 可能是别名——不过计算访问路径上的其他谓词也可能是有益的。Kanvar and Khedker [2014] 详尽讨论了各种各样的堆模型。
+
+% === END chapters/ch02-core.tex ===
+
+
+% === BEGIN chapters/ch03-realistic.tex ===
+\chapter{真实编程语言的分析}\label{ch:3}
+
+我们的指针分析模型构成了一个坚实的基础，可以在其上构建更精确、更完备的算法。本章将讨论完备性（completeness）：在指针分析过程中，如何对不同的语言特性进行建模？接下来我们将看到，核心分析模型需要哪些补充。我们将讨论多种语言特性，每种特性都有其各自的处理方式，但它们都源自同一套通用表达手段，作为基础指向分析的简单扩展而实现。其中存在一些有趣的微妙之处，尤其是涉及那些本质上构成独立分析、却最适合在分析过程中按需动态地（on-the-fly）与核心分析相互递归处理的语言特性（例如异常、反射）。
+
+\section{数组与其他语言特性}\label{sec:3.1}
+
+第~\ref{sec:2.1}~节中的中间语言忽略了真实编程语言的若干特性。其中一些特性可以与前文展示的特性完全类似地处理。例如，静态方法调用可以在输入的中间表示中通过一个单独的关系 $\pred{SCall}(\dvar{sig}: \dom{S},\; \dvar{invo}: \dom{I},\; \dvar{inMeth}: \dom{M})$ 来表示，并使用图~\ref{fig:2.2} 中虚调用逻辑的一个子集加以处理。\footnote{在更精确的上下文敏感分析中（参见第~\ref{ch:4}~章），Kastrinis and Smaragdakis [2013b] 指出，区分静态调用与虚调用是有益的。}
+
+就指针分析而言，数组是一项尤为核心且有趣的语言特性。指针分析中对数组建模最简单也最常见的方法之一是\emph{数组不敏感}（array-insensitivity）。这意味着分析不区分对数组中不同位置的读取与写入操作。其结果是会损失一定的精度，但分析的推理仍完全停留在变量与堆对象的层面上：无需对整型表达式进行任何推理。
+
+我们可以相当直接地向基础指针分析模型中添加对（类 Java 语言的）数组处理。图~\ref{fig:3.1} 列出了作为图~\ref{fig:2.1} 补充的新增输入关系与计算关系。$\pred{ArrayLoad}$ 和 $\pred{ArrayStore}$ 为我们的中间语言加入了常见的数组访问指令。$\pred{ComponentType}$ 表示反映数组元素类型的类型系统信息（例如，\code{A[][]} 的元素类型是 \code{A[]}，而\emph{后者}的元素类型是 \code{A}）。新的计算关系 $\pred{ArrayContentsPointTo}$ 用于计算数组对象的指向集，它类似于前文中针对普通堆对象的 $\pred{FldPointsTo}$ 谓词。
+
+\begin{figure}[htbp]
+\centering
+\begin{datalogbox}[breakable=false]
+\centering
+\begin{tabular}{@{}ll@{}}
+$\pred{ArrayLoad}(\dvar{to} : \dom{V},\; \dvar{base} : \dom{V})$ & $\#\;\dvar{to} = \dvar{base}[\ldots]$ \\[2pt]
+$\pred{ArrayStore}(\dvar{base} : \dom{V},\; \dvar{from} : \dom{V})$ & $\#\;\dvar{base}[\ldots] = \dvar{from}$ \\[8pt]
+$\pred{ComponentType}(\dvar{type} : \dom{T},\; \dvar{compT} : \dom{T})$ & \\[2pt]
+\midrule
+$\pred{ArrayContentsPointTo}(\dvar{baseH} : \dom{H},\; \dvar{heap} : \dom{H})$ &
+\end{tabular}
+\end{datalogbox}
+\caption{用于数组指令的额外输入关系与计算关系（补充至图~\ref{fig:2.1}）。注意，$\pred{ArrayLoad}$ 和 $\pred{ArrayStore}$ 谓词中省略了索引表达式，因为在我们采用的数组不敏感方法中，索引信息是完全多余的。更精细的分析则需要此类信息。}
+\label{fig:3.1}
+\end{figure}
+
+图~\ref{fig:3.2} 展示了针对数组指令的分析扩展，其中的规则应视为对图~\ref{fig:2.2} 的补充。输入指令 $\pred{ArrayLoad}$ 和 $\pred{ArrayStore}$ 由各自的规则处理，并通过计算关系 $\pred{ArrayContentsPointTo}$ 相互衔接。可以看出，数组处理逻辑与核心指向分析逻辑是相互递归的：关系 $\pred{ArrayContentsPointTo}$ 基于 $\pred{VarPointsTo}$ 事实建立，反之亦然。
+
+\begin{figure}[htbp]
+\centering
+\begin{datalogbox}[breakable=false]
+\begin{align*}
+&\pred{ArrayContentsPointTo}(\dvar{baseH},\; \dvar{heap}) \darrow \\
+&\quad \pred{ArrayStore}(\dvar{base},\; \dvar{from}), \\
+&\quad \pred{VarPointsTo}(\dvar{base},\; \dvar{baseH}),\; \pred{VarPointsTo}(\dvar{from},\; \dvar{heap}), \\
+&\quad \pred{HeapType}(\dvar{heap},\; \dvar{hType}),\; \pred{HeapType}(\dvar{baseH},\; \dvar{baseHType}), \\
+&\quad \pred{ComponentType}(\dvar{baseHType},\; \dvar{componentType}), \\
+&\quad \pred{Subtype}(\dvar{hType},\; \dvar{componentType}). \\[8pt]
+&\pred{VarPointsTo}(\dvar{to},\; \dvar{heap}) \darrow \\
+&\quad \pred{ArrayLoad}(\dvar{to},\; \dvar{base}), \\
+&\quad \pred{VarPointsTo}(\dvar{base},\; \dvar{baseH}),\; \pred{ArrayContentsPointTo}(\dvar{baseH},\; \dvar{heap}).
+\end{align*}
+\end{datalogbox}
+\caption{用于数组建模的 Datalog 规则（补充至图~\ref{fig:2.2}）。}
+\label{fig:3.2}
+\end{figure}
+
+值得注意的是，此处利用了类型信息来过滤哪些抽象对象可以流入和流出数组。在第一条规则中，分析会获取抽象数组对象具体类型的元素类型，并要求它与存入该数组的对象的类型兼容（即前者是后者的超类型）。诸如此类的类型检查往往对精度至关重要。由于数组不敏感方法固有的不精确性，分析承受着沉重的负担，必须在数组操作中尽可能地恢复精度。
+
+\section{异常分析}\label{sec:3.2}
+
+对程序异常流（exception flow）的分析通常被视为一项独立的高层分析——作为指针分析的客户端，而非其不可分割的组成部分 [Fu and Ryder, 2007]。异常流信息对人工审查程序具有直接价值，这进一步强化了将异常分析视为高层客户端的观念。然而，针对 Java 程序的实验结果表明，异常分析与指针分析之间往往存在着与“指针分析和（动态）调用图构造”相同的共生关系：当两者彼此分离、并对对方做出保守假设时，任意一方的精度都会显著受损。Bravenboer and Smaragdakis [2009b] 表明，某些类型的指针分析（尤其是\emph{对象敏感}分析，我们将在第~\ref{sec:4.3}~节中讨论）在结合了与指针分析逻辑相互递归执行的动态异常分析后，速度可提升数倍，精度也可提高一倍。
+
+图~\ref{fig:3.3} 展示了为进行异常分析而向基础分析输入关系与计算关系中添加的内容。输入关系对输入程序中类 Java 风格的异常\emph{抛出}（throwing）与\emph{捕获}（catching）指令进行编码。$\pred{Throw}(\dvar{i}, \dvar{e})$ 关系记录了在指令 $\dvar{i}$ 处抛出由局部变量 $\dvar{e}$ 所引用的异常对象。$\pred{Catch}(\dvar{t}, \dvar{i}, \dvar{a})$ 关系将一条能够（直接或通过调用）抛出动态类型为 $\dvar{t}$ 的异常的指令 $\dvar{i}$，与在相应捕获点将被赋予该异常对象的局部变量 $\dvar{a}$ 关联起来。尽管 $\pred{Catch}$ 并不直接映射到单条中间语言指令，但人们可以很容易地从此类底层输入中将其计算出来（\code{catch} 指令的存在是一个确定事实，通过对输入程序进行直接的语法检查即可得出，而非分析推导的结果）。将 $\pred{Catch}$ 作为略微抽象化的输入关系引入，使得我们可以按不同精度对异常处理器进行建模——例如，$\pred{Catch}$ 的定义可以选择是否按顺序考虑异常处理器，可以选择是否仅依据声明类型考虑最具体的处理器，等等。我们要计算的输出关系是 $\pred{ThrowPointsTo}$，它刻画了一个方法可能向其调用者抛出哪些异常对象。
+
+\begin{figure}[htbp]
+\centering
+\begin{datalogbox}[breakable=false]
+\centering
+\begin{tabular}{@{}ll@{}}
+$\pred{Throw}(\dvar{instr} : \dom{I},\; \dvar{e} : \dom{V})$ & $\#\;\dvar{throw}(\dvar{e})$ \\[2pt]
+$\pred{Catch}(\dvar{heapT} : \dom{T},\; \dvar{instr} : \dom{I},\; \dvar{arg} : \dom{V})$ & $\#\;\dvar{catch}(\dvar{arg})$ \\[2pt]
+\midrule
+$\pred{ThrowPointsTo}(\dvar{meth} : \dom{M},\; \dvar{heap} : \dom{H})$ &
+\end{tabular}
+\end{datalogbox}
+\caption{用于异常分析的额外输入关系与计算关系（补充至图~\ref{fig:2.1}）。}
+\label{fig:3.3}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{datalogbox}[breakable=false]
+\begin{align*}
+&\pred{ThrowPointsTo}(\dvar{meth},\; \dvar{heap}) \darrow \\
+&\quad \pred{InMethod}(\dvar{instr},\; \dvar{meth}),\; \pred{Throw}(\dvar{instr},\; \dvar{e}), \\
+&\quad \pred{VarPointsTo}(\dvar{e},\; \dvar{heap}),\; \pred{HeapType}(\dvar{heap},\; \dvar{heapT}), \\
+&\quad !\pred{Catch}(\dvar{heapT},\; \dvar{instr},\; \code{\_}). \\[8pt]
+&\pred{ThrowPointsTo}(\dvar{meth},\; \dvar{heap}) \darrow \\
+&\quad \pred{InMethod}(\dvar{invo},\; \dvar{meth}),\; \pred{CallGraph}(\dvar{invo},\; \dvar{toMeth}), \\
+&\quad \pred{ThrowPointsTo}(\dvar{toMeth},\; \dvar{heap}),\; \pred{HeapType}(\dvar{heap},\; \dvar{heapT}), \\
+&\quad !\pred{Catch}(\dvar{heapT},\; \dvar{invo},\; \code{\_}). \\[8pt]
+&\pred{VarPointsTo}(\dvar{arg},\; \dvar{heap}) \darrow \\
+&\quad \pred{Throw}(\dvar{instr},\; \dvar{e}),\; \pred{VarPointsTo}(\dvar{e},\; \dvar{heap}), \\
+&\quad \pred{HeapType}(\dvar{heap},\; \dvar{heapT}),\; \pred{Catch}(\dvar{heapT},\; \dvar{instr},\; \dvar{arg}). \\[8pt]
+&\pred{VarPointsTo}(\dvar{arg},\; \dvar{heap}) \darrow \\
+&\quad \pred{CallGraph}(\dvar{invo},\; \dvar{toMeth}), \\
+&\quad \pred{ThrowPointsTo}(\dvar{toMeth},\; \dvar{heap}), \\
+&\quad \pred{HeapType}(\dvar{heap},\; \dvar{heapT}),\; \pred{Catch}(\dvar{heapT},\; \dvar{invo},\; \dvar{arg}).
+\end{align*}
+\end{datalogbox}
+\caption{用于异常分析的 Datalog 规则（补充至图~\ref{fig:2.2}）。}
+\label{fig:3.4}
+\end{figure}
+
+图~\ref{fig:3.4} 展示了与指向分析相互递归的异常计算逻辑。这里出现了两个我们此前未见过的语法构造：表示“任意值”的“\code{\_}”\footnote{在语义上，“\code{\_}”只是一个普通的逻辑变量，只不过不需要为其起一个便于人类阅读的名字。不同位置出现的“\code{\_}”彼此互异。}，以及表示否定的“\code{!}”\footnote{此处对否定的使用仅仅是一种语法上的便利，因为它只作用于输入关系（$\pred{Catch}$），而该输入关系原本也可以预先取反。正如根据“\code{\_}”的语义所能预期的那样，当变量“\code{\_}”出现在被否定的谓词中时，其含义是“不存在某个值使得……”。\par 一般而言，我们的规则遵守\emph{分层否定}（stratified negation）的限制：否定不会出现在递归环中。这一限制是第~\ref{ch:1}~章所讨论的 Datalog 语言多项式时间执行保证的标准前提。}。
+
+$\pred{ThrowPointsTo}$ 是我们新增的输出关系，同时它也会引发更多 $\pred{VarPointsTo}$ 推导：两个关系的规则彼此依赖。第一条规则刻画了异常被抛出且同一方法中不存在匹配捕获指令的情形；在这种情况下，该方法本身可能会将该异常抛出给其调用者。第二条规则处理了由传递调用的方法所抛出异常的传播情形——前提是调用者中不存在匹配的处理器。第三条和第四条规则则对互补情形进行建模，即异常在本地或由传递调用的方法抛出、但最终被捕获的情形；其结果是为 \code{catch} 子句中接收该异常对象的变量推导出一条 $\pred{VarPointsTo}$ 事实。
+
+在实践中，异常对象的表示粒度可以比其他程序对象更粗，从而带来可扩展性上的收益 [Kastrinis and Smaragdakis, 2013a]。这一方法在上述声明式框架中非常容易实现，无需对异常处理逻辑做任何改动——相反，我们只需依据所分配对象的类型，在图~\ref{fig:2.2} 的第一条规则中区分两种情形（粗粒度表示与细粒度表示），以此调整 \code{new} 指令如何推导出 $\pred{VarPointsTo}$ 事实即可。
+
+\section{反射分析}\label{sec:3.3}
+
+指针分析面临的最重要的现实挑战之一，是对动态语言特性的处理：反射、动态加载以及对成员查找过程的动态修改。这类特性在动态语言（例如 JavaScript、Python、PHP）中十分普遍，但在静态类型、两阶段编译的语言（Java、C\# 等）中也扮演着愈发重要的角色。目前很少有实用的指针分析方法尝试对动态语言特性进行静态建模：典型的设计选择是假装这些动态特性不存在，从而牺牲可能（may）分析的可靠性（即过近似性质）[Livshits et al., 2015]。尽管如此，动态特性的处理是一个极具前景的研究前沿，正日益受到广泛关注。
+
+在各类动态特性中，研究最为充分的是反射 [Livshits, 2006, Li et al., 2014]。以 Java 语言为例，反射是指动态访问对象的成员及类型信息的能力，这种访问通常基于成员名称或类型名称的字符串表示。接下来，我们将重新表述 Livshits et al. [2005] 为 Java 提出的反射分析方法。这一反射处理方案之所以引人注目，是因为它不仅优雅、在实践中切实可行，而且对于其他语言（例如 JavaScript [Madsen et al., 2013]）中规范地处理动态特性也具有高度代表性。
+
+该方法的一个关键在于，与前文讨论的语言特性非常相似，反射分析依赖于指向信息，反之亦然。Java 中一种典型的反射使用模式如以下代码所示：
+
+\begin{lstlisting}[style=java]
+String className = ... ;      // 可能是字符串常量
+Class c = Class.forName(className);
+Object o = c.newInstance();
+String methodName = ... ;     // 可能是字符串常量
+Method m = c.getMethod(methodName, ...);
+m.invoke(o, ...);
+\end{lstlisting}
+
+在上述代码中，一个字符串被用来动态查找一个类。查找的结果是一个\emph{类对象}（class object），它在运行时唯一地标识该类。随后该类被实例化，生成一个对象。接着，根据另一个字符串给出的名称在该类中查找方法（产生一个\emph{方法对象}，method object），并在新生成的对象上调用该方法。
+
+静态反射分析背后的核心洞察在于，程序文本中包含的字符串常量\footnote{更精细的分析（例如 [Li et al., 2014]）还可能执行子串匹配、追踪字符串流经生成新字符串的库方法的过程等。为简明起见，我们仅针对完整字符串常量这一简单情形，对该分析的本质进行建模。}往往能够决定反射操作的结果。因此，挑战就转化为在程序中追踪字符串常量的流动。在上面的示例中，所有这些语句都可能分布在相距甚远的程序位置，跨越不同的方法，并通过来自多个调用点的虚调用来执行，等等。因此，要想以任何有意义的精度追踪反射，就需要一种能够理解堆对象的全程序分析。这就引出了如下思路：反射分析可以借助指向分析——它是使用指向信息的客户端。与此同时，指向分析又需要反射分析的结果——例如，用来确定上例最后一行究竟调用了哪个方法，或者该示例中的每个局部变量分别指向哪些对象。于是，反射分析与指向分析便成为相互递归的，或者说实质上合二为一，成为单一的分析。
+
+下面我们考察反射分析算法的核心部分，它处理了上述示例所展示的 Java 语言中最常见的反射特性：根据类名字符串创建类对象（库方法 \code{Class.forName}）、根据类对象创建新对象（库方法 \code{Class.newInstance}）、根据类对象与签名获取方法对象（库方法 \code{Class.getMethod}），以及在对象上以反射方式调用虚方法（库方法 \code{Method.invoke}）\footnote{这种处理忽略了其他若干采用类似方式处理的 API 调用，例如字段与构造函数的处理、其他类型的方法调用（静态调用、特殊调用）、对数组的反射访问、获取类对象的其他途径等等。}。
+
+反射分析为基础指针分析添加了若干额外的（辅助）输入关系，如图~\ref{fig:3.5} 所示。
+
+\begin{figure}[htbp]
+\centering
+\begin{datalogbox}[breakable=false]
+\centering
+\begin{tabular}{@{}l@{}}
+$\pred{ConstantForClass}(\dvar{h}: \dom{H},\; \dvar{t}: \dom{T})$ \\[2pt]
+$\pred{ConstantForMethod}(\dvar{h}: \dom{H},\; \dvar{sig}: \dom{S})$ \\[2pt]
+$\pred{ReifiedClass}(\dvar{t}: \dom{T},\; \dvar{h}: \dom{H})$ \\[2pt]
+$\pred{ReifiedMethod}(\dvar{sig}: \dom{S},\; \dvar{h}: \dom{H})$ \\[2pt]
+$\pred{ReifiedHeapAllocation}(\dvar{i}: \dom{I},\; \dvar{t}: \dom{T},\; \dvar{h}: \dom{H})$
+\end{tabular}
+\end{datalogbox}
+\caption{用于反射分析的额外输入关系（补充至图~\ref{fig:2.1}）。}
+\label{fig:3.5}
+\end{figure}
+
+$\pred{ConstantForClass}(\dvar{h}: \dom{H},\; \dvar{t}: \dom{T})$ 关系编码了“类/类型 $\dvar{t}$ 的名称由程序文本中的常量字符串对象 $\dvar{h}$ 所表示”这一事实；关系 $\pred{ConstantForMethod}(\dvar{h}: \dom{H},\; \dvar{sig}: \dom{S})$ 之于方法签名 $\dvar{sig}$ 亦然。程序中只有一小部分类或方法的名称会在程序文本中以常量字符串的形式出现。
+
+反射分析还需要构造一些新的抽象对象，它们并不对应于程序文本中的 $\pred{Alloc}$ 指令。我们假定这些抽象对象是通过对程序文本进行简单的预处理、作为分析输入提供的。关系 $\pred{ReifiedClass}(\dvar{t}: \dom{T},\; \dvar{h}: \dom{H})$ 将抽象类对象 $\dvar{h}$ 与其所代表的类类型 $\dvar{t}$ 关联起来（因此，静态分析为每个动态类对象使用一个唯一的抽象对象）。类似地，关系 $\pred{ReifiedMethod}(\dvar{sig}: \dom{S},\; \dvar{h}: \dom{H})$ 将抽象方法对象 $\dvar{h}$ 与方法签名 $\dvar{sig}$ 关联起来（该签名包含其声明类型）。最后，$\pred{ReifiedHeapAllocation}(\dvar{i}: \dom{I},\; \dvar{t}: \dom{T},\; \dvar{h}: \dom{H})$ 返回一个抽象对象 $\dvar{h}$，用于表示在调用点 $\dvar{i}$ 处通过 \code{newInstance} 调用所分配的所有类型为 $\dvar{t}$ 的动态对象。
+
+图~\ref{fig:3.6} 展示了添加到基础指针分析算法中的反射分析规则。为简化表述，我们用标准字符串（例如 \code{"Class.forName"}）来代表相应方法的签名。另外还需注意，第一条规则中使用了静态调用（即第~\ref{sec:3.1}~节讨论过的 $\pred{SCall}$ 关系）。
+
+\begin{figure}[htbp]
+\centering
+\begin{datalogbox}[breakable=false]
+\begin{align*}
+&\pred{VarPointsTo}(\dvar{r},\; \dvar{h}) \darrow \\
+&\quad \pred{SCall}(\code{"Class.forName"},\; \dvar{i},\; \code{\_}),\; \pred{ActualReturn}(\dvar{i},\; \dvar{r}), \\
+&\quad \pred{ActualArg}(\dvar{i},\; 0,\; \dvar{p}),\; \pred{VarPointsTo}(\dvar{p},\; \dvar{c}), \\
+&\quad \pred{ConstantForClass}(\dvar{c},\; \dvar{t}),\; \pred{ReifiedClass}(\dvar{t},\; \dvar{h}). \\[8pt]
+&\pred{VarPointsTo}(\dvar{r},\; \dvar{h}) \darrow \\
+&\quad \pred{VCall}(\dvar{v},\; \code{"Class.newInstance"},\; \dvar{i},\; \code{\_}), \\
+&\quad \pred{VarPointsTo}(\dvar{v},\; h_c),\; \pred{ReifiedClass}(\dvar{t},\; h_c), \\
+&\quad \pred{ActualReturn}(\dvar{i},\; \dvar{r}),\; \pred{ReifiedHeapAllocation}(\dvar{i},\; \dvar{t},\; \dvar{h}). \\[8pt]
+&\pred{VarPointsTo}(\dvar{r},\; h_m) \darrow \\
+&\quad \pred{VCall}(\dvar{b},\; \code{"Class.getMethod"},\; \dvar{i},\; \code{\_}),\; \pred{ActualReturn}(\dvar{i},\; \dvar{r}), \\
+&\quad \pred{VarPointsTo}(\dvar{b},\; h_c),\; \pred{ReifiedClass}(\dvar{t},\; h_c), \\
+&\quad \pred{ActualArg}(\dvar{i},\; 1,\; \dvar{p}), \\
+&\quad \pred{VarPointsTo}(\dvar{p},\; \dvar{c}),\; \pred{ConstantForMethod}(\dvar{c},\; \dvar{s}), \\
+&\quad \pred{LookUp}(\dvar{t},\; \dvar{s},\; \code{\_}),\; \pred{ReifiedMethod}(\dvar{s},\; h_m). \\[8pt]
+&\pred{CallGraphEdge}(\dvar{i},\; \dvar{m}) \darrow \\
+&\quad \pred{VCall}(\dvar{b},\; \code{"Method.invoke"},\; \dvar{i},\; \code{\_}), \\
+&\quad \pred{VarPointsTo}(\dvar{b},\; h_m),\; \pred{ReifiedMethod}(\dvar{s},\; h_m), \\
+&\quad \pred{ActualArg}(\dvar{i},\; 1,\; \dvar{p}),\; \pred{VarPointsTo}(\dvar{p},\; \dvar{h}), \\
+&\quad \pred{HeapType}(\dvar{h},\; \dvar{t}),\; \pred{LookUp}(\dvar{t},\; \dvar{s},\; \dvar{m}).
+\end{align*}
+\end{datalogbox}
+\caption{用于反射分析的 Datalog 规则（补充至图~\ref{fig:2.2}）。}
+\label{fig:3.6}
+\end{figure}
+
+第一条规则表明：如果某次 \code{forName} 调用的第一个实参（即该静态调用的第 0 个参数）指向一个与某类名相匹配的字符串常量对象，那么接收该 \code{forName} 调用返回值的局部变量 $\dvar{r}$ 将指向该类对应的抽象类对象 $\dvar{h}$。
+
+第二条规则处理 \code{newInstance} 调用的情形。如果该调用的接收者对象 $h_c$ 是类 $\dvar{t}$ 的类对象，并且该 \code{newInstance} 调用的结果赋给了变量 $\dvar{r}$，那么 $\dvar{r}$ 可以指向那个特殊的分配点 $\dvar{h}$，该分配点代表在此 \code{newInstance} 调用点处分配的、类型为 $\dvar{t}$ 的对象。
+
+第三条规则赋予了 \code{getMethod} 调用以语义。它指出：若某次此类调用的接收者为 $\dvar{b}$（取自“base”，基对象），第一个实参为 $\dvar{p}$（编码所需方法签名的字符串），且分析已经确定了 $\dvar{b}$ 和 $\dvar{p}$ 可能指向的对象，那么，假设 $\dvar{p}$ 指向一个编码了签名 $\dvar{s}$ 的字符串常量，并且该签名存在于 $\dvar{b}$ 所指向的类对象对应的类型之中，则保存该 \code{getMethod} 调用结果的变量 $\dvar{r}$ 将指向这一方法签名对应的反射方法对象 $h_m$。
+
+最后，第四条规则利用反射信息推导更多的调用图边。如果某次反射 \code{invoke} 调用（位于调用点 $\dvar{i}$）的接收者 $\dvar{b}$ 指向一个编码了某方法签名的反射对象，且该 \code{invoke} 调用的第一个实参 $\dvar{p}$（即此次反射调用的目标接收者）指向某个对象 $\dvar{h}$，而在 $\dvar{h}$ 所属的类中查找该签名得到方法 $\dvar{m}$，那么就可以推导出一条从调用点 $\dvar{i}$ 指向方法 $\dvar{m}$ 的新调用图边。
+
+尽管上述规则偶有精微之处，但它们依然十分简洁，并且优雅地增强了现有的指针分析算法。这些规则为作为指针分析一部分而执行的实用反射分析提供了一个极简而忠实的核心模型。
+
+\paragraph{讨论。} 正如前几节所展示的，指针分析的大部分复杂性源于对现代语言特性的处理。这些特性并非彼此正交：静态分析这一领域最适合被刻画为若干组相互递归的定义，每组定义负责处理某一种语言特性。对每一种特性（例如异常或反射）的处理都会为分析的其余部分产生更多事实；反之，分析其余部分所产生的事实又会为异常或反射逻辑触发更多推导。这一考量在实践中得到了充分体现。一种指针分析算法在精度和性能两方面的有效性，都可能因对额外语言特性的建模而发生剧烈变化：在核心语言模型上显得更优越的算法，一旦对更多语言特性进行建模，反而可能落于下风。此类相互关联的分析所带来的复杂性，也是推动声明式建模（正如我们所采用的方法）的一大动因。对分析进行声明式规范化描述能够带来模块化且紧凑的模型：本章中的每一项规范，都只需在图~\ref{fig:2.1} 和图~\ref{fig:2.2} 的原始指针分析框架上进行模块化扩充即可，无需其他任何改动。
+
+% === END chapters/ch03-realistic.tex ===
+
+
+% === BEGIN chapters/ch04-context.tex ===
+\chapter{上下文敏感性}\label{ch:4}
+
+指针分析力图提供既能高效计算又具有合理精度的程序堆模型。由于针对不同语言特性的分析相互关联且具有全程序分析的本质，即便为了保持高精度而付出的最简单努力，背后也往往潜伏着计算不可行性（intractability）。尽管本教程考察的算法都是多项式时间的（正如其 Datalog 规范所体现的那样），但在针对现代大型标准库分析真实程序时，它们很快就会变得难以扩展。
+
+对于高阶语言（面向对象语言和函数式语言），\emph{上下文敏感性}（context sensitivity）已成为在不牺牲可扩展性的前提下提升分析精度的主要手段。\footnote{上下文敏感性即便对于一阶函数/过程调用也有价值，但在这类语言（例如 C 语言）中，研究者往往从\emph{流敏感性}（flow sensitivity）中获益更多——我们将在第~\ref{ch:5}~章讨论这一方法。}上下文敏感分析会用上下文信息来限定变量和抽象对象：分析将映射到同一上下文值的多次执行上的信息（例如“该局部变量可能指向哪些对象”）合并起来，同时将映射到不同上下文的执行区分开来。这提供了一种控制分析精度的方式，甚至允许针对手头的具体分析选择最相关的精度维度。根据用作上下文信息的程序元素不同，上下文敏感性有多种形式，例如\emph{调用点敏感}（call-site sensitivity）[Sharir and Pnueli, 1981, Shivers, 1991]、\emph{对象敏感}（object sensitivity）[Milanova et al., 2002, 2005] 以及\emph{类型敏感}（type sensitivity）[Smaragdakis et al., 2011]。
+
+我们首先给出上下文敏感性的通用模型，随后将该模型实例化，以讨论其各种具体形式。
+
+\section{上下文敏感分析模型}\label{sec:4.1}
+
+为了阐明上下文敏感分析的动机，考虑第~\ref{ch:2}~章之前的示例，这里部分重现如下：
+
+\begin{lstlisting}[style=java]
+void fun1() {
+  Object a1 = new A1();
+  Object b1 = id(a1);
+}
+... // and similarly for a fun2
+Object id(Object a) { return a; }
+\end{lstlisting}
+
+第~\ref{sec:2.1}~节中的 Andersen 风格分析是上下文不敏感的。我们希望对其进行修改，使其变为上下文敏感，从而获得更高的精度。正如我们所看到的，上下文不敏感分析的结果与理想的全精度结果存在差异——例如，分析计算出 \code{fun1::b1} 同时指向抽象对象 \code{new A1()} 和 \code{new A2()}，而在实际情况中它只能指向前者。
+
+为了获得更高的精度，我们可以用上下文信息来限定分析推断。上下文分为两种：\emph{调用上下文}（calling context，通常简称为\emph{上下文}），用于限定局部变量；以及\emph{堆上下文}（heap context），用于限定堆抽象。也就是说，如果方法 \code{id} 有两个调用上下文 $\dvar{c1}$ 和 $\dvar{c2}$，分析将分别计算局部变量 \code{a} 在上下文 $\dvar{c1}$ 下和在上下文 $\dvar{c2}$ 下的指向信息。类似地，如果在分配指令 \code{new A1()} 处有两个堆上下文 $\dvar{hc1}$ 和 $\dvar{hc2}$，我们将把对应于 $\dvar{hc1}$ 的分配对象与对应于 $\dvar{hc2}$ 的分配对象区分开来。无论该抽象对象在分析中流向何处，这一区分都将随之传递。
+
+在后续各节中，我们将针对具体的上下文信息类型，把上述说明进一步具体化。
+
+为了在我们的声明式模型中描述上下文敏感分析，只需用上下文信息扩充计算关系即可。我们的论域中有两类上下文集合：调用上下文（或简称为“上下文”）的集合 $C$，以及堆上下文的集合 $\dvar{HC}$。
+
+图~\ref{fig:4.1} 展示了上下文敏感分析更新后的输入论域以及计算关系的模式。为便于查阅，该图的大部分内容复现了图~\ref{fig:2.1}。图~\ref{fig:4.1} 前三部分唯一的增补是加入了集合 $C$ 和 $\dvar{HC}$，以及在计算关系的签名中增加了上下文参数。第四部分列出了两个新的特殊关系 \textbf{Record} 和 \textbf{Merge}，它们充当上下文的\emph{构造器}（constructor）。构造器针对输入值的每一种组合返回一个上下文对象。
+
+\begin{figure}[tbp]
+\begin{datalogbox}[breakable=false]
+\setlength{\tabcolsep}{0pt}
+\begin{tabular}{@{}l@{}}
+$V$ 是程序变量的集合 \\
+$H$ 是堆抽象（即分配点）的集合 \\
+$M$ 是方法标识符的集合 \\
+$S$ 是方法签名（包括名称与类型签名）的集合 \\
+$F$ 是字段的集合 \\
+$I$ 是指令的集合（主要用于调用点） \\
+$T$ 是类类型的集合 \\
+$\mathbb{N}$ 是自然数集 \\
+$C$ 是（调用）上下文的集合 \\
+$\dvar{HC}$ 是堆上下文的集合
+\end{tabular}
+
+\vspace{4pt}
+{\color{PtBorder}\hrule height 0.6pt}
+\vspace{4pt}
+
+\begin{tabular}{@{}l@{\qquad}l@{}}
+$\pred{Alloc}(\dvar{var} : V,\ \dvar{heap} : H,\ \dvar{inMeth} : M)$ & $\#\ \dvar{var} = \dvar{new} \dots$ \\
+$\pred{Move}(\dvar{to} : V,\ \dvar{from} : V)$ & $\#\ \dvar{to} = \dvar{from}$ \\
+$\pred{Load}(\dvar{to} : V,\ \dvar{base} : V,\ \dvar{fld} : F)$ & $\#\ \dvar{to} = \dvar{base}.\dvar{fld}$ \\
+$\pred{Store}(\dvar{base} : V,\ \dvar{fld} : F,\ \dvar{from} : V)$ & $\#\ \dvar{base}.\dvar{fld} = \dvar{from}$ \\
+$\pred{VCall}(\dvar{base} : V,\ \dvar{sig} : S,\ \dvar{invo} : I,\ \dvar{inMeth} : M)$ & $\#\ \dvar{base}.\dvar{sig}(..)$
+\end{tabular}
+
+\vspace{6pt}
+
+\begin{tabular}{@{}l@{}}
+$\pred{FormalArg}(\dvar{meth} : M,\ n : \mathbb{N},\ \dvar{arg} : V)$ \\
+$\pred{ActualArg}(\dvar{invo} : I,\ n : \mathbb{N},\ \dvar{arg} : V)$ \\
+$\pred{FormalReturn}(\dvar{meth} : M,\ \dvar{ret} : V)$ \\
+$\pred{ActualReturn}(\dvar{invo} : I,\ \dvar{var} : V)$ \\
+$\pred{ThisVar}(\dvar{meth} : M,\ \dvar{this} : V)$ \\
+$\pred{HeapType}(\dvar{heap} : H,\ \dvar{type} : T)$ \\
+$\pred{LookUp}(\dvar{type} : T,\ \dvar{sig} : S,\ \dvar{meth} : M)$ \\
+$\pred{VarType}(\dvar{var} : V,\ \dvar{type} : T)$ \\
+$\pred{InMethod}(\dvar{instr} : I,\ \dvar{meth} : M)$ \\
+$\pred{Subtype}(\dvar{type} : T,\ \dvar{superT} : T)$
+\end{tabular}
+
+\vspace{4pt}
+{\color{PtBorder}\hrule height 0.6pt}
+\vspace{4pt}
+
+\begin{tabular}{@{}l@{}}
+$\pred{VarPointsTo}(\dvar{var} : V,\ \dvar{ctx} : C,\ \dvar{heap} : H,\ \dvar{hctx} : \dvar{HC})$ \\
+$\pred{CallGraph}(\dvar{invo} : I,\ \dvar{callerCtx} : C,\ \dvar{meth} : M,\ \dvar{calleeCtx} : C)$ \\
+$\pred{FldPointsTo}(\dvar{baseH} : H,\ \dvar{baseHCtx} : \dvar{HC},\ \dvar{fld} : F,\ \dvar{heap} : H,\ \dvar{hctx} : \dvar{HC})$ \\
+$\pred{InterProcAssign}(\dvar{to} : V,\ \dvar{toCtx} : C,\ \dvar{from} : V,\ \dvar{fromCtx} : C)$ \\
+$\pred{Reachable}(\dvar{meth} : M,\ \dvar{ctx} : C)$
+\end{tabular}
+
+\vspace{4pt}
+{\color{PtBorder}\hrule height 0.6pt}
+\vspace{4pt}
+
+\begin{tabular}{@{}l@{}}
+$\textbf{Record}\ (\dvar{heap} : H,\ \dvar{ctx} : C) = \dvar{newHCtx} : \dvar{HC}$ \\
+$\textbf{Merge}\ (\dvar{heap} : H,\ \dvar{hctx} : \dvar{HC},\ \dvar{invo} : I,\ \dvar{ctx} : C) = \dvar{newCtx} : C$
+\end{tabular}
+\end{datalogbox}
+\caption{上下文敏感分析的论域、输入关系、计算关系以及上下文构造器。输入关系分为两类：编码程序指令的关系（指令形式在注释中给出），以及编码类型系统与其他环境信息的关系。}\label{fig:4.1}
+\end{figure}
+
+图~\ref{fig:4.2} 将图~\ref{fig:2.2} 更新为上下文敏感分析的规则。可以看出，这些规则与上下文不敏感规则是同构的，仅做了直观的修改。
+
+\begin{figure}[tbp]
+\begin{datalogbox}[breakable=false]
+\begin{flushleft}
+$\textbf{Record}\ (\dvar{heap},\ \dvar{ctx}) = \dvar{hctx},$\\
+$\pred{VarPointsTo}(\dvar{var},\ \dvar{ctx},\ \dvar{heap},\ \dvar{hctx}) \darrow$\\
+\hspace{1em}$\pred{Reachable}(\dvar{meth},\ \dvar{ctx}),\ \pred{Alloc}(\dvar{var},\ \dvar{heap},\ \dvar{meth}).$
+
+\medskip
+$\pred{VarPointsTo}(\dvar{to},\ \dvar{ctx},\ \dvar{heap},\ \dvar{hctx}) \darrow$\\
+\hspace{1em}$\pred{Move}(\dvar{to},\ \dvar{from}),\ \pred{VarPointsTo}(\dvar{from},\ \dvar{ctx},\ \dvar{heap},\ \dvar{hctx}).$
+
+\medskip
+$\pred{FldPointsTo}(\dvar{baseH},\ \dvar{baseHCtx},\ \dvar{fld},\ \dvar{heap},\ \dvar{hctx}) \darrow$\\
+\hspace{1em}$\pred{Store}(\dvar{base},\ \dvar{fld},\ \dvar{from}),\ \pred{VarPointsTo}(\dvar{from},\ \dvar{ctx},\ \dvar{heap},\ \dvar{hctx}),$\\
+\hspace{1em}$\pred{VarPointsTo}(\dvar{base},\ \dvar{ctx},\ \dvar{baseH},\ \dvar{baseHCtx}).$
+
+\medskip
+$\pred{VarPointsTo}(\dvar{to},\ \dvar{ctx},\ \dvar{heap},\ \dvar{hctx}) \darrow$\\
+\hspace{1em}$\pred{Load}(\dvar{to},\ \dvar{base},\ \dvar{fld}),\ \pred{VarPointsTo}(\dvar{base},\ \dvar{ctx},\ \dvar{baseH},\ \dvar{baseHCtx}),$\\
+\hspace{1em}$\pred{FldPointsTo}(\dvar{baseH},\ \dvar{baseHCtx},\ \dvar{fld},\ \dvar{heap},\ \dvar{hctx}).$
+
+\bigskip
+$\textbf{Merge}\ (\dvar{heap},\ \dvar{hctx},\ \dvar{invo},\ \dvar{callerCtx}) = \dvar{calleeCtx},$\\
+$\pred{Reachable}(\dvar{toMeth},\ \dvar{calleeCtx}),$\\
+$\pred{VarPointsTo}(\dvar{this},\ \dvar{calleeCtx},\ \dvar{heap},\ \dvar{hctx}),$\\
+$\pred{CallGraph}(\dvar{invo},\ \dvar{callerCtx},\ \dvar{toMeth},\ \dvar{calleeCtx}) \darrow$\\
+\hspace{1em}$\pred{VCall}(\dvar{base},\ \dvar{sig},\ \dvar{invo},\ \dvar{inMeth}),\ \pred{Reachable}(\dvar{inMeth},\ \dvar{callerCtx}),$\\
+\hspace{1em}$\pred{VarPointsTo}(\dvar{base},\ \dvar{callerCtx},\ \dvar{heap},\ \dvar{hctx}),$\\
+\hspace{1em}$\pred{HeapType}(\dvar{heap},\ \dvar{heapT}),\ \pred{LookUp}(\dvar{heapT},\ \dvar{sig},\ \dvar{toMeth}),$\\
+\hspace{1em}$\pred{ThisVar}(\dvar{toMeth},\ \dvar{this}).$
+
+\medskip
+$\pred{InterProcAssign}(\dvar{to},\ \dvar{calleeCtx},\ \dvar{from},\ \dvar{callerCtx}) \darrow$\\
+\hspace{1em}$\pred{CallGraph}(\dvar{invo},\ \dvar{callerCtx},\ \dvar{meth},\ \dvar{calleeCtx}),$\\
+\hspace{1em}$\pred{FormalArg}(\dvar{meth},\ n,\ \dvar{to}),\ \pred{ActualArg}(\dvar{invo},\ n,\ \dvar{from}).$
+
+\medskip
+$\pred{InterProcAssign}(\dvar{to},\ \dvar{callerCtx},\ \dvar{from},\ \dvar{calleeCtx}) \darrow$\\
+\hspace{1em}$\pred{CallGraph}(\dvar{invo},\ \dvar{callerCtx},\ \dvar{meth},\ \dvar{calleeCtx}),$\\
+\hspace{1em}$\pred{FormalReturn}(\dvar{meth},\ \dvar{from}),\ \pred{ActualReturn}(\dvar{invo},\ \dvar{to}).$
+
+\medskip
+$\pred{VarPointsTo}(\dvar{to},\ \dvar{toCtx},\ \dvar{heap},\ \dvar{hctx}) \darrow$\\
+\hspace{1em}$\pred{InterProcAssign}(\dvar{to},\ \dvar{toCtx},\ \dvar{from},\ \dvar{fromCtx}),$\\
+\hspace{1em}$\pred{VarPointsTo}(\dvar{from},\ \dvar{fromCtx},\ \dvar{heap},\ \dvar{hctx}).$
+\end{flushleft}
+\end{datalogbox}
+\caption{上下文敏感 Andersen 风格指向分析与调用图构建的 Datalog 规则。}\label{fig:4.2}
+\end{figure}
+
+在分析逻辑中引入上下文敏感性的主要变化在于使用了构造器 \textbf{Record} 和 \textbf{Merge}。就分析的其余部分而言，\textbf{Record} 和 \textbf{Merge} 是黑盒。它们的使用使我们的分析成为参数化的（parametric）。\textbf{Record} 和 \textbf{Merge} 的不同实现将产生不同形式的上下文敏感分析。
+
+\textbf{Record} 用于处理 \pred{Alloc} 指令（即 Java 中的 \code{new} 语句）。每当遇到一个分配点时，该分配点对应的抽象对象都会用 \textbf{Record} 返回的堆上下文加以限定。这提供了比单纯使用分配点作为对象抽象更为细粒度的区分。注意，\textbf{Record} 的接口（即其两个参数 $\dvar{heap}$ 和 $\dvar{ctx}$）具有足够的通用性，能够捕获 \pred{Alloc} 的 Datalog 规则中所有可用的信息。（对于给定的堆对象 $\dvar{heap}$，分配它的方法 $\dvar{meth}$ 以及接收该对象的变量 $\dvar{var}$ 都可以由该堆对象的标识唯一确定，即从 $\dvar{heap}$ 到 $\dvar{var}$ 和 $\dvar{meth}$ 存在函数依赖。因此，后者可以从 \textbf{Record} 的签名中省略。）换言之，\textbf{Record} 拥有所有可能的可用输入，其具体定义可以自行选择要将哪些信息用作上下文。我们将在后续几节中看到这类选择的若干实例。
+
+\textbf{Merge} 与 \textbf{Record} 类似。它接收方法\emph{调用点}处的所有可用信息，并将它们组合起来以创建一个新的调用上下文（或简称为“上下文”）。如此一来，只要上下文的粒度允许，属于同一方法不同调用的变量就会被区分开来。
+
+需要指出的是，向 Datalog 添加构造器会使该语言变为图灵完备的（Turing-complete），也就是说，这将使可表达程序的多项式时间保证失效。因此，必须谨慎确保分析能够终止。我们的两个构造器 \textbf{Record} 和 \textbf{Merge} 都是递归的：它们接收的输入实体的类型与其返回实体的类型相同。因此，我们无法预先排除它们被用于非终止计算的可能性。为了恢复多项式时间执行这一目标性质，在接下来的几节中，我们将注意力限制在这样一类 \textbf{Record} 和 \textbf{Merge} 定义上：它们所创建的上下文位于同构于有限集的论域中，且其规模受输入规模的多项式界定。（例如，我们可以将某分析的上下文定义为“分配点二元组”，或“$\text{分配点} \times \text{调用点} \times \text{类型}$ 三元组”等形式。）
+
+\section{调用点敏感}\label{sec:4.2}
+
+调用点敏感（call-site sensitivity）[Sharir and Pnueli, 1981, Shivers, 1991] 是最古老、最广为人知的上下文敏感性形式。它使用调用点作为上下文。具体而言，每当一个方法被调用时，在 $k$-调用点敏感分析中用于分析该被调用方法的上下文是一个调用点序列：当前调用该方法的调用点、调用者方法的调用点、调用者方法的调用者的调用点，依此类推，直至预定义的深度 $k$。
+
+为便于说明，让我们再次考虑第~\ref{ch:2}~章之前的示例，这里完整重现如下以供参考：
+
+\begin{lstlisting}[style=java]
+void fun1() {
+  Object a1 = new A1();
+  Object b1 = id(a1);
+}
+void fun2() {
+  Object a2 = new A2();
+  Object b2 = id(a2);
+}
+Object id(Object a) { return a; }
+\end{lstlisting}
+
+正如我们在第~\ref{ch:2}~章所见，上下文不敏感的 Andersen 风格分析产生的是全精度结果的过近似。对 \code{id} 的两次调用的返回值被混在一起，从而产生了对局部变量 \code{b1} 和 \code{b2} 的虚假赋值：
+\begin{quote}
+\code{fun1::a1} $\to$ \code{new A1()}\\
+\code{fun1::b1} $\to$ \code{new A1(), new A2()}\\
+\code{fun2::a2} $\to$ \code{new A2()}\\
+\code{fun2::b2} $\to$ \code{new A1(), new A2()}\\
+\code{id::a} $\to$ \code{new A1(), new A2()}
+\end{quote}
+
+调用点敏感分析解决了这一不精确问题。例如，1-调用点敏感分析用方法 \code{id} 的调用点来限定局部变量 \code{id::a}。这会产生如下形式的分析结果：
+\begin{quote}
+\code{fun1::a1} $\to$ \code{new A1()}\\
+\code{fun1::b1} $\to$ \code{new A1()}\\
+\code{fun2::a2} $\to$ \code{new A2()}\\
+\code{fun2::b2} $\to$ \code{new A2()}\\
+\code{[1]id::a} $\to$ \code{new A1()}\\
+\code{[2]id::a} $\to$ \code{new A2()}
+\end{quote}
+
+注意，局部变量 \code{id::a} 现在是在两个上下文中分别分析的。如果将上下文敏感的结果投影（projection）回上下文不敏感的结果，受限定变量 \code{[1]id::a} 和 \code{[2]id::a} 的两个指向集会被合并，但在分析内部始终保持着这种区分，而这反过来又使得分析为 \code{fun1::b1} 和 \code{fun2::b2} 计算出了完全精确的结果。
+
+通过对构造器 \textbf{Record} 和 \textbf{Merge} 进行适当实例化，可以在我们的 Datalog 模型中表达调用点敏感分析。最简单的一类分析是不带任何堆对象上下文的 1-调用点敏感分析。这类分析令 $C = I$（即上下文是指令，具体而言是调用指令）且 $\dvar{HC} = \{\star\}$（其中 $\star$ 只是一个唯一元素，不同于我们论域中的所有其他元素）。于是该分析只需简单定义如下即可：
+\begin{align*}
+&\textbf{Record}\ (\dvar{heap},\ \dvar{ctx}) = \star \\
+&\textbf{Merge}\ (\dvar{heap},\ \dvar{hctx},\ \dvar{invo},\ \dvar{ctx}) = \dvar{invo}
+\end{align*}
+也就是说，分析在创建对象时不保留上下文（\textbf{Record}），而在方法调用时保留调用点作为上下文（\textbf{Merge}）。
+
+类似地，我们可以定义带有\emph{上下文敏感堆}（context-sensitive heap，这种方法也称为\emph{堆克隆}，heap cloning）的 1-调用点敏感分析。此时，$\dvar{HC} = C = I$，我们的构造器变为：
+\begin{align*}
+&\textbf{Record}\ (\dvar{heap},\ \dvar{ctx}) = \dvar{ctx} \\
+&\textbf{Merge}\ (\dvar{heap},\ \dvar{hctx},\ \dvar{invo},\ \dvar{ctx}) = \dvar{invo}
+\end{align*}
+也就是说，分析使用当前方法的上下文作为该方法内所分配对象的堆上下文。与之前一样，方法调用的上下文是调用点。
+
+通过解构已有上下文并构造更复杂的上下文，同样可以轻松支持更深的上下文。例如，带有 1-调用点敏感堆的 2-调用点敏感分析具有 $C = I \times I$、$\dvar{HC} = I$，其构造器为：
+\begin{align*}
+&\textbf{Record}\ (\dvar{heap},\ \dvar{ctx}) = \dvar{first}(\dvar{ctx}) \\
+&\textbf{Merge}\ (\dvar{heap},\ \dvar{hctx},\ \dvar{invo},\ \dvar{ctx}) = \dvar{pair}(\dvar{invo},\ \dvar{first}(\dvar{ctx}))
+\end{align*}
+（我们假定存在标准的序列构造与解构函数，例如 $\dvar{pair}$ 和 $\dvar{first}$。）
+
+总体而言，二十多年来，调用点敏感一直在文献和分析工具中是一种成熟完备的方法。然而，正如我们在示例中所看到的，其有效性依赖于程序中的语法模式。例如，如果在示例中增加一层额外的间接调用——比如添加一个仅仅包装了 \code{id} 的函数 \code{id2} 并改为调用它——1-调用点敏感分析就会无法保持精度。在针对面向对象语言的实验研究中（例如 [Lhoták and Hendren, 2008]），人们发现另一种形式的上下文敏感性能够带来更高的精度，并且往往具有更好的性能。
+
+\section{对象敏感}\label{sec:4.3}
+
+自提出以来 [Milanova et al., 2002]，对象敏感（object sensitivity）已成为面向对象语言中最主流的上下文敏感性形式。对象敏感使用对象抽象（即\emph{分配点}）作为上下文。具体来说，分析用方法调用的\emph{接收者对象}（receiver object）的分配点来限定方法的局部变量。这种上下文信息是非局部的：不能通过简单检查调用点来获取，因为它取决于分析自身计算出的接收者对象是什么。
+
+对于我们之前的示例程序片段（第~\ref{ch:2}~章和第~\ref{sec:4.2}~节），并不清楚对象敏感是否能比上下文不敏感分析获得更高的精度：对 \code{id} 的两次调用的隐式接收者（\code{this}）可能相同也可能不同，这取决于对 \code{fun1} 和 \code{fun2} 调用的接收者。需要更多程序文本才能确定分析结果。为便于说明，我们对下面的程序进行了更新，以确保两次调用的接收者对象必然不同。此外，我们通过一个包装 \code{id} 的方法 \code{id2} 增加了一层额外的调用——这种复杂情况会导致调用点敏感分析丢失精度。
+
+\begin{lstlisting}[style=java]
+class S {
+  Object id(Object a) { return a; }
+  Object id2(Object a) { return id(); }
+}
+class C extends S {
+  void fun1() {
+    Object a1 = new A1();
+    Object b1 = id2(a1);
+  }
+}
+class D extends S {
+  void fun2() {
+    Object a2 = new A2();
+    Object b2 = id2(a2);
+  }
+}
+\end{lstlisting}
+
+对象敏感分析在上述程序片段上保持了完全的精度，即便上下文仅由单个对象抽象构成也是如此。两次调用 \code{id2} 的接收者对象（隐式为 \code{this}）是不同的抽象对象（在本例中这一点得到保证，因为它们具有不同的动态类型 \code{C} 和 \code{D}）。因此，\code{id2} 内部对 \code{id} 的调用会（至少）被分析两次——针对每个上下文/抽象接收者对象各一次。结果，流向 \code{b1} 和 \code{b2} 的抽象对象得以保持分离。
+
+对象敏感的强大之处在很大程度上源于这种对额外间接调用层级的容忍能力——只要接收者对象保持不变即可。相比之下，上下文深度为 1 的调用点敏感分析无法在上述示例上保持完全精度，原因恰恰在于添加了 \code{id2} 作为额外的中间调用。调用点敏感分析需要两层上下文才能重新获得完全精度。即便如此，这也只提供了有限的保护：再增加一层间接调用（例如用 \code{id3} 包装 \code{id2}）就需要三层调用点上下文才能达到完全精度，依此类推。
+
+对象敏感分析同样可以通过实例化构造器 \textbf{Record} 和 \textbf{Merge}，极其简洁地在我们的模型中表达出来。最简单的形式是不带堆对象上下文的 1-对象敏感分析。该分析令 $C = H$ 且 $\dvar{HC} = \{\star\}$，构造器如下：
+\begin{align*}
+&\textbf{Record}\ (\dvar{heap},\ \dvar{ctx}) = \star \\
+&\textbf{Merge}\ (\dvar{heap},\ \dvar{hctx},\ \dvar{invo},\ \dvar{ctx}) = \dvar{heap}
+\end{align*}
+也就是说，分析不为分配的对象保存上下文。对于方法调用（参见图~\ref{fig:4.2}），上下文是接收者对象的分配点。
+
+一个更具雄心的、带有 1-上下文敏感堆的 2-对象敏感分析拥有由一个分配点构成的堆上下文（$\dvar{HC} = H$）以及由两个分配点构成的调用上下文（$C = H \times H$）。相应的构造器为：
+\begin{align*}
+&\textbf{Record}\ (\dvar{heap},\ \dvar{ctx}) = \dvar{first}(\dvar{ctx}) \\
+&\textbf{Merge}\ (\dvar{heap},\ \dvar{hctx},\ \dvar{invo},\ \dvar{ctx}) = \dvar{pair}(\dvar{heap},\ \dvar{hctx})
+\end{align*}
+或者说：一次方法调用的上下文（由 \textbf{Merge} 决定）是一个 2 元素列表，由接收者对象及其（堆）上下文组成。对象的堆上下文（在分配时通过 \textbf{Record} 确定）是分配它的方法的第一个上下文元素，即调用该方法所依托的接收者对象。因此，方法调用的上下文由接收者对象连同其“父”接收者对象（即分配该调用之接收者对象的方法的接收者对象）共同构成。
+
+具有更深上下文的分析可以用类似方式定义。
+
+\section{讨论}\label{sec:4.4}
+
+从实践角度看，上下文敏感性可以非常有效 [Lhoták and Hendren, 2008]。它提供了一种显著提升精度的方法，并且往往几乎不牺牲或完全不牺牲可扩展性。\footnote{调优上下文敏感性的应用——即挑选恰当类型的上下文——以便在保持可扩展性的同时提升精度，通常是一件困难的事。然而，如果希望获得更高精度，并不存在更好的替代方案。对于像 Java 这样的语言，所有其他标准的精度增强技术（例如流敏感性、借助形状分析实现更精确的堆建模）通常要么无法提升精度，要么根本无法扩展。}此外，它能够与其他分析思想无缝集成。尽管我们对上下文敏感性的形式化改变了计算关系的签名，但这种变化是统一的：各关系按需增加上下文和堆上下文分量即可。第~\ref{ch:3}~章中的所有分析扩展都可以透明地应用于按照我们的形式化表述的上下文敏感分析，只需进行相当微小且直观的更新。
+
+关于上下文敏感性还有若干值得关注的方面，包括更多的算法、复杂度结果等。
+
+\paragraph{上下文敏感性的其他形式。}
+除了调用点敏感和对象敏感之外，文献中还探索了其他形式，其中一些甚至展现出显著优势。
+
+类型敏感（type sensitivity）[Smaragdakis et al., 2011] 是一种与对象敏感直接同构的方法，但在通常本应出现分配点的每一处都改用类型。这些类型表示包含相应分配点的类。因此，声明在同一个类中的方法（但不包括继承的方法）里的分配点会被合并。类型敏感的目标是将对象敏感分析的上下文粗化，以便在不损失太多精度的前提下（通过避免在不同上下文之间复制信息）实现可扩展性。
+
+例如，对于带有 1-上下文敏感堆的 2-类型敏感分析，我们有 $C = T \times T$、$\dvar{HC} = T$，构造器为：
+\begin{align*}
+&\textbf{Record}\ (\dvar{heap},\ \dvar{ctx}) = \dvar{first}(\dvar{ctx}) \\
+&\textbf{Merge}\ (\dvar{heap},\ \dvar{hctx},\ \dvar{invo},\ \dvar{ctx}) = \dvar{pair}(\mathcal{C}_{\mathcal{A}}(\dvar{heap}),\ \dvar{hctx})
+\end{align*}
+其中 $\mathcal{C}_{\mathcal{A}} : H \to T$ 是一个辅助函数，将每个堆抽象映射到包含该分配点的类。在其他方面，类型敏感分析与对象敏感分析是同构的：出现在上下文中的任意类型，都必定是本应出现在同一上下文位置的分配点所在的类。
+
+另一种著名的上下文敏感性方法是\emph{笛卡尔积算法}（Cartesian Product Algorithm）[Agesen, 1995]。该算法将方法调用所有参数（包括接收者对象和实际参数）的抽象值作为该方法调用的上下文。对于指针分析而言，该方法尚未被证明能够带来有用的可扩展性/精度权衡，尽管它在开销更低的分析（例如类型推断）中已有应用。
+
+还存在若干更为灵活的上下文组合方式。\emph{自省分析}（introspective analysis）[Smaragdakis et al., 2014] 根据一次上下文不敏感分析运行得到的易于计算的统计信息，针对每个程序点分别调整其上下文。（这类上下文调整或\emph{精化}（refinement）在需求驱动分析中更为常见，详见第~\ref{sec:5.3}~节。）\emph{混合分析}（hybrid analysis）[Kastrinis and Smaragdakis, 2013b] 则探索了调用点敏感与对象敏感之间的相对平衡。混合分析分别对虚方法调用和静态方法调用进行建模（在我们的形式化体系中即第~\ref{ch:3}~章的输入关系 \pred{VCall} 与 \pred{SCall}），对前者倾向于采用对象敏感，对后者则采用调用点敏感。对于上下文包含多于一个元素的分析而言，设计空间会变得十分庞大，每一步都存在有趣的选择——例如，在分析虚方法内部调用的静态方法时，上下文中应有多少元素是调用点，多少元素是分配点？通过这种形式的恰当调优，混合分析在实验中取得了更优的精度与性能权衡。
+
+\paragraph{复杂度。}
+在上下文敏感指针分析领域，有一点需要特别注意，那就是定义的微妙之处以及严谨表述论断与结果的必要性。这一点在理论分析中经常出现的“悖论”中体现得尤为明显。Horwitz [1997] 证明了精确的上下文敏感（但\emph{流不敏感}——即不考虑语句顺序；参见第~\ref{ch:5}~章）分析是 $\mathcal{NP}$-难的。然而，该研究考察的分析几乎与我们用 Datalog 表达的 Andersen 风格指针分析完全相同——而 Datalog 是一种保证多项式时间执行的语言。微妙的差异在于输入语言。Horwitz 的方法假定一种允许任意层级指针解引用的中间语言。也就是说，该分析将诸如“\mbox{\code{*a = **a;}}”这样的语句视为一条单指令，而我们的加载/存储（load/store）中间语言则会把这条语句拆分为三条指令：
+
+\begin{lstlisting}
+t = *a;
+t2 = *t;
+*a = t2;
+\end{lstlisting}
+
+区别在于，在我们的情形中，这三条指令并非作为一个整体来处理的（也就是说，它们的顺序和连续性不受保证），这与 Horwitz 的结论不同。将复杂解引用作为一个整体来处理，会为分析赋予一定程度的\emph{流敏感性}，而这足以建立 $\mathcal{NP}$-难性结果。Rinetzky et al. [2008] 研究了各种有限形式的流敏感性对必然别名（must-alias）和可能别名（may-alias）分析复杂度的影响，并对上述表示使用了\emph{部分流敏感}（partially flow-sensitive）这一术语。
+
+近年来也出现了类似的“悖论”，它源于 Van Horn and Mairson [2008] 的证明：当 $k \ge 1$ 时，$k\text{CFA}$ 算法 [Shivers, 1991] 是 $\mathcal{EXPTIME}$-完全的。然而，$k\text{CFA}$ 算法是最具代表性的调用点敏感分析之一，似乎构成了包括我们之前的 Datalog 形式化在内的多种保证多项式时间运行的实现的基础。这一差异同样归结于输入语言。正如 Might et al. [2010] 所指出的，如果我们假定一种具有环境变量自动闭包（automatic closure）的函数式语言，基于抽象解释的 $k\text{CFA}$ 算法就会具有指数级的值空间：尽管不同上下文的数量是多项式级的，但环境可能取值的数量却不是。对于同一个上下文，被分析的环境可能具有变量闭包值的多种不同组合（取决于抽象解释中先前的程序动作）。由此，单次调用可能需要针对大量状态进行分析（数量随程序文本中变量数呈指数级增长）。而在面向对象语言中，每个调用点都显式复制变量值，不会产生这样的组合爆炸：每个被复制的变量直接获取分析迄今为其计算出的抽象值，而无需关心其他变量的取值。结果，算法虽然损失了一定精度，但保持了多项式复杂度，正如我们的 Datalog 实现所表明的那样。
+
+% === END chapters/ch04-context.tex ===
+
+
+% === BEGIN chapters/ch05-flow-must.tex ===
+\chapter{流敏感性、必然分析与……指针}\label{ch:5}
+
+截至目前，我们的介绍省略了指针分析领域中若干颇具趣味的主题。这些主题与前几章的核心重点并不完全在一条主线上，但各自在不同维度上都具有重要意义。
+
+\section{流敏感性}\label{sec:5.1}
+
+\emph{流敏感性}（flow sensitivity）指分析在分析程序时能够将控制流纳入考量的能力。考虑如下简单的程序片段：
+
+\begin{lstlisting}[style=java]
+a = new A1();
+if (condition()) {
+   a = new A2();
+   c.f = a;
+}
+\end{lstlisting}
+
+分析是否会按顺序处理这些程序语句，并理解其中的分支连接结构？换言之，\code{c} 所指向对象的 \code{f} 字段是会被赋以抽象对象 \code{new A1()}（从控制流来看这是一个不可行的赋值），还是仅会被赋以对象 \code{new A2()}？
+
+在前几章中，我们隐含地采用了\emph{流不敏感}（flow-insensitive）的方法：我们将所有指令视为一个无序的语句集合，无论它们在程序中的位置如何，都会诱导相应的约束。因此，我们可以把上述程序片段看作由两条 \pred{Alloc} 指令和一条 \pred{Store} 指令构成的无序集合。其结果便是认为 \code{new A1()} 对象会流向 \code{c} 所指向的任何对象的 \code{f} 字段。
+
+然而在现实中，为我们前几章的指向分析增加流敏感性是一个正交的问题，只需通过简单的预处理即可解决。如果我们先将输入程序转换为\emph{静态单赋值（SSA）}形式，那么我们标准的分析规则就能产生流敏感的分析结果。\footnote{不过，这并不包含流敏感的对象模型/堆模型。也就是说，局部变量的指向集按程序分支加以区分，但对象的指向集（即我们模型中的 \pred{FldPointsTo} 关系）并不按分支区分。}程序的 SSA 表示保证每个变量只被赋值一次，并通过使用 $\phi$（“phi”）语句来合并来自不同程序分支的对应临时变量。$\phi$ 语句是控制流汇合的指示符，不同的分析可以对其采取不同的处理方式。在我们的情形下，对输入程序执行 SSA 变换，并将 $\phi$ 语句视作连续的 \pred{Move} 指令，即可得到一个流敏感分析。考虑前述示例经 SSA 变换后的版本：
+
+\begin{lstlisting}[style=java]
+a1 = new A1();
+if (condition()) {
+   a2 = new A2();
+   c.f = a2;
+}
+// a3 = phi(a1,a2)
+a3 = a1;
+a3 = a2;
+\end{lstlisting}
+
+（尽管我们称之为 SSA 形式，但作为翻译特殊 $\phi$ 节点的结果，变量 \code{a3} 被赋值了两次。不过，就前文所形式化的指针分析而言，对 \code{a3} 的这些赋值仅在虚拟意义上存在。我们完全可以等价地在中间语言中新增一条 \emph{phi} 指令——如同下一节所做的那样——并在前述规则中以类似于 \pred{Move} 指令的方式对其加以处理。）
+
+此时，两个不同的分支已被清晰地分离开来。该程序由两条 \pred{Alloc} 指令、两条 \pred{Move} 指令和一条 \pred{Load} 指令（原文如此，前例对应 \pred{Store} 指令）表示。经过重命名后，尽管我们的分析仍然没有任何关于语句顺序的概念，它已经不再混淆两个抽象对象的流向。
+
+前文所形式化的分析之所以仅靠对输入做 SSA 变换就能获得流敏感性，是因为它从未按程序点维护信息。相比之下，其他一些分析需要按程序点维护信息，因而必须对控制流构造进行专门处理。一个代表性的例子便是必然指向（must-point-to）分析。
+
+\section{必然分析}\label{sec:5.2}
+
+前几章中的指针分析属于\emph{可能（may）分析}：它生成的是完全精确结果的过近似。除了真实执行中确实会成立的指向关系外，该分析还可以自由地推断出在真实执行中不会成立的指向关系。相比之下，指针分析信息的若干客户端需要对某个指向关系的存在具备绝对的确定性——例子包括侵入式程序重构或优化、高质量错误报告等。这种确定性需要\emph{必然（must）分析}：即程序行为的欠近似，仅当确信某些结果在程序执行期间必定成立时才将其推断出来。
+
+分析的\emph{必然}与\emph{可能}之分，指的是分析设计的意图。\emph{可靠}（sound）的分析实现了这一意图，即真正按预期做到欠近似或过近似。因此，对于必然分析而言，\emph{可靠性}（soundness）意味着避免虚假的推断；而对于可能分析而言，可靠性意味着不遗漏真实的推断。
+
+必然分析与可能分析这一主题不仅限于指针分析，而是推广到整个静态分析领域。与其依赖对英文词汇的直觉理解，不如始终一致地将欠近似分析与过近似分析的含义分别赋予“必然（must）”与“可能（may）”前缀。例如，对可能指向分析的结果取否定（即对其输出取补集），所得到的是必然不指向（must-not-point-to）分析（而\emph{非}可能不指向分析）：过近似的补集是精确结果的欠近似。
+
+具体到指针分析，实际问题在于对分析结果的常见使用方式往往会微妙地引入否定，从而破坏分析的过近似性质。也就是说，将可能指向分析的结果当作完全精确的结果来使用，常常会破坏客户端的可靠性。例如，当提出“某个堆对象字段是否可能未初始化？”这一问题时，我们通常希望得到一个过近似的答案，即针对未初始化字段的可能分析。也就是说，如果该字段在某次真实程序执行中可能处于未初始化状态，分析就应当对该字段发出警告。然而，可能指向分析并不能为我们提供足够的信息来计算这一答案！可能指向分析给出的是赋给该字段的值的超集。于是，一种直截了当的未初始化字段分析定义便是将那些没有任何赋值的字段报告为未初始化。但这是一个欠近似的结果：该字段之所以看似已被初始化，可能仅仅是因为可能指向分析缺乏精度——只要若干次实际程序执行映射到可能指向分析中的同一个上下文或控制流抽象，分析就会将它们混淆在一起。
+
+必然指向分析可以满足这一需求。我们可以用通常的可执行形式化方法，将其表达为 Datalog 推理规则。一个现实可用的必然分析具有相当高的复杂度，且需要对语言语义进行细致建模以确保可靠性。相比之下，我们的模型是一个简化的必然分析，旨在作为阐述重要概念的参照点。这与我们之前的可能分析不同——之前的可能分析紧密刻画了完全切合实际、高度有效的实现。
+
+图~\ref{fig:5.1} 展示了我们必然分析的输入关系。它们与之前的输入关系非常相似：\pred{VCall} 保持不变，而 \pred{Alloc}、\pred{Move}、\pred{Load} 和 \pred{Store} 只是新增了一个用于标识程序指令的参数。我们假定程序处于 SSA 表示，因此 \pred{Alloc} 和 \pred{Move} 所赋值的变量也被唯一标识。真正有意义的新增关系是 \pred{Phi} 与 \pred{Next}。\pred{Phi} 在我们的中间语言中加入了一条 $\phi$ 指令。为简单起见，我们的 \pred{Phi} 仅合并两个数据值，而非任意多个。\pred{Next} 关系表示控制流图（CFG）中的有向边：$\pred{Next}(\dvar{i},\dvar{j})$ 表示 $\dvar{i}$ 是 $\dvar{j}$ 在 CFG 中的前驱。
+
+图~\ref{fig:5.1} 同时也给出了我们必然指向分析的计算关系。这些关系独立于前文的可能指向关系（例如图~\ref{fig:2.1} 或图~\ref{fig:4.1}）：必然分析可以独立于可能分析运行，而两者的结果也可以通过多种方式加以结合。
+
+所要计算的两个关系是 \pred{MustPointTo} 和 \pred{FldMustPointTo}，它们与可能分析中的相应概念形成类比。$\pred{MustPointTo}(\dvar{var},\dvar{heap})$ 表示变量 $\dvar{var}$ 必定指向分配点 $\dvar{heap}$ \emph{在模递归意义下}（modulo recursion）最近一次分配的对象，即在所在方法的同一次活动（activation）中最近一次分配的对象。于是，抽象对象 $\dvar{heap}$ 代表单个运行时对象，并可按单对象方式处理（例如，对其字段的写入将覆盖先前的值——这一概念通常称为\emph{强更新}（strong update））。类似地，$\pred{FldMustPointTo}(\dvar{instr}, \dvar{baseH}, \dvar{fld}, \dvar{heap})$ 表示在紧接指令 $\dvar{instr}$ 之后的程序点上，分配点 $\dvar{baseH}$ 最近一次分配的对象总是通过其 $\dvar{fld}$ 字段指向分配点 $\dvar{heap}$ 最近一次分配的对象（其中“更近”始终在模递归意义下定义——我们稍后将讨论这一限定的重要性）。
+
+\begin{figure}[htbp]
+\begin{datalogbox}[breakable=false]
+\begin{tabular}{@{}l@{\quad}l@{}}
+$\pred{Alloc}(\dvar{i} : \dom{I},\, \dvar{var} : \dom{V},\, \dvar{heap} : \dom{H},\, \dvar{inMeth} : \dom{M})$ & \textit{\# $i$: $\mathit{var} = \text{new } \ldots$} \\
+$\pred{Move}(\dvar{i} : \dom{I},\, \dvar{to} : \dom{V},\, \dvar{from} : \dom{V})$ & \textit{\# $i$: $\mathit{to} = \mathit{from}$} \\
+$\pred{Load}(\dvar{i} : \dom{I},\, \dvar{to} : \dom{V},\, \dvar{base} : \dom{V},\, \dvar{fld} : \dom{F})$ & \textit{\# $i$: $\mathit{to} = \mathit{base}.\mathit{fld}$} \\
+$\pred{Store}(\dvar{i} : \dom{I},\, \dvar{base} : \dom{V},\, \dvar{fld} : \dom{F},\, \dvar{from} : \dom{V})$ & \textit{\# $i$: $\mathit{base}.\mathit{fld} = \mathit{from}$} \\
+$\pred{VCall}(\dvar{base} : \dom{V},\, \dvar{sig} : \dom{S},\, \dvar{invo} : \dom{I},\, \dvar{inMeth} : \dom{M})$ & \textit{\# $\mathit{invo}$: $\mathit{base}.\mathit{sig}(\mathit{..})$} \\
+$\pred{Phi}(\dvar{i} : \dom{I},\, \dvar{to} : \dom{V},\, \dvar{from1} : \dom{V},\, \dvar{from2} : \dom{V})$ & \textit{\# $i$: $\mathit{to} = \phi(\mathit{from1},\mathit{from2})$} \\
+$\pred{Next}(\dvar{i} : \dom{I},\, \dvar{j} : \dom{I})$ & \textit{\# $j$ 是 $i$ 的 CFG 后继} \\[2pt]
+\midrule
+\multicolumn{2}{@{}l@{}}{$\pred{MustPointTo}(\dvar{var} : \dom{V},\, \dvar{heap} : \dom{H})$} \\
+\multicolumn{2}{@{}l@{}}{$\pred{FldMustPointTo}(\dvar{instr} : \dom{I},\, \dvar{baseH} : \dom{H},\, \dvar{fld} : \dom{F},\, \dvar{heap} : \dom{H})$}
+\end{tabular}
+\end{datalogbox}
+\caption{必然分析的输入关系与计算关系。}\label{fig:5.1}
+\end{figure}
+
+图~\ref{fig:5.2} 给出了我们的必然指向分析模型。为表达简洁，我们引入 \pred{forall}：它是一种语法糖，隐藏了用于枚举集合中所有成员并确保某条件普遍成立的 Datalog 模式。表达式“$\pred{forall}(\dvar{i}): \pred{P}(\dvar{i}) \to \pred{Q}(\dvar{i},\dots)$”为真，当且仅当对于所有满足 $\pred{P}(\dvar{i})$ 的 $\dvar{i}$，$\pred{Q}(\dvar{i},\dots)$ 均成立。此类表达式可用于规则体中，作为该规则触发的条件。
+
+前五条规则与图~\ref{fig:2.2} 中的可能分析规则直接对应。所有必然指向推理都起始于对象分配点，并在程序中传播。最后两条规则则更具趣味：它们展示了由 \pred{FldMustPointTo} 关系所刻画的堆模型如何从一条指令传播至下一条指令。其中的第一条规则表明，如果在指令 $\dvar{j}$ 的所有前驱 $\dvar{i}$ 处，均已知堆对象 $\dvar{baseH}$ 通过字段 $\dvar{fld}$ 指向另一堆对象 $\dvar{heap}$，那么同样的推断在指令 $\dvar{j}$ 处仍然成立，\emph{前提是} $\dvar{j}$ 不是对字段 $\dvar{fld}$ 的写入、不是方法调用，也不是所涉两个对象 $\dvar{baseH}$ 与 $\dvar{heap}$ 中任一对象的分配点。
+
+最后一条规则与之类似：当指令 $\dvar{j}$ 是对字段 $\dvar{fld}$ 的 \pred{Store} 指令，但分析已经确立该 \pred{Store} 的基变量必然指向一个不同于 $\dvar{baseH}$ 的对象时，该规则将同样的信息从指令 $\dvar{i}$ 传播到 $\dvar{j}$。
+
+\begin{figure}[htbp]
+\begin{datalogbox}[breakable=false]
+\begin{align*}
+&\pred{MustPointTo}(\dvar{var}, \dvar{heap}) \darrow \\
+&\quad \pred{Alloc}(\_, \dvar{var}, \dvar{heap}, \_). \\[6pt]
+&\pred{MustPointTo}(\dvar{to}, \dvar{heap}) \darrow \\
+&\quad \pred{Move}(\_, \dvar{to}, \dvar{from}),\, \pred{MustPointTo}(\dvar{from}, \dvar{heap}). \\[6pt]
+&\pred{MustPointTo}(\dvar{to}, \dvar{heap}) \darrow \\
+&\quad \pred{Phi}(\_, \dvar{to}, \dvar{from1}, \dvar{from2}), \\
+&\quad \pred{MustPointTo}(\dvar{from1}, \dvar{heap}),\, \pred{MustPointTo}(\dvar{from2}, \dvar{heap}). \\[6pt]
+&\pred{FldMustPointTo}(\dvar{i}, \dvar{baseH}, \dvar{fld}, \dvar{heap}) \darrow \\
+&\quad \pred{Store}(\dvar{i}, \dvar{base}, \dvar{fld}, \dvar{from}), \\
+&\quad \pred{MustPointTo}(\dvar{from}, \dvar{heap}),\, \pred{MustPointTo}(\dvar{base}, \dvar{baseH}). \\[6pt]
+&\pred{MustPointTo}(\dvar{to}, \dvar{heap}) \darrow \\
+&\quad \pred{Load}(\dvar{i}, \dvar{to}, \dvar{base}, \dvar{fld}),\, \pred{MustPointTo}(\dvar{base}, \dvar{baseH}), \\
+&\quad \pred{FldMustPointTo}(\dvar{i}, \dvar{baseH}, \dvar{fld}, \dvar{heap}). \\[14pt]
+&\pred{FldMustPointTo}(\dvar{j}, \dvar{baseH}, \dvar{fld}, \dvar{heap}) \darrow \\
+&\quad (\pred{forall}(\dvar{i}): \pred{Next}(\dvar{i},\dvar{j}) \to \\
+&\qquad \pred{FldMustPointTo}(\dvar{i}, \dvar{baseH}, \dvar{fld}, \dvar{heap}), \\
+&\qquad !\pred{Store}(\dvar{j}, \_, \dvar{fld}, \_), \\
+&\qquad !\pred{VCall}(\_, \_, \dvar{j}, \_), \\
+&\qquad !\pred{Alloc}(\dvar{j}, \_, \dvar{baseH}), \\
+&\qquad !\pred{Alloc}(\dvar{j}, \_, \dvar{heap})). \\[6pt]
+&\pred{FldMustPointTo}(\dvar{j}, \dvar{baseH}, \dvar{fld}, \dvar{heap}) \darrow \\
+&\quad (\pred{forall}(\dvar{i}): \pred{Next}(\dvar{i},\dvar{j}) \to \\
+&\qquad \pred{FldMustPointTo}(\dvar{i}, \dvar{baseH}, \dvar{fld}, \dvar{heap}), \\
+&\qquad \pred{Store}(\dvar{j}, \dvar{base}, \dvar{fld}, \_), \\
+&\qquad \pred{MustPointTo}(\dvar{base}, \dvar{baseH2}),\, \dvar{baseH2} \mathrel{\text{!=}} \dvar{baseH}).
+\end{align*}
+\end{datalogbox}
+\caption{一个简单必然指向分析的 Datalog 规则。}\label{fig:5.2}
+\end{figure}
+
+这些规则让我们得以一窥定义正确必然指向分析所面临的困难以及潜在的扩展可能。所示的分析模型在多个不同方面仍留有巨大的改进空间：
+
+\begin{itemize}
+\item 该分析相当保守，因为在每次方法调用或对同一字段的写入处，它都会终止堆模型的传播。在实践中，这通常通过在可能指向分析与调用图计算之后再运行必然分析来加以缓解（例如参见 [Sridharan et al., 2013]）。后者计算出基变量可能指向的（抽象）对象以及调用点可能调用的方法的过近似。利用这一信息，可以使图~\ref{fig:5.2} 中最后两条规则的过滤条件变得更加精确，从而允许得出更多推断。例如，最后一条规则中的 \pred{MustPointTo} 可以替换为 $!\pred{VarPointsTo}$：其逻辑实际上就从“必然指向不同的基对象”变成了“不可能指向同一个基对象”。类似地，在倒数第二条规则中，可以识别出那些潜在可能导致对字段 $\dvar{fld}$ 写入的方法调用并将其用作过滤条件，而不必使用笼统的 $\pred{VCall}(\_, \_, \dvar{j}, \_)$。
+
+\item 处理 \pred{Store} 指令的规则极为严苛，其前提几乎难以满足。分析需要确切知晓变量 $\dvar{base}$ 和变量 $\dvar{from}$ 各自必然指向哪个对象。因此，利用该分析模型能做出的 \pred{FldMustPointTo} 推断寥寥无几。回想一下，必然指向信息针对的是\emph{具体}（concrete）对象：即给定 \pred{Alloc} 分配点最近一次分配的实例。相反，现实中的必然分析往往还会表示\emph{摘要}（summary）对象并追踪它们之间的相互关系。做到这一点的一种通用方式是通过访问路径（access paths）。例如，分析可以追踪程序文本中哪些字段表达式 \code{base.fld} 互为别名，或者它们必然指向哪个具体对象，而无需先确立变量 \code{base} 必然指向哪个具体对象。
+
+\item 最重要的一点是，该分析没有对调用指令的处理，因此它严格局限于过程内。为了处理方法调用，必然分析需要变得上下文敏感。对于一种直接的实现方式而言，为了在调用点传播堆模型，用于分析被调用者的上下文必须唯一地标识该调用点：不能混淆任何两条控制流。这就排除了“新颖”上下文抽象的使用，例如对象敏感和类型敏感（第~\ref{ch:4}~章）。总体而言，上下文在必然分析中所扮演的角色与在可能分析中截然不同。例如，更深的上下文使必然分析能够推断出\emph{更多}事实，而不是更少。此外，在必然分析中，上下文不敏感的事实通常具有“对所有上下文（forall contexts）”的含义，即蕴含其上下文敏感的对应事实；而在可能分析中，蕴含方向恰好相反。
+
+\item 这些规则的正确性，甚至谓词 \pred{MustPointTo} 的形式，都微妙地依赖于我们的假设。中间语言处于 SSA 形式，因而每个变量只有一个赋值点。因此，与谓词 \pred{FldMustPointTo} 不同，\pred{MustPointTo} 不需要在其参数中包含指令：由于不存在后续赋值，\pred{MustPointTo} 事实一旦确立便始终成立。
+
+此外，回想 $\pred{MustPointTo}(\dvar{var},\dvar{heap})$ 的含义是：在模递归意义下，变量 $\dvar{var}$ 只能指向分配点 $\dvar{heap}$ 最近一次分配的对象。“模递归”这一限定至关重要。如果 \pred{MustPointTo} 追踪的是分配点 $\dvar{heap}$ 真正意义上最近一次分配的对象，那么即便没有任何赋值，一条 \pred{MustPointTo} 事实也可能在之后失效：某次方法调用可能（最终）导致原方法再次被调用，从而使分配点 $\dvar{heap}$ 产生一个新的对象。由于我们的分析严格是过程内的，无需为分配点追踪真正最近一次分配的对象。然而，如果我们希望跨过程地传播 \pred{FldMustPointTo} 事实，就需要这样的信息，而这很可能要求按指令追踪 \pred{MustPointTo} 事实。
+\end{itemize}
+
+总体而言，必然分析的精巧程度差异很大，并且可以与可能分析以多种不同方式组合使用。Balakrishnan and Reps [2006] 的分析引入了\emph{近时性抽象}（recency abstraction），将分配点最近一次分配的对象（一个具体对象，允许强更新）与较早分配的对象（表示为摘要节点）区分开来。该分析还额外维护摘要节点所代表的对象集合的大小信息。在另一极端，人们可以看到完整的形状分析（shape analysis）方法，例如 Sagiv et al. [2002] 的工作，它通过三值逻辑的真值同时显式维护必然信息与可能信息：一个关系可以必定成立（“必然”）、必定不成立（“必然不”，即“可能”的否定）或可能成立（“可能”）。同样使用摘要节点和具体节点来表示知识，只不过是以完全详尽的细节，借助在程序语句间持续维护其取值的任意谓词加以刻画，其代价是超指数级的最坏情况复杂度。
+
+\section{其他研究方向}\label{sec:5.3}
+
+指针分析研究中还有若干其他主题引起了广泛关注，它们既代表了富有前景的未来工作方向，也体现了与相邻领域的联系。下面我们对其进行简要总结，以供进一步参考。
+
+\paragraph{CFL 可达性形式化。}在本教程中，我们使用 Datalog 对指针分析算法进行了形式化。采用受限语言不仅能提供终止性保证与复杂度界，而且允许对语言特性进行更激进的优化。
+
+沿着这一思路，指针分析及其他相关分析已被形式化为\emph{上下文无关语言（CFL）可达性}问题。其核心思想是：我们可以将输入程序编码为带标签的图，而一项具体的分析对应于一个上下文无关文法 $G$ 的定义。所计算的关系在图的两个节点之间成立，当且仅当存在一条从一个节点到另一个节点的路径，使得沿该路径各条边的标签串联起来属于文法 $G$ 所定义的语言 $L(G)$。
+
+具体而言，输入图的节点是程序表达式，边表示这些表达式之间的关系。例如，一条边可以编码一次字段访问（读取/写入）、一次方法调用、一次指针解引用等。定义域的具体选择取决于正在运行的特定分析及其所针对的问题。由于需要表达多种输入关系，我们需要多种类型的边，并用标签加以表示（例如，可以用字段名来标记字段访问边）。对于给定分析，上下文无关文法 $G$ 将所要计算的目标关系（例如哪些指针是内存别名）编码为非终结符，并提供推导规则来表达它们与图边所代表的较简单关系之间的联系。随后，通常使用动态规划算法来计算 CFL 可达性的答案。
+
+此类框架在程序分析中的首次应用旨在求解各类过程间数据流分析问题 [Reps et al., 1995]，但此后 CFL 可达性已被广泛用于诸多问题，例如：（i）指向关系的计算 [Reps, 1998]，（ii）类 C 语言中可能别名对的（需求驱动）计算 [Zheng and Rugina, 2008]，（iii）面向 Java 的 Andersen 风格指针分析 [Sridharan et al., 2005]。
+
+任何 CFL 可达性问题都可以转换为一个 Datalog 程序 [Reps, 1998]，但反之则不成立（即 CFL 可达性对应于一类受限的 Datalog 程序，即所谓的“链式程序（chain programs）”）。因此，CFL 可达性的主要优势在于它允许更高效的实现。
+
+通过将底层 CFL 进一步限制为 Dyck 语言（即生成括号匹配表达式的语言），还可以得到一种更为受限的变体——\emph{Dyck-CFL 可达性}。尽管受到限制，该方法对于一些简单的指针分析算法而言仍然足够，同时允许极其激进的优化，往往能带来令人瞩目的性能提升 [Zhang et al., 2013]。
+
+\paragraph{数据流分析。}数据流分析是一种在传统编译器设计中广泛应用的程序分析框架。数据流分析的本质是按程序点维护关于数据值性质的信息，并通过定义单调的\emph{传递函数}（transfer functions，决定信息如何在基本块内部相邻语句之间传播）以及\emph{汇合算子}（confluence operators，决定信息如何在控制流可能合并或分叉的基本块边界处传播）来传播这些信息。具体实现会不断应用这些传播算子，在所有程序语句上更新计算所得的值，直至达到不动点。
+
+数据流分析在编译器中用于计算诸多过程内性质，例如变量活跃性、到达定值、值的常量性等。借助适当的摘要技术，数据流结果也可以跨过程传播。
+
+本教程所介绍的指针分析本质上是过程间的，而我们所考察的基于 Datalog 语言的实现模型，可以看作传统数据流方程的推广。（事实上，现代编译原理教材 [Aho et al., 2006, 12.3] 明确将 Datalog 方法称为数据流分析的这种推广。）数据流分析通常维护的是值的集合（每个集合对应一个程序元素），而基于 Datalog 的声明式分析方法则在多个值之上填充任意关系。它并不局限于单一模式的递归定义（传递函数与汇合算子），而是赋予了递归定义关系的完全自由。
+
+反过来，基于 Datalog 的流敏感分析在关联过程内各程序点之间的信息时，通常运用的正是与标准数据流分析完全相同的概念。
+
+\paragraph{约束图方法与优化。}指针分析文献中出现了若干基于\emph{约束图}（constraint graph）概念的优化技术：约束图是一种节点表示指针表达式、边表示这些指针表达式之间数据流向的图。
+
+这样一条边既可能出现在：（i）指向计算\emph{之前}——例如源于输入程序所包含的一条显式赋值指令“$q = p$”；也可能出现在：（ii）指向计算\emph{期间}——通过同时将字段访问（即加载/存储指令）纳入考量，以推断出额外的数据流。这些技术传统上主要面向 C 语言，在 C 语言中，受关注的指令是指针解引用（类比于字段访问）以及取地址（\code{\&}）操作（类比于堆分配的赋值）。
+
+已有多种约束图优化技术被提出，它们既可以\emph{离线}（offline，即在指向计算之前）应用 [Hardekopf and Lin, 2007b, Rountev and Chandra, 2000]，也可以\emph{在线}（online，即在指向计算期间）应用 [Fähndrich et al., 1998]；同时也存在混合方法 [Hardekopf and Lin, 2007a]。大多数此类技术的核心在于识别出保证具有等价指向集的节点，并将它们坍缩为单个代表节点。这样的等价类可能出现在，例如，节点处于约束图的一个环路中 [Fähndrich et al., 1998, Heintze and Tardieu, 2001a]，或者甚至仅仅共享一个公共支配节点 [Nasre, 2012]。\emph{基于集合的预处理}（set-based pre-processing）技术 [Smaragdakis et al., 2013] 进一步推广了此类方法，它还允许从约束图中移除\emph{边}（而不仅仅是合并节点）。此外，它还将优化的应用限制在过程内环境中，从而使其能够与几乎任何指针分析算法以及即时（on-the-fly）调用图构造结合使用。
+
+\paragraph{二元决策图。}指向分析算法实现中的一个颇具前景的方向，是使用有序\emph{二元决策图（BDD）}来表示关系。BDD 是一种用于编码布尔谓词的数据结构。实质上，它是一棵试图合并同构子树的二元决策树，因而能够充当关系的压缩规范化表示。关于 BDD 及其在存储指针分析关系中的应用，Berndl et al. [2003] 给出了更为详尽的阐述。
+
+基于 BDD 的实现非常适合分析的关系视角。因此，可以将 Datalog 作为编写分析的高层声明式语言，同时在底层 Datalog 引擎内部使用 BDD 来实现关系。这正是 \code{bddbddb} 系统所采用的方法 [Whaley and Lam, 2004, Whaley et al., 2005]。另一些方法，例如 \pred{Paddle} 框架 [Lhoták and Hendren, 2008, Lhoták, 2006]，则使用一种由基于 BDD 的实现所支撑的专用底层关系语言；而分析本身仍用命令式代码编写，以便更轻松地与外部组件交互。
+
+BDD 在其他领域（例如模型检测）中带来了巨大的收益。然而，在指针分析方面，其战绩却喜忧参半。基于 BDD 的方法在性能上对决策变量顺序的具体选择极其敏感。事实上，先前的研究曾投入大量实验来寻找能够最小化 BDD 规模的高效变量序 [Berndl et al., 2003]。然而，在一个包含众多相互关联分析的框架中，为所有关键 BDD 找到表现良好的变量序依然是一项颇具挑战的任务，且会严重损害框架的可维护性；这需要在庞大的可能性空间中通过“试错”过程不断摸索 [Lhoták, 2006, Whaley et al., 2005]。此类优化还常常对分析的其他部分产生不利影响：总体上的“最优”变量序（在优化某些分析关系的同时）对另一些分析关系而言可能远非最优。结果是，只要注意消除分析中的空间冗余，相同分析的非 BDD 实现往往展现出显著的性能提升 [Bravenboer and Smaragdakis, 2009a]。未来基于 BDD 的实现能否既提供排序良好之 BDD 操作的空间经济性与速度，又不必付出高昂代价，仍有待观察。
+
+\paragraph{增量性与摘要。}迄今为止我们所讨论的分析均为\emph{全点}（all-points）、\emph{客户端无关}（client-agnostic）的分析。相比之下，\emph{需求驱动}（demand-driven）指针分析仅计算回答给定程序位置处查询所必需的结果。\emph{客户端驱动}（client-driven）指针分析则会考虑特定客户端的精度需求。此类分析吸引了诸多研究兴趣（例如 [Sridharan et al., 2005, Zheng and Rugina, 2008, Heintze and Tardieu, 2001b]）。这一问题在算法层面极具吸引力，因为指针分析的基础算法（例如我们所形式化的 Andersen 风格分析）并不容易增量化。然而，该领域的不同技术通过考虑客户端或特定程序点的需求，并自动调整分析精度（例如上下文敏感性或字段敏感性），已经取得了显著的可扩展性收益 [Guyer and Lin, 2003, Sridharan and Bodík, 2006, Liang and Naik, 2011]。
+
+实现分析增量性的另一个方向是\emph{模块化}（modular）指针分析 [Cheng and Hwu, 2000, Wilson and Lam, 1995]。模块化分析为函数或方法的行为计算一份摘要，并针对该摘要来分析应用程序的其余部分。著名技术包括 Wilson and Lam [1995] 的方法，它为每个函数计算多份摘要，并对特定上下文下的数据流解采用记忆化（memoization）；Chatterjee et al. [1999] 则基于函数的全局效应为每个函数计算单一摘要。计算摘要的技术不仅是指针分析、也是更广泛领域中的活跃研究课题 [Dillig et al., 2008]，并构成了未来的一项重要挑战。
+
+\paragraph{正确性与抽象解释。}在本教程中，我们忽略了形式化证明指针分析正确性的问题。这一主题也直接关联于\emph{抽象解释}（abstract interpretation）：一种广泛用于刻画静态分析的框架 [Cousot and Cousot, 1977, 1979]。抽象解释的核心在于通过对编程语言的具体语义进行抽象来刻画分析。也就是说，给定一门形式化定义的语言及其所有语言特性的具体语义，基于抽象解释的分析会在同一门语言上提供一种替代性的抽象语义。该方法的关键在于这两种语义是相互关联的：抽象值域与具体值域通过抽象函数与具体化函数连接起来。在这些函数相对于各自语义满足适当条件时，便可推导出若干正确性结果。例如，若抽象语义中从抽象状态 $s$ 到抽象状态 $t$ 的状态转移模拟了具体语义中的所有转移——即所有抽象为 $s$ 的具体状态都只能转移到抽象为 $t$ 的具体状态——那么就确立了过近似分析的可靠性。
+
+抽象解释是一个极为通用的框架，涵盖了大量实用的静态分析，也是形式化确立分析正确性的首要途径。即便对于拥有完整形式化规范的语言，应用该方法仍然需要付出相当的努力。为了便于将具体语义与抽象语义关联起来，人们往往会借助更便于处理的值域与转移函数来重新表述语言的具体语义。如此一来，证明义务便从“证明分析过近似于具体执行”转移为“证明该替代性具体语义等价于原始具体语义”——这通常是一项更容易的任务。
+
+与此同时，使用该框架时也必须谨慎，否则可能导致对静态分析性质的理解减弱。有时分析会变得过于昂贵，因为它被允许在某个（尽管有限的）域上执行被分析程序，而该域仍可能对精确的（抽象）执行栈或详尽的堆映像等元素进行建模。此类情形的一个例证便是 Van Horn and Mairson [2008] 的发现：如第~\ref{ch:4}~章所述，对于 $k \ge 1$，$k$CFA 算法 [Shivers, 1991] 是 $\mathcal{EXPTIME}$-完全的。
+
+% === END chapters/ch05-flow-must.tex ===
+
+
+% === BEGIN chapters/ch06-conclusions-refs.tex ===
+\chapter{结论}\label{ch:6}
+
+在本专著中，我们以教程的形式综述了指针分析领域。指针分析是一个成熟的领域，具有深厚的历史积淀与浓厚的研究兴趣。近年来，指针分析的客户应用范围不断拓展——从传统的编译器延伸至程序理解、重构、验证以及缺陷检测工具。此外，编程语言的发展趋势也使指针分析变得至关重要：近期的各类主流语言日益呈现堆密集型特征——重心已从类 C 语言转向面向对象语言（例如 Java 与 C\#），以及脚本语言（例如 JavaScript、Python 与 Ruby）。
+
+既然指针分析是一种可扩展且已被深入理解的方法，人们自然有理由产生疑问：为何它尚未在各类语言处理机制中得到广泛应用？尽管已有若干工具采用了指针分析算法，但本文所讨论的这些技术在最知名的编译器、集成开发环境（IDE）或运行时系统中的应用仍然十分有限。
+
+其原因在很大程度上与日益模块化的编译方式以及动态语言特性的兴起有关。指针分析方法虽然已取得长足进步，但通常仍要求全程序可用，且无法可靠地处理动态特性。因此，指针分析面临的下一阶段挑战，并不在于受控环境下的可扩展性与精度，而在于真实编程语言环境条件下的适用性。
+
+如果研究进展能够攻克这些挑战，我们预期指针分析将在现代编程工具中得到普及应用，从而赋予该分析在未来编程任务中极为重要的实用价值。
+
+\chapter*{致\quad 谢}
+\addcontentsline{toc}{chapter}{致谢}
+\markboth{致谢}{致谢}
+
+我们感谢 Martin Bravenboer，他在 Doop 框架中开创了若干声明式分析概念与算法的研发工作；同时感谢 George Kastrinis 对 Doop 所作的贡献。我们衷心感谢欧洲研究委员会（European Research Council）通过启动/巩固资助项目（Starting/Consolidator grant，Spade）提供的资金支持。
+
+\chapter*{参考文献}
+\addcontentsline{toc}{chapter}{参考文献}
+\markboth{参考文献}{参考文献}
+
+{\small
+\setlength{\emergencystretch}{2em}
+\begin{list}{}{%
+  \setlength{\leftmargin}{1.8em}%
+  \setlength{\itemindent}{-1.8em}%
+  \setlength{\labelwidth}{0pt}%
+  \setlength{\labelsep}{0pt}%
+  \setlength{\itemsep}{4.5pt plus 1.5pt minus 0.5pt}%
+  \setlength{\parsep}{0pt}%
+  \setlength{\topsep}{4pt plus 2pt}%
+}
+
+\item Ole Agesen. The cartesian product algorithm: Simple and precise type inference of parametric polymorphism. In \emph{Proc. of the 9th European Conf. on Object-Oriented Programming}, ECOOP '95, pages 2--26. Springer, 1995. ISBN 3-540-60160-0.
+
+\item Alfred V. Aho, Monica S. Lam, Ravi Sethi, and Jeffrey D. Ullman. \emph{Compilers: Principles, Techniques, and Tools (2nd Edition)}. Addison-Wesley Longman Publishing Co., Inc., Boston, MA, USA, 2006. ISBN 0321486811.
+
+\item Lars O. Andersen. \emph{Program Analysis and Specialization for the C Programming Language}. PhD thesis, DIKU, University of Copenhagen, May 1994.
+
+\item David F. Bacon and Peter F. Sweeney. Fast static analysis of C++ virtual function calls. In \emph{Proc. of the 11th Annual ACM SIGPLAN Conf. on Object Oriented Programming, Systems, Languages, and Applications}, OOPSLA '96, pages 324--341, New York, NY, USA, 1996. ACM. ISBN 0-89791-788-X.
+
+\item Gogul Balakrishnan and Thomas W. Reps. Recency-abstraction for heap-allocated storage. In \emph{Proc. of the 14th International Symp. on Static Analysis}, SAS '06, pages 221--239. Springer, 2006.
+
+\item Marc Berndl, Ondrej Lhot\'ak, Feng Qian, Laurie J. Hendren, and Navindra Umanee. Points-to analysis using BDDs. In \emph{Proc. of the 2003 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '03, pages 103--114, New York, NY, USA, 2003. ACM. ISBN 1-58113-662-5.
+
+\item Martin Bravenboer and Yannis Smaragdakis. Strictly declarative specification of sophisticated points-to analyses. In \emph{Proc. of the 24th Annual ACM SIGPLAN Conf. on Object Oriented Programming, Systems, Languages, and Applications}, OOPSLA '09, New York, NY, USA, 2009a. ACM. ISBN 978-1-60558-766-0.
+
+\item Martin Bravenboer and Yannis Smaragdakis. Exception analysis and points-to analysis: Better together. In \emph{Proc. of the 18th International Symp. on Software Testing and Analysis}, ISSTA '09, pages 1--12, New York, NY, USA, 2009b. ACM. ISBN 978-1-60558-338-9.
+
+\item Ramkrishna Chatterjee, Barbara G. Ryder, and William A. Landi. Relevant context inference. In \emph{Proc. of the 26th ACM SIGPLAN-SIGACT Symp. on Principles of Programming Languages}, POPL '99, pages 133--146. ACM, 1999. ISBN 1-58113-095-3.
+
+\item Ben-Chung Cheng and Wen-Mei W. Hwu. Modular interprocedural pointer analysis using access paths: Design, implementation, and evaluation. In \emph{Proc. of the 2000 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '00, pages 57--69, New York, NY, USA, 2000. ACM. ISBN 1-58113-199-2.
+
+\item Patrick Cousot and Radhia Cousot. Abstract interpretation: A unified lattice model for static analysis of programs by construction or approximation of fixpoints. In \emph{Conference Record of the Fourth ACM Symposium on Principles of Programming Languages}, pages 238--252, 1977.
+
+\item Patrick Cousot and Radhia Cousot. Systematic design of program analysis frameworks. In \emph{POPL '79: Proceedings of the 6th ACM SIGACT-SIGPLAN Symposium on Principles of Programming Languages}, pages 269--282, 1979.
+
+\item Jeffrey Dean, David Grove, and Craig Chambers. Optimization of object-oriented programs using static class hierarchy analysis. In \emph{Proc. of the 9th European Conf. on Object-Oriented Programming}, ECOOP '95, pages 77--101. Springer, 1995. ISBN 3-540-60160-0.
+
+\item Isil Dillig, Thomas Dillig, and Alex Aiken. Sound, complete and scalable path-sensitive analysis. In \emph{Proc. of the 2008 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '08, pages 270--280, New York, NY, USA, 2008. ACM. ISBN 978-1-59593-860-2.
+
+\item Michael Eichberg, Sven Kloppenburg, Karl Klose, and Mira Mezini. Defining and continuous checking of structural program dependencies. In \emph{Proc. of the 30th International Conf. on Software Engineering}, ICSE '08, pages 391--400, New York, NY, USA, 2008. ACM. ISBN 978-1-60558-079-1.
+
+\item Maryam Emami, Rakesh Ghiya, and Laurie J. Hendren. Context-sensitive interprocedural points-to analysis in the presence of function pointers. In \emph{Proc. of the 1994 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '94, pages 242--256, New York, NY, USA, 1994. ACM. ISBN 0-89791-662-X.
+
+\item Manuel F\"ahndrich, Jeffrey S. Foster, Zhendong Su, and Alexander Aiken. Partial online cycle elimination in inclusion constraint graphs. In \emph{Proc. of the 1998 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '98, pages 85--96, New York, NY, USA, 1998. ACM. ISBN 0-89791-987-4.
+
+\item Chen Fu and Barbara G. Ryder. Exception-chain analysis: Revealing exception handling architecture in Java server applications. In \emph{Proc. of the 29th International Conf. on Software Engineering}, ICSE '07, pages 230--239, Washington, DC, USA, 2007. IEEE Computer Society. ISBN 0-7695-2828-7.
+
+\item Samuel Z. Guyer and Calvin Lin. Client-driven pointer analysis. In \emph{Proc. of the 10th International Symp. on Static Analysis}, SAS '03, pages 214--236. Springer, 2003. ISBN 3-540-40325-6.
+
+\item Elnar Hajiyev, Mathieu Verbaere, and Oege de Moor. CodeQuest: Scalable source code queries with Datalog. In \emph{Proc. of the 20th European Conf. on Object-Oriented Programming}, ECOOP '06, pages 2--27. Springer, 2006. ISBN 978-3-540-35726-2.
+
+\item Ben Hardekopf and Calvin Lin. The ant and the grasshopper: fast and accurate pointer analysis for millions of lines of code. In \emph{Proc. of the 2007 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '07, pages 290--299, New York, NY, USA, 2007a. ACM. ISBN 978-1-59593-633-2.
+
+\item Ben Hardekopf and Calvin Lin. Exploiting pointer and location equivalence to optimize pointer analysis. In \emph{Proc. of the 14th International Symp. on Static Analysis}, SAS '07, pages 265--280. Springer, 2007b. ISBN 978-3-540-74060-5.
+
+\item Nevin Heintze and Olivier Tardieu. Ultra-fast aliasing analysis using CLA: A million lines of C code in a second. In \emph{Proc. of the 2001 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '01, pages 254--263, New York, NY, USA, 2001a. ACM. ISBN 1-58113-414-2.
+
+\item Nevin Heintze and Olivier Tardieu. Demand-driven pointer analysis. In \emph{Proc. of the 2001 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '01, pages 24--34, New York, NY, USA, 2001b. ACM. ISBN 1-58113-414-2.
+
+\item Michael Hind. Pointer analysis: haven't we solved this problem yet? In \emph{Proc. of the 3rd ACM SIGPLAN-SIGSOFT Workshop on Program Analysis for Software Tools and Engineering}, PASTE '01, pages 54--61, New York, NY, USA, 2001. ACM. ISBN 1-58113-413-4.
+
+\item Susan Horwitz. Precise flow-insensitive may-alias analysis is NP-hard. \emph{ACM Trans. Program. Lang. Syst.}, 19(1):1--6, January 1997. ISSN 0164-0925.
+
+\item Neil Immerman. \emph{Descriptive Complexity}. Graduate texts in computer science. Springer, 1999. ISBN 978-1-4612-6809-3.
+
+\item Vini Kanvar and Uday P. Khedker. Heap abstractions for static analysis. \emph{CoRR}, abs/1403.4910, 2014. URL \url{http://arxiv.org/abs/1403.4910}.
+
+\item George Kastrinis and Yannis Smaragdakis. Efficient and effective handling of exceptions in Java points-to analysis. In \emph{Proc. of the 22nd International Conf. on Compiler Construction}, CC '13, pages 41--60. Springer, 2013a. ISBN 978-3-642-37050-2.
+
+\item George Kastrinis and Yannis Smaragdakis. Hybrid context-sensitivity for points-to analysis. In \emph{Proc. of the 2013 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '13, New York, NY, USA, 2013b. ACM. ISBN 978-1-4503-2014-6.
+
+\item Monica S. Lam, John Whaley, V. Benjamin Livshits, Michael C. Martin, Dzintars Avots, Michael Carbin, and Christopher Unkel. Context-sensitive program analysis as database queries. In \emph{Proc. of the 24th Symp. on Principles of Database Systems}, PODS '05, pages 1--12, New York, NY, USA, 2005. ACM. ISBN 1-59593-062-0.
+
+\item William Landi. Undecidability of static analysis. \emph{LOPLAS}, 1(4):323--337, 1992.
+
+\item William Landi and Barbara G. Ryder. A safe approximate algorithm for interprocedural aliasing. In \emph{Proc. of the 1992 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '92, pages 235--248, New York, NY, USA, 1992. ACM. ISBN 0-89791-475-9.
+
+\item Ond\v{r}ej Lhot\'ak. \emph{Program Analysis using Binary Decision Diagrams}. PhD thesis, McGill University, January 2006.
+
+\item Ond\v{r}ej Lhot\'ak and Laurie J. Hendren. Evaluating the benefits of context-sensitive points-to analysis using a BDD-based implementation. \emph{ACM Trans. Softw. Eng. Methodol.}, 18(1):1--53, 2008. ISSN 1049-331X.
+
+\item Yue Li, Tian Tan, Yulei Sui, and Jingling Xue. Self-inferencing reflection resolution for Java. In \emph{Proc. of the 28th European Conf. on Object-Oriented Programming}, ECOOP '14, pages 27--53. Springer, 2014. ISBN 978-3-662-44201-2.
+
+\item Percy Liang and Mayur Naik. Scaling abstraction refinement via pruning. In \emph{Proc. of the 2011 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '11, pages 590--601, New York, NY, USA, 2011. ACM. ISBN 978-1-4503-0663-8.
+
+\item Benjamin Livshits. \emph{Improving Software Security with Precise Static and Runtime Analysis}. PhD thesis, Stanford University, December 2006.
+
+\item Benjamin Livshits, John Whaley, and Monica S. Lam. Reflection analysis for Java. In \emph{Proc. of the 3rd Asian Symp. on Programming Languages and Systems}, APLAS '05, pages 139--160. Springer, 2005. ISBN 3-540-29735-9.
+
+\item Benjamin Livshits, Manu Sridharan, Yannis Smaragdakis, Ond\v{r}ej Lhot\'ak, J. Nelson Amaral, Bor-Yuh Evan Chang, Samuel Z. Guyer, Uday P. Khedker, Anders M\o{}ller, and Dimitrios Vardoulakis. In defense of soundiness: A manifesto. \emph{Commun. ACM}, 58(2):44--46, January 2015. ISSN 0001-0782. URL \url{http://doi.acm.org/10.1145/2644805}.
+
+\item Magnus Madsen, Benjamin Livshits, and Michael Fanning. Practical static analysis of JavaScript applications in the presence of frameworks and libraries. In \emph{Proc. of the ACM SIGSOFT International Symp. on the Foundations of Software Engineering}, FSE '13, pages 499--509. ACM, 2013. ISBN 978-1-4503-2237-9.
+
+\item Matthew Might, Yannis Smaragdakis, and David Van Horn. Resolving and exploiting the $k$-CFA paradox: Illuminating functional vs. object-oriented program analysis. In \emph{Proc. of the 2010 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '10, pages 305--315, New York, NY, USA, 2010. ACM. ISBN 978-1-4503-0019-3.
+
+\item Ana Milanova, Atanas Rountev, and Barbara G. Ryder. Parameterized object sensitivity for points-to and side-effect analyses for Java. In \emph{Proc. of the 2002 International Symp. on Software Testing and Analysis}, ISSTA '02, pages 1--11, New York, NY, USA, 2002. ACM. ISBN 1-58113-562-9.
+
+\item Ana Milanova, Atanas Rountev, and Barbara G. Ryder. Parameterized object sensitivity for points-to analysis for Java. \emph{ACM Trans. Softw. Eng. Methodol.}, 14(1):1--41, 2005. ISSN 1049-331X.
+
+\item Mayur Naik, Alex Aiken, and John Whaley. Effective static race detection for Java. In \emph{Proc. of the 2006 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '06, pages 308--319, New York, NY, USA, 2006. ACM. ISBN 1-59593-320-4.
+
+\item Mayur Naik, Chang-Seo Park, Koushik Sen, and David Gay. Effective static deadlock detection. In \emph{Proc. of the 31st International Conf. on Software Engineering}, ICSE '09, pages 386--396, New York, NY, USA, 2009. ACM. ISBN 978-1-4244-3452-7.
+
+\item Rupesh Nasre. Exploiting the structure of the constraint graph for efficient points-to analysis. In \emph{Proc. of the 2012 International Symp. on Memory Management}, ISMM '12, pages 121--132. ACM, 2012. ISBN 978-1-4503-1350-6.
+
+\item Peter W. O'Hearn, John C. Reynolds, and Hongseok Yang. Local reasoning about programs that alter data structures. In \emph{Proc. of the 15th International Workshop on Computer Science Logic}, volume 2142 of \emph{CSL '01}, pages 1--19. Springer, 2001. ISBN 3-540-42554-3.
+
+\item Ganesan Ramalingam. The undecidability of aliasing. \emph{ACM Trans. Program. Lang. Syst.}, 16(5):1467--1471, 1994.
+
+\item Thomas W. Reps. Demand interprocedural program analysis using logic databases. In R. Ramakrishnan, editor, \emph{Applications of Logic Databases}, pages 163--196. Kluwer Academic Publishers, 1994.
+
+\item Thomas W. Reps. Program analysis via graph reachability. \emph{Information \& Software Technology}, 40:701--726, 1998.
+
+\item Thomas W. Reps. Undecidability of context-sensitive data-independence analysis. \emph{ACM Trans. Program. Lang. Syst.}, 22(1):162--186, 2000.
+
+\item Thomas W. Reps, Susan Horwitz, and Shmuel Sagiv. Precise interprocedural dataflow analysis via graph reachability. In \emph{Proc. of the 22nd ACM SIGPLAN-SIGACT Symp. on Principles of Programming Languages}, POPL '95, pages 49--61, New York, NY, USA, 1995. ACM. ISBN 0-89791-692-1.
+
+\item John C. Reynolds. Separation logic: A logic for shared mutable data structures. In \emph{Proc. of the 17th IEEE Symp. on Logic in Computer Science}, LICS '02, pages 55--74. IEEE Computer Society, 2002. ISBN 0-7695-1483-9.
+
+\item Noam Rinetzky, Ganesan Ramalingam, Shmuel Sagiv, and Eran Yahav. On the complexity of partially-flow-sensitive alias analysis. \emph{ACM Trans. Program. Lang. Syst.}, 30(3), 2008.
+
+\item Atanas Rountev and Satish Chandra. Off-line variable substitution for scaling points-to analysis. In \emph{Proc. of the 2000 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '00, pages 47--56, New York, NY, USA, 2000. ACM. ISBN 1-58113-199-2.
+
+\item Barbara G. Ryder. Dimensions of precision in reference analysis of object-oriented programming languages. In \emph{Proc. of the 12th International Conf. on Compiler Construction}, CC '03, pages 126--137. Springer, 2003. ISBN 3-540-00904-3.
+
+\item Mooly Sagiv, Thomas W. Reps, and Reinhard Wilhelm. Parametric shape analysis via 3-valued logic. \emph{ACM Trans. Program. Lang. Syst.}, 24(3):217--298, May 2002. ISSN 0164-0925.
+
+\item Micha Sharir and Amir Pnueli. Two approaches to interprocedural data flow analysis. In Steven S. Muchnick and Neil D. Jones, editors, \emph{Program flow analysis: theory and applications}, chapter 7, pages 189--233. Prentice-Hall, Inc., Englewood Cliffs, NJ, 1981. ISBN 0137296819.
+
+\item Olin Shivers. \emph{Control-Flow Analysis of Higher-Order Languages}. PhD thesis, Carnegie Mellon University, May 1991.
+
+\item Yannis Smaragdakis, Martin Bravenboer, and Ond\v{r}ej Lhot\'ak. Pick your contexts well: Understanding object-sensitivity. In \emph{Proc. of the 38th ACM SIGPLAN-SIGACT Symp. on Principles of Programming Languages}, POPL '11, pages 17--30, New York, NY, USA, 2011. ACM. ISBN 978-1-4503-0490-0.
+
+\item Yannis Smaragdakis, George Balatsouras, and George Kastrinis. Set-based pre-processing for points-to analysis. In \emph{Proc. of the 28th Annual ACM SIGPLAN Conf. on Object Oriented Programming, Systems, Languages, and Applications}, OOPSLA '13, pages 253--270, New York, NY, USA, 2013. ACM. ISBN 978-1-4503-2374-1.
+
+\item Yannis Smaragdakis, George Kastrinis, and George Balatsouras. Introspective analysis: Context-sensitivity, across the board. In \emph{Proc. of the 2014 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '14, pages 485--495, New York, NY, USA, 2014. ACM. ISBN 978-1-4503-2784-8.
+
+\item Manu Sridharan and Rastislav Bod\'ik. Refinement-based context-sensitive points-to analysis for Java. In \emph{Proc. of the 2006 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '06, pages 387--400, New York, NY, USA, 2006. ACM. ISBN 1-59593-320-4.
+
+\item Manu Sridharan, Denis Gopan, Lexin Shan, and Rastislav Bod\'ik. Demand-driven points-to analysis for Java. In \emph{Proc. of the 20th Annual ACM SIGPLAN Conf. on Object Oriented Programming, Systems, Languages, and Applications}, OOPSLA '05, pages 59--76, New York, NY, USA, 2005. ACM. ISBN 1-59593-031-0.
+
+\item Manu Sridharan, Satish Chandra, Julian Dolby, Stephen J. Fink, and Eran Yahav. Alias analysis for object-oriented programs. In Dave Clarke, James Noble, and Tobias Wrigstad, editors, \emph{Aliasing in Object-Oriented Programming. Types, Analysis and Verification}, volume 7850 of \emph{Lecture Notes in Computer Science}, pages 196--232. Springer Berlin Heidelberg, 2013. ISBN 978-3-642-36945-2.
+
+\item Bjarne Steensgaard. Points-to analysis in almost linear time. In \emph{Proc. of the 23rd ACM SIGPLAN-SIGACT Symp. on Principles of Programming Languages}, POPL '96, pages 32--41, New York, NY, USA, 1996. ACM. ISBN 0-89791-769-3.
+
+\item Frank Tip and Jens Palsberg. Scalable propagation-based call graph construction algorithms. In \emph{Proc. of the 15th Annual ACM SIGPLAN Conf. on Object Oriented Programming, Systems, Languages, and Applications}, OOPSLA '00, pages 281--293, New York, NY, USA, 2000. ACM. ISBN 1-58113-200-X.
+
+\item David Van Horn and Harry G. Mairson. Deciding kCFA is complete for EXPTIME. In \emph{Proc. of the 13th ACM SIGPLAN International Conference on Functional programming}, ICFP '08, pages 275--282. ACM, 2008. ISBN 978-1-59593-919-7.
+
+\item John Whaley and Monica S. Lam. Cloning-based context-sensitive pointer alias analysis using binary decision diagrams. In \emph{Proc. of the 2004 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '04, pages 131--144, New York, NY, USA, 2004. ACM. ISBN 1-58113-807-5.
+
+\item John Whaley, Dzintars Avots, Michael Carbin, and Monica S. Lam. Using Datalog with binary decision diagrams for program analysis. In \emph{Proc. of the 3rd Asian Symp. on Programming Languages and Systems}, APLAS '05, pages 97--118. Springer, 2005. ISBN 3-540-29735-9.
+
+\item Robert P. Wilson and Monica S. Lam. Efficient context-sensitive pointer analysis for C programs. In \emph{Proc. of the 1995 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '95, pages 1--12, New York, NY, USA, 1995. ACM. ISBN 0-8989791-697-2.
+
+\item Qirun Zhang, Michael R. Lyu, Hao Yuan, and Zhendong Su. Fast algorithms for Dyck-CFL-reachability with applications to alias analysis. In \emph{Proc. of the 2013 ACM SIGPLAN Conf. on Programming Language Design and Implementation}, PLDI '13, pages 435--446, New York, NY, USA, 2013. ACM. ISBN 978-1-4503-2014-6.
+
+\item Xin Zheng and Radu Rugina. Demand-driven alias analysis for C. In \emph{Proc. of the 35th ACM SIGPLAN-SIGACT Symp. on Principles of Programming Languages}, POPL '08, pages 197--208, New York, NY, USA, 2008. ACM. ISBN 978-1-59593-689-9.
+
+\end{list}
+}
+
+% === END chapters/ch06-conclusions-refs.tex ===
+
+
+\end{document}
